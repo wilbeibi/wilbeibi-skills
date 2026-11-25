@@ -1,0 +1,25 @@
+catalog.json
+  s_7547aeb01b2c2d::t_5d25e482ca3b8e 13-23
+skills/agent-check/SKILL.md
+  s_7547aeb01b2c2d::t_add3a1bb1a2801 71-84
+skills/agent-check/evals/score
+  s_7547aeb01b2c2d::t_9dfd2eabb2754a 1-99
+skills/agent-check/evals/trigger-routing.jsonl
+  s_7547aeb01b2c2d::t_9bc09457ea94c1 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3caea87adb658c6ebd0f755c44554644e8431343",
+  "prompts": {},
+  "sessions": {
+    "s_7547aeb01b2c2d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2d65393-6a45-49e8-b7d0-19129f2755b2",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
