@@ -1,0 +1,29 @@
+README.md
+  s_7547aeb01b2c2d::t_e18c65526782cc 14
+catalog.json
+  s_7547aeb01b2c2d::t_009206ce99fbee 4-32
+skills/agent-check/SKILL.md
+  s_7547aeb01b2c2d::t_fcdaf430204914 1-74
+skills/agent-check/scripts/live-approvals
+  s_7547aeb01b2c2d::t_ce0c60280847a6 1-85
+skills/agent-check/scripts/sibling-callers
+  s_7547aeb01b2c2d::t_5e5ba17e474d4c 1-115
+skills/agent-check/scripts/stale-restatement
+  s_7547aeb01b2c2d::t_85b1e70c3890b2 1-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "52a4982e6e41acf69c46c4143327f8773dc89c07",
+  "prompts": {},
+  "sessions": {
+    "s_7547aeb01b2c2d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2d65393-6a45-49e8-b7d0-19129f2755b2",
+        "model": "unknown"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
