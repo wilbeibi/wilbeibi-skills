@@ -1,0 +1,25 @@
+catalog.json
+  s_7547aeb01b2c2d::t_40f6936b702665 13-18,28
+skills/agent-check/SKILL.md
+  s_7547aeb01b2c2d::t_df6c0255fc66ff 103-122
+skills/agent-check/evals/holdout-routing.jsonl
+  s_7547aeb01b2c2d::t_e21d6115d62f18 1-10
+skills/agent-check/evals/score
+  s_7547aeb01b2c2d::t_cb64197ae4122e 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "41f5bc285a606d0d7a382f72f6e6d625226e6878",
+  "prompts": {},
+  "sessions": {
+    "s_7547aeb01b2c2d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2d65393-6a45-49e8-b7d0-19129f2755b2",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
