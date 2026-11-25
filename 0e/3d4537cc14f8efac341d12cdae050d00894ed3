@@ -1,0 +1,23 @@
+catalog.json
+  s_7547aeb01b2c2d::t_5dfdb5f9d79fd7 13,16-20
+skills/agent-check/SKILL.md
+  s_7547aeb01b2c2d::t_f22bcceac71360 85-106
+skills/agent-check/evals/route-regex
+  s_7547aeb01b2c2d::t_bcf26fe4f7d130 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0e3d4537cc14f8efac341d12cdae050d00894ed3",
+  "prompts": {},
+  "sessions": {
+    "s_7547aeb01b2c2d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2d65393-6a45-49e8-b7d0-19129f2755b2",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
