@@ -41,7 +41,7 @@ These are principles, not a compliance checklist: translate each into the codeba
 
 ## Output — this lens
 
-Audit mode ends with a **Refactor plan**: steps ordered by payoff, each stating what it lets you delete or simplify. Each step must be independently shippable — reviewable as one PR, tests green at every point; flag any step that changes behavior. A step that introduces a replacement names the callers it migrates and the old implementation it deletes in that same step; a step that leaves old and new both callable is not finished. The exception is a shape another process or stored record reads: it contracts in a later step the plan names (`design-principles`, survive the rollout).
+Audit mode ends with a **Refactor plan**: steps ordered by payoff, each stating what it lets you delete or simplify. Each step must be independently shippable — reviewable as one PR, tests green at every point; flag any step that changes behavior. A step that introduces a replacement migrates every caller in that same step. It names what it replaces as a search (`rg -w <old symbol>`, or the inline pattern when the old code had no name) and lists the hits that stay: the definition, the new owner's call, the old symbol's own tests. The step is done when the search prints that list and nothing else. The exception is a shape another process or stored record reads: it contracts in a later step the plan names (`design-principles`, survive the rollout).
 
 When a finding represents a project-wide invariant that agents will violate again across sessions, add a one-line **Promote to gate** note naming the mechanical check (lint rule, type boundary, or contract test) that should replace future review comments. Omit unless the invariant recurs.
 
