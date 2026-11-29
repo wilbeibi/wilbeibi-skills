@@ -243,14 +243,14 @@
     },
     {
       "name": "grill-me",
-      "description": "Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. Use when asked to \"grill me\", \"quiz me\", \"can I defend this\", to stress-test a design, to check understanding before shipping (especially AI-written code), or when karpathy-planning, state-prototype, or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, or to collect comments on a long document (use readback).",
+      "description": "Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. Use when asked to \"grill me\", \"quiz me\", \"can I defend this\", to stress-test a design, to check understanding before shipping (especially AI-written code), or when state-prototype or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, or to collect comments on a long document (use readback).",
       "compatibility": "",
       "agents": [],
       "path": "skills/grill-me",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ff3b7e5abae56ad436e2b88b4d3fc358c2e749df99e6c004df34d5c73b21f2ec",
+          "sha256": "ee5f386b76205eba4f05560ece30d91b27b6d7b97938d1ad49a43e79fd98f76a",
           "executable": false
         }
       ]
@@ -423,25 +423,6 @@
         {
           "path": "scripts/test_lesson.py",
           "sha256": "9304b6633d641f50eaee27b3040a1bb7e6f78495d37d118e5f24350c2ac12659",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "karpathy-planning",
-      "description": "Develop a scoped implementation plan when explicitly asked to plan a coding task. Use grill-me for a deliberate design interview.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/karpathy-planning",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "8a33dfadaf7c28e21775c67ad2513f1ba3e2fdb055db57bdbec54fdc8311d39d",
-          "executable": false
-        },
-        {
-          "path": "agents/openai.yaml",
-          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
           "executable": false
         }
       ]
@@ -685,7 +666,7 @@
     },
     {
       "name": "sherlock",
-      "description": "Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. Use for puzzling bugs, reverse-engineering how a product works from public signals, or \"what actually happened here\". Do NOT use for planning (use karpathy-planning), repo tours (use grok-repo), or diff review.",
+      "description": "Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. Use for puzzling bugs, reverse-engineering how a product works from public signals, or \"what actually happened here\". Do NOT use for planning, repo tours (use grok-repo), or diff review.",
       "compatibility": "",
       "agents": [],
       "path": "skills/sherlock",
@@ -702,7 +683,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "aa61b90c6d5d28082434b248b56ea8c7fc160701b3afee6405ec220f3164b896",
+          "sha256": "5cee07aa4a1e4e9ed6d543b97f1429293fdd5f66cbf778eb259abd4adf094ef7",
           "executable": false
         },
         {

@@ -1,6 +1,6 @@
 ---
 name: grill-me
-description: Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. Use when asked to "grill me", "quiz me", "can I defend this", to stress-test a design, to check understanding before shipping (especially AI-written code), or when karpathy-planning, state-prototype, or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, or to collect comments on a long document (use readback).
+description: Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. Use when asked to "grill me", "quiz me", "can I defend this", to stress-test a design, to check understanding before shipping (especially AI-written code), or when state-prototype or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, or to collect comments on a long document (use readback).
 ---
 
 # grill-me
