@@ -37,7 +37,6 @@ Apply modes by content block. A README quickstart can be strict while its motiva
 ## Shared rules
 
 - Lead with the reader's goal and shortest path. Put provenance and history later or omit them.
-- Be genuine. Write as a maintainer helping a reader, not as a product sheet imitating confidence.
 - Use evidence instead of quality adjectives. Give the measurement, example, or boundary behind the claim.
 - Use one name for one thing. Do not rotate synonyms unless they identify different concepts.
 - Name the doer and the action within the first eight words of a sentence. An abstract noun as subject (`the configuration of`, `the handling of`) hides them: make the doer the subject and the action the verb.

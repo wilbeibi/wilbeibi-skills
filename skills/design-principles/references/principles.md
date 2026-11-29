@@ -6,7 +6,6 @@ Short names let the user steer with one phrase ("check single writer").
 - **right layer.** Before adding a link, field, or state, ask which layer already knows the fact. A copy of another layer's fact is a second truth to keep in sync.
 - **explicit state machine.** Every mutable stored field belongs to an explicit state machine with one transition owner and a written transition table; every other field is write-once. Fix normalization debt now, not as a later optimization.
 - **single writer.** One writer per fact or resource, including one executor for destructive work such as GC. N code paths writing the same fields is a smell to consolidate.
-- **same problem, same mechanism.** Solve the same kind of problem the same way; symmetry is simplicity.
 - **one name, one job.** When a name, field, or status starts a second job (identity and location, status and progress, cache and backing store), split it. Probe: ask what it means to each reader; two answers means two things. Record the vocabulary with domain-modeling.
 - **never reuse a name.** Never reuse the name of anything deletable. Give each incarnation its own name, keep one pointer to the current one, and let one collector delete what nothing points to. When stale executors keep needing fences or waits, look for a reused name first.
 - **ownership first.** Establish ownership, lifetimes, and invariants before coordination. List holders and release conditions before GC protocols. Prefer explicit ownership over timestamps or grace periods.

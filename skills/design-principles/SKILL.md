@@ -25,5 +25,10 @@ When an event below happens, run its check and put the result in the same messag
 
 ## Output
 
-- Name each principle applied and the decision it changed. A name with no changed decision was not applied.
-- Weigh each principle's cost; state the tradeoff instead of applying it as a rule.
+One line per principle applied, in the final message or the commit body:
+
+```
+Principle: <name> → <decision it changed> → <cost accepted>
+```
+
+A name with no changed decision was not applied. When a trigger fired and no decision changed, write `Principle: none`.

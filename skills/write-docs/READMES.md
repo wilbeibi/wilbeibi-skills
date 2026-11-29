@@ -21,7 +21,7 @@ Write READMEs for readers with short attention: what is it, when do I use it, ho
 - Never start with "A library/tool that..."; show the reader's outcome first.
 - Name the target audience and the non-goal early.
 - Claims need evidence or a methodology note.
-- Be genuine. Avoid ad-copy words like "seamless", "instant", "powerful", and "no re-explaining" unless the README proves them.
+- Avoid ad-copy words like "seamless", "instant", "powerful", and "no re-explaining" unless the README proves them.
 - Prefer a normal-user voice over a product-sheet voice. A first-person note is fine when it names a real daily use; cut it if it turns into taste-making, hype, or a joke.
 - Open on the human moment the tool fixes, then name the mechanism. "I was here, this helped" beats "this solution enables..."
 

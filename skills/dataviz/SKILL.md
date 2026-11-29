@@ -5,7 +5,7 @@ description: Design and implement evidence-first charts from real data for techn
 
 # dataviz
 
-Turn a concrete claim and its source data into a publication-quality chart that reads like an editorial illustration, not a generic dashboard widget.
+Turn a concrete claim and its source data into a publication-quality chart.
 
 ## Start with the claim
 
@@ -26,7 +26,7 @@ Choose the smallest form that carries the claim:
 - Put a conclusion-oriented title inside the figure. Add a short orientation such as `top left is best` when direction is not obvious.
 - Prefer a single dark canvas (`#0f172b`) with slate grid lines and labels. Reserve saturated colors for data.
 - Use a compact technical or monospace face when it matches the publication; keep numerals tabular.
-- Use thin grid lines, clear axes, restrained legends, and generous internal spacing. Avoid cards, gradients, shadows, KPI chrome, and decorative controls.
+- Use thin grid lines and clear axes. Avoid cards, gradients, shadows, KPI chrome, and decorative controls.
 - Encode important categories with color plus shape, dash, or position. Give the focal series the strongest contrast and mute baselines.
 - Label a small number of scatter points directly. Store optional `label_dx` and `label_dy` offsets with the data and add subtle leader lines when labels move far from points.
 - Use one palette consistently. A practical dark-chart palette is cyan `#06b6d4`, blue `#3b82f6`, emerald `#10b981`, amber `#f59e0b`, violet `#8b5cf6`, pink `#ec4899`, lime `#84cc16`, and gray `#94a3b8`.

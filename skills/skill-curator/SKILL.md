@@ -23,6 +23,7 @@ disable-model-invocation: true
 - **Bloat** — frequently-loaded file carrying rare detail. Externalize to `references/`; keep quick-fixes inline.
 - **Unused or over budget** — a skill no session log has read, or descriptions that together exceed the harness's list budget (Codex: 2% of context, then equal truncation). [steipete/agent-scripts skill-cleaner](https://github.com/steipete/agent-scripts/blob/main/skills/skill-cleaner/SKILL.md) measures both for Codex; elsewhere, sum description bytes by hand.
 - **Internal defect** — duplicate headers/numbering, dead path refs, dead code.
+- **Wish** — a line that fails either test: deleting it changes nothing the agent does, or nobody can tell from the output whether it was followed. Delete it, or rewrite it as an observable trigger, an action, and an artifact or exit code. Numbers and citations do not cure a wish: a score gets gamed, and a source helps the author recheck, not the agent comply. In this repo, `scripts/skill_usage.py` reports which skills are reachable, loaded, and leave their artifact.
 - **Smell** — a single skill that fails on its own. From a 238-skill survey (arXiv 2607.01456), the ones worth flagging: stepless workflow; option buffet (choices with no decision rule); rationalization loophole ("usually", "if needed"); buried gotchas (traps mid-paragraph instead of in Notes); confusing description (what, when, and keywords blurred into one sentence); time-sensitive claims; non-third-person description; XML or backslash paths in frontmatter.
 
 ## Rules

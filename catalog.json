@@ -155,7 +155,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "4c2e70e536e4d6a8d693e69fb3723510e40bdd6c7c99d4945975994de0d1b563",
+          "sha256": "03949609e5fcacfd95cb14aa02818e84aeef0c82c079afe47bba7666c9209e1d",
           "executable": false
         },
         {
@@ -193,7 +193,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5b56cca2948655cc5a7bef48b585853310e8b043843dd3daeee629a75fe8d6a9",
+          "sha256": "bf75f00463131c57a57e8ec717355b7a12b0ee3237ffb8237b0a5a5e83e91c7b",
           "executable": false
         }
       ]
@@ -207,12 +207,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "219b5b262d4f85590ff6caa145311de13122db9c9d4a317e5cc3fe2b42e16cf5",
+          "sha256": "811e2b50027d5461758ad535b128f97a08565d97be22a4706a931f5e7d797ce1",
           "executable": false
         },
         {
           "path": "references/principles.md",
-          "sha256": "187500464bc5cbd973fb02bc43fa144940747b0ee0a5ceb3097c866372321092",
+          "sha256": "05f60fe8ea384343fb61e99d50b87c44464a861a4c44c3fd445c4a0edaae1c65",
           "executable": false
         }
       ]
@@ -436,7 +436,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "16c5d64dfbe2a76c93aa599542120083ee3550cc39e7f2af69b2ad781e381076",
+          "sha256": "8a33dfadaf7c28e21775c67ad2513f1ba3e2fdb055db57bdbec54fdc8311d39d",
           "executable": false
         },
         {
@@ -759,7 +759,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0b7ccec7cb107c10617d5521d6e62481cedd1666522e82bae6ed5a5e3aa76c9b",
+          "sha256": "ea6f16a66502d7da59f76aef27a4f8c3b396d6f6b4768d9a61bccc4827e6d629",
           "executable": false
         },
         {
@@ -948,12 +948,12 @@
         },
         {
           "path": "READMES.md",
-          "sha256": "d7a5890e4aa383bf5f68236b7892b2bc44ac16c1f60e15ef9937dbed246de8c4",
+          "sha256": "743b20901ee3655ab479225843256cd62a2554d738bf91ee64ac89d74e5a8bd1",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "2031994df21087c285097ea674cb12eb100165631d60dd8860b7b1f2c9ab6c64",
+          "sha256": "55809798387219e071f67d53e8df8b5ef36d626029ffa67e5917c8a3c4dc7581",
           "executable": false
         },
         {
