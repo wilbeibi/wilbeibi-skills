@@ -123,10 +123,10 @@ class Scenarios(unittest.TestCase):
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_bytes(self.bodies["SKILL.md"])
         self.checkout_mock.return_value = root
-        for d in (".claude/skills", ".codex/skills", ".pi/agent/skills"):
+        for d in (".claude/skills", ".hermes/skills", ".gemini/config/skills"):
             (self.home / d).mkdir(parents=True)
 
-        conflict = self.home / ".codex/skills/chart"
+        conflict = self.home / ".hermes/skills/chart"
         conflict.mkdir()
         with self.assertRaisesRegex(ValueError, "unmanaged target"):
             self.run_cli("link", "chart")
@@ -143,7 +143,7 @@ class Scenarios(unittest.TestCase):
 
         self.run_cli("link", "chart")
         self.assertEqual((canon / "chart").resolve(), root / "skills/chart")
-        mirror = self.home / ".codex/skills/chart"
+        mirror = self.home / ".hermes/skills/chart"
         mirror.unlink()
         self.run_cli("sync")
         self.assertTrue(mirror.is_symlink())
@@ -165,7 +165,7 @@ class Scenarios(unittest.TestCase):
         skill_md = skill / "SKILL.md"
         skill_md.write_bytes(self.bodies["SKILL.md"])
         self.checkout_mock.return_value = root
-        for d in (".claude/skills", ".codex/skills", ".pi/agent/skills"):
+        for d in (".claude/skills", ".hermes/skills", ".gemini/config/skills"):
             (self.home / d).mkdir(parents=True)
 
         # Unrestricted: the shared dir and every agent dir.
@@ -175,21 +175,21 @@ class Scenarios(unittest.TestCase):
 
         # Restricting an already-linked skill prunes the mirrors it may no longer have,
         # but keeps the canonical link so sync still knows this checkout owns it.
-        skill_md.write_bytes(b"---\nname: chart\nagents: [codex]\ndescription: Draw charts\n---\nBody.\n")
+        skill_md.write_bytes(b"---\nname: chart\nagents: [hermes]\ndescription: Draw charts\n---\nBody.\n")
         self.run_cli("link", "chart")
-        self.assertTrue((self.home / ".codex/skills/chart").is_symlink())
+        self.assertTrue((self.home / ".hermes/skills/chart").is_symlink())
         self.assertTrue((self.home / ".agents/skills/chart").is_symlink())
         self.assertFalse((self.home / ".claude/skills/chart").exists())
-        self.assertFalse((self.home / ".pi/agent/skills/chart").exists())
+        self.assertFalse((self.home / ".gemini/config/skills/chart").exists())
 
-        # sync repairs the codex mirror without reviving the claude one.
-        (self.home / ".codex/skills/chart").unlink()
+        # sync repairs the hermes mirror without reviving the claude one.
+        (self.home / ".hermes/skills/chart").unlink()
         self.run_cli("sync")
-        self.assertTrue((self.home / ".codex/skills/chart").is_symlink())
+        self.assertTrue((self.home / ".hermes/skills/chart").is_symlink())
         self.assertFalse((self.home / ".claude/skills/chart").exists())
 
         self.run_cli("unlink", "chart")
-        self.assertFalse((self.home / ".codex/skills/chart").is_symlink())
+        self.assertFalse((self.home / ".hermes/skills/chart").is_symlink())
 
         skill_md.write_bytes(b"---\nname: chart\nagents: [nope]\ndescription: Draw charts\n---\nBody.\n")
         with self.assertRaisesRegex(ValueError, "unknown agents"):
