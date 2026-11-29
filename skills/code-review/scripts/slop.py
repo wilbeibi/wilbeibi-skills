@@ -57,7 +57,8 @@ def die(msg):
 
 
 def git(*args):
-    r = subprocess.run(["git", "-c", "core.quotePath=false", *args], capture_output=True, text=True)
+    r = subprocess.run(["git", "-c", "core.quotePath=false", *args],
+                       capture_output=True, text=True, errors="replace")
     if r.returncode:
         die(f"git {' '.join(args)}: {r.stderr.strip()}")
     return r.stdout

@@ -136,7 +136,7 @@
         },
         {
           "path": "scripts/slop.py",
-          "sha256": "dffe1fb1378dd4d825d10f3714bd4be066ed20383b4fc2fe8dd464937afb85d0",
+          "sha256": "144845d3b16182199db3285e86af535910a9c5d01191b7a171878edb7fc79ab3",
           "executable": false
         }
       ]
