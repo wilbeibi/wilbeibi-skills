@@ -91,3 +91,5 @@ uv run scripts/check_skill_frontmatter.py
 uv run scripts/build_catalog.py
 python3 skills/route-skill/scripts/test_route_skill.py
 ```
+
+`scripts/skill_usage.py` reports, from this host's Claude Code transcripts, which skills are linked, loaded, and followed by the output they require.
