@@ -200,14 +200,14 @@
     },
     {
       "name": "design-principles",
-      "description": "Runs named systems-design checks (single writer, never reuse a name, converge on rerun, survive the rollout, implicit state machines) when a change adds state or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says \"triggers\", \"check single writer\", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
+      "description": "Runs named systems-design checks (single writer, never reuse a name, converge on rerun, survive the rollout, implicit state machines) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says \"triggers\", \"check single writer\", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
       "compatibility": "",
       "agents": [],
       "path": "skills/design-principles",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "758cf2bbf2d9e88a1dce2427e0cf34e0176a2033eba6790c2d9573dd4fcbd18a",
+          "sha256": "219b5b262d4f85590ff6caa145311de13122db9c9d4a317e5cc3fe2b42e16cf5",
           "executable": false
         },
         {
