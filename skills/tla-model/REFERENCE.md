@@ -72,12 +72,23 @@ Refinement == A!Spec          \* in the detailed cfg: PROPERTY Refinement
 Steps that exist only in the detailed spec must stutter on the abstract variables. See the Paxos → Voting refinement in tlaplus/Examples [8].
 
 **Trace validation.**
-1. Log sends, receives, durable writes, crash/recovery, and the before/after values of key variables.
-2. Merge the logs into a causally ordered trace.
-3. Map each event to an action and its parameters.
-4. Check that the trace is a behavior the spec allows.
+1. At each point where a spec action takes effect (inside the lock, after the durable write), log one JSON line: the action, its parameters, and the values of the variables that code can see. One `observe(action, params, state)` helper, off unless an environment variable names the log file, keeps the hooks small. The brief's "Observable from logs?" column says which variables to log.
+2. Merge per-process logs into one causally ordered trace.
+3. Check it: `scripts/tlc.py trace Spec.tla -c Trace.cfg run.jsonl`. Exit 0 conforms, 1 names the first line that no behavior matches and prints one that reaches the line before it, 2 no step constrains state, 3 bad log or TLC error.
 
-In the reports covered, this found spec–implementation divergence in all 7 systems [7]. A passing trace shows only that the observed runs are allowed. It cannot rule out states the spec allows that the code never reaches, which the event→action review has to catch.
+```json
+{"state": {"lock": "None", "status": {"c1": "idle", "c2": "idle"}}}
+{"action": "Request", "params": ["c1"], "state": {"status[c1]": "want"}}
+{"action": "Grant", "params": ["c1"], "state": {"lock": "c1"}}
+```
+
+- The first line is the initial state; every later line is one step, and `state` is after it. Omitted variables are unconstrained, so a log of actions alone checks little. A process logs its own slice with a key such as `"status[c1]"`.
+- Values: a string naming one of the cfg's model values becomes that model value, any other string stays a string. Lists are sequences; objects are functions or records. Log a set through an expression: `"c1 \\in holders": true`.
+- Give the trace its own cfg when the run uses more clients or values than the checked model: only its `CONSTANTS` are read. Use `--init`/`--next` when the predicates have other names.
+- Each step must satisfy the named action and `Next`. Unlogged steps are not supported: log the step, or merge it into its neighbour in the spec. Allowing hidden steps would let the checker explain a bug with a crash that never happened.
+- Other keys (timestamps, pids) are ignored, so a newer logger still works with an older checker.
+
+Run it on a deliberately broken build or an edited log too; a check that has never failed proves nothing. In the reports covered, trace validation found spec–implementation divergence in all 7 systems [7]. A passing trace shows only that the observed runs are allowed. It cannot rule out states the spec allows that the code never reaches, which the event→action review has to catch.
 
 **Model-based testing** goes the other way: sample behaviors from the spec, replay each against the implementation, and compare state after every step. It is easier to build than trace validation, but it tests only the values and sizes the model's bounds allow [22].
 
@@ -102,14 +113,15 @@ Give the reviewer the brief, the spec, the cfgs, and the report, with no authori
 - **kv9** [24] (95a126c, read 2026-11-26, not run): a fail-closed runner. A clean result needs TLC's completion message, an empty queue, and every action covered. Each negative control has a baseline, one isolated change, and the counterexample it must produce, checked against the final bad-outcome property. Witnesses keep the safety invariants, so a model that refuses every write fails. Adopted: the baseline before each mutant, the completion check, and the success-path witness.
 - **Skipper** [25] (1519918; all 13 cfgs run through `tlc.py check` on 2026-11-26, each matching its `\* expect:` line): calibration cfgs switch a shipped fix off with a constant and must reproduce the historical violation (`pr12_regression` → `RunningIsDriven`). Adopted as step 5's bug-history mutants. Its clean cfgs switch features off with constants, leaving 12–14 actions unfired in each of the four checked, which is why a cfg can declare them `disabled`.
 - **Neon safekeeper** [26] (fa50421): MC wrapper modules with cfgs in `models/`. `mutant` was checked on this layout: swapping `FormsQuorum` for neon's own `FormsBadQuorum` in `BecomeLeader` is `KILLED` by `ElectionSafetyFull`.
+- **everystate** [27] (0.4.1, run against TLC 1138302 on 2026-11-28): a Rust reimplementation of TLC with a `conform` command. Adopted for `tlc.py trace`: the JSON Lines shape and the partial state. Not adopted as the checker: it reported no error on specs where TLC finds a violation (its issue #18; its PR #11, open on that date, fixes it), and it accepts but ignores `-coverage`, which the vacuity flags need. Not adopted from `conform`: `-hidden` steps, which can be any action, including faults.
 
 ## Worked example
 
-`examples/MiniLock.tla` has comments mapping actions to events, properties to requirements, and fairness to mechanisms. It comes with separate safety (`MiniLock.cfg`) and liveness (`MiniLockLive.cfg`) configs. `scripts/test_tlc.sh` checks both configs and kills a guard mutant (Mutex) and a fairness mutant (StarvationFree). It also shows that a weakened Mutex is not caught by Consistency, that a dead action is flagged, and that `mutant` refuses a failing baseline and calls a mutant stopped by another invariant inconclusive.
+`examples/MiniLock.tla` has comments mapping actions to events, properties to requirements, and fairness to mechanisms. It comes with separate safety (`MiniLock.cfg`) and liveness (`MiniLockLive.cfg`) configs. `scripts/test_tlc.sh` checks both configs and kills a guard mutant (Mutex) and a fairness mutant (StarvationFree). It also shows that a weakened Mutex is not caught by Consistency, that a dead action is flagged, that `trace` accepts a matching log and names the first bad line of others, and that `mutant` refuses a failing baseline and calls a mutant stopped by another invariant inconclusive.
 
 ## Sources
 
-Collected 2026-09 through Hermes research; [12] and [13] were read directly, [20]–[23] on 2026-11-26, and [24]–[26] from local clones on 2026-11-26. The X posts and [20]–[22] are practitioner reports without published specs or reproductions, and [22] is a vendor interview; [23] is a demo on a textbook problem.
+Collected 2026-09 through Hermes research; [12] and [13] were read directly, [20]–[23] on 2026-11-26, [24]–[26] from local clones on 2026-11-26, and [27] from a local clone on 2026-11-28. The X posts and [20]–[22] are practitioner reports without published specs or reproductions, and [22] is a vendor interview; [23] is a demo on a textbook problem.
 
 [1] TLC model checker — https://docs.tlapl.us/using:tlc:start
 [2] TLC config files — https://docs.tlapl.us/using:tlc:config_file
@@ -137,3 +149,4 @@ Collected 2026-09 through Hermes research; [12] and [13] were read directly, [20
 [24] Huang, kv9 — https://github.com/c4pt0r/kv9
 [25] Airbnb, Skipper formal models (`formal/tla`) — https://github.com/airbnb/skipper
 [26] Neon safekeeper spec (`safekeeper/spec`) — https://github.com/neondatabase/neon
+[27] Carey, everystate — https://github.com/mattzcarey/everystate

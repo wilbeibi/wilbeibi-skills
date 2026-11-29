@@ -257,14 +257,14 @@
     },
     {
       "name": "grok-repo",
-      "description": "Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. Use when asked for a repo tour, design tradeoffs, how something works, where a value comes from, or why a feature changed. Not for repo health (use repo-eval).",
+      "description": "Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. Use when asked for a repo tour, design tradeoffs, how something works, where a value comes from, why a feature changed, or how a project evolved. Not for repo health (use repo-eval).",
       "compatibility": "",
       "agents": [],
       "path": "skills/grok-repo",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5bea9b1f2614420c9af1e29d49db3d10810977eeb8f3ca7c4acfe46f633985d9",
+          "sha256": "d4063837128df45b6a0e3e37eec73240ffbf90f3c89f240ca73ae306de137edd",
           "executable": false
         },
         {
@@ -845,12 +845,12 @@
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "8fbeb88b4d66f748dba9a13a111f14a542a67f4300f01640823b72fadb5b953a",
+          "sha256": "8a1f841f9d98a651253fa8d39a515f34bc8bb6ed336698b1683a3fd3fe74f9ae",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "8a1bf051dd5a7471f09d10052d2cb634c8600330209b92636432ae81496fb19a",
+          "sha256": "9f494f8dc4481bc57ef2cd653d94ae04677c88645037fddfa1f92b63c0f614ed",
           "executable": false
         },
         {
@@ -870,12 +870,12 @@
         },
         {
           "path": "scripts/test_tlc.sh",
-          "sha256": "d9afa69a71ff1ab499fb4758006803caee7e2eee013ca7e3eeb7717553b31189",
+          "sha256": "b07b088568b32e0cdb2e2d1c5561c7f57653d8d6e241bba7b1feb1f1e1e9033a",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "b91a90701737fecbe2e04d710ed71e478488576064be615d33442db01c29eb59",
+          "sha256": "359d40b82548ec638bc4e982690fc762cd6858b63bcc23dff906961d1e5efa9d",
           "executable": true
         }
       ]

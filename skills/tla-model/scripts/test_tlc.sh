@@ -72,6 +72,65 @@ expect 3 'matched nowhere \(also in Other.tla, which it does not load\)' 'mutant
 expect 0 'result: clean \(simulation, not exhaustive\)' 'simulation is not reported as exhaustive' -- \
   "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --tlc-args -simulate num=50 -depth 20
 
+# Trace validation. `lock` takes a model value, `status` strings; the log mixes both, gives partial
+# state, and reads one key of a function.
+log() { printf '%s\n' "$@" >"$work/run.jsonl"; }
+run_trace() { "$tlc" trace "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" "$work/run.jsonl"; }
+init='{"state": {"lock": "None", "status": {"c1": "idle", "c2": "idle"}}}'
+req1='{"action": "Request", "params": ["c1"], "state": {"status[c1]": "want"}, "ts": "50% %d"}'
+grant1='{"action": "Grant", "params": ["c1"], "state": {"lock": "c1", "status": {"c1": "crit", "c2": "idle"}}}'
+rel1='{"action": "Release", "params": ["c1"], "state": {"lock": "None"}}'
+log "$init" "$req1" "$grant1" "$rel1"
+expect 0 'CONFORMS: .*4 lines match' 'conforming trace' -- run_trace
+log "$init" "$req1" "$grant1" '{"action": "Request", "params": ["c2"]}' "$rel1"
+expect 0 'CONFORMS: .*1 constrain no state' 'trace line without state' -- run_trace
+log "$init" "$req1" '{"action": "Grant", "params": ["c2"]}' "$rel1"
+expect 1 'DOES NOT CONFORM: .*run.jsonl:3 \(lines 1-2 match\)' 'disabled action instance names its line' -- run_trace
+log "$init" "$req1" '{"action": "Grant", "params": ["c1"], "state": {"lock": "None"}}' "$rel1"
+expect 1 'run.jsonl:3 ' 'wrong state after an enabled action names its line' -- run_trace
+log "$init" "$req1" "$grant1" '{"action": "Release", "params": ["c1"], "state": {"status[c1]": "crit"}}'
+expect 1 'run.jsonl:4 ' 'mismatch on the last line' -- run_trace
+log '{"state": {"lock": "c1"}}' "$req1"
+expect 1 'run.jsonl:1$' 'mismatch on the initial state' -- run_trace
+log "$init" '{"action": "Request", "params": ["c1"]}'
+expect 2 'VACUITY: no step constrains state' 'trace that checks no state is vacuous' -- run_trace
+log "$init" '{"action": "Request", "params": ["c9"]}'
+expect 3 'error: ' 'value outside the cfg constants is an error' -- run_trace
+log "$init" '{"params": ["c1"]}'
+expect 3 'run.jsonl:2: .action. must name' 'step without an action' -- run_trace
+log "$init" '{"action": "Request", "params": ["c1"], "state": {"lock": null}}'
+expect 3 'no TLA\+ value for null' 'value with no TLA+ form' -- run_trace
+log "$init" 'not json'
+expect 3 'run.jsonl:2: not JSON' 'malformed line' -- run_trace
+log "$init"
+expect 3 'at least one step' 'trace with no steps' -- run_trace
+expect 3 'No such file' 'missing log is not a mismatch' -- "$tlc" trace "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" "$work/none.jsonl"
+# A constant may be assigned a model value with another name.
+printf 'CONSTANTS\n  Clients = {c1, c2}\n  None = NilV\n' >"$work/Alias.cfg"
+log '{"state": {"lock": "NilV"}}' "$req1" "$grant1" '{"action": "Release", "params": ["c1"], "state": {"lock": "NilV"}}'
+expect 0 'CONFORMS' 'model value with another name' -- "$tlc" trace "$ex/MiniLock.tla" -c "$work/Alias.cfg" "$work/run.jsonl"
+log '{"state": {"lock": "NilV"}}' "$req1" "$grant1" '{"action": "Release", "params": ["c1"], "state": {"lock": "c1"}}'
+expect 1 'run.jsonl:4 ' 'wrong model value names its line' -- "$tlc" trace "$ex/MiniLock.tla" -c "$work/Alias.cfg" "$work/run.jsonl"
+# Lists, booleans, integers, and state keys that are expressions.
+log "$init" "$req1" '{"action": "Grant", "params": ["c1"], "state": {"<<lock, status[c1]>>": ["c1", "crit"], "lock \\in Clients": true, "Cardinality({c \\in Clients : status[c] = \"crit\"})": 1}}'
+expect 0 'CONFORMS' 'list, boolean, integer, and expression key' -- run_trace
+for bad in '{"<<lock, status[c1]>>": ["c1", "want"]}' '{"lock \\in Clients": false}' '{"Cardinality({c \\in Clients : status[c] = \"crit\"})": 2}'; do
+  log "$init" "$req1" "{\"action\": \"Grant\", \"params\": [\"c1\"], \"state\": $bad}"
+  expect 1 'run.jsonl:3 ' "wrong value in $bad" -- run_trace
+done
+# A string constant in the cfg does not turn the next constant's name into a model value.
+mkdir "$work/str"; cp "$ex"/MiniLock.tla "$work/str/"
+printf -- '---- MODULE Str ----\nEXTENDS MiniLock\nCONSTANTS Mode, Lim\n====\n' >"$work/str/Str.tla"
+printf 'CONSTANTS\n  Clients = {c1, c2}\n  None = None\n  Mode = "fast"\n  Lim = 3\n' >"$work/str/Str.cfg"
+log "$init" '{"action": "Request", "params": ["c1"], "state": {"<<Mode, Lim>>": ["fast", 3], "\"Lim\"": "Lim"}}'
+expect 0 'CONFORMS' 'string constant in the cfg' -- "$tlc" trace "$work/str/Str.tla" -c "$work/str/Str.cfg" "$work/run.jsonl"
+# An action the spec defines but Next never allows must not pass.
+mkdir "$work/guard"; cp "$ex"/MiniLock.* "$work/guard/"
+python3 -c 'import sys; p = sys.argv[1]; s = open(p).read(); open(p, "w").write(s.replace("Request(c) \\/ Grant(c)", "Grant(c)", 1))' "$work/guard/MiniLock.tla"
+log "$init" "$req1"
+expect 1 'run.jsonl:2 ' 'action outside Next does not conform' -- \
+  "$tlc" trace "$work/guard/MiniLock.tla" -c "$work/guard/MiniLock.cfg" "$work/run.jsonl"
+
 # A dead action must be flagged even though every invariant holds.
 cp "$ex"/MiniLock.* "$work/"
 python3 - "$work/MiniLock.tla" <<'PY'

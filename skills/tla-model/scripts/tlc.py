@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Run TLC and report results, coverage, and vacuity signals; check that a mutant is killed.
+"""Run TLC and report results, coverage, and vacuity signals; check mutants and implementation traces.
 
   tlc.py fetch                              download tla2tools.jar into the cache
   tlc.py translate Spec.tla                 translate PlusCal in place (pcal.trans)
@@ -11,15 +11,21 @@
   tlc.py mutant Spec.tla -c Model.cfg --replace OLD NEW --expect Mutex|deadlock|<Property>
       OLD must occur once across the modules Spec.tla loads, so an MC wrapper can mutate its
       base module. The unmutated copy must be clean on the same cfg first.
+  tlc.py trace Spec.tla -c Model.cfg run.jsonl
+      Check that a logged run is a behavior of the spec. One JSON object per line: the first has
+      `state` (the initial state), each later one `action`, optional `params` (a list), and
+      optional `state` after the step. `state` keys are TLA+ expressions ("lock", "status[c1]").
+      Other keys are ignored. Only the cfg's CONSTANTS are used.
 
 A cfg that switches features off names their actions on a `\\* disabled: Crash, Requeue` line;
 check then accepts them as unfired and flags any of them that fires or does not exist.
 
-Exit: 0 clean (check) or killed (mutant); 1 violation (check) or survived (mutant);
+Exit: 0 clean (check), killed (mutant), or conforms (trace); 1 violation, survived, or does not conform;
 2 vacuity, ambiguous, or inconclusive result; 3 setup, parse, or TLC error, or a failing baseline.
 """
 import argparse
 import functools
+import json
 import os
 import re
 import shutil
@@ -88,21 +94,21 @@ def translate(spec):
     sys.exit(0 if proc.returncode == 0 else 3)
 
 
-def cfg_properties(cfg):
-    """Names listed under PROPERTY/PROPERTIES in a TLC config (for attributing temporal failures)."""
+def cfg_section(cfg, *names):
+    """Tokens listed under the given keywords in a TLC config."""
     text = re.sub(r"\\\*.*", "", Path(cfg).read_text())
     text = re.sub(r"\(\*.*?\*\)", "", text, flags=re.S)
     keywords = r"(SPECIFICATION|INIT|NEXT|CONSTANTS?|INVARIANTS?|PROPERTY|PROPERTIES|CONSTRAINTS?|" \
                r"ACTION_CONSTRAINTS?|SYMMETRY|VIEW|CHECK_DEADLOCK|POSTCONDITION|ALIAS)\b"
-    props, current = [], None
+    found, current = [], None
     for tok in re.split(r"\s+", text):
         if not tok:
             continue
         if re.fullmatch(keywords, tok):
             current = tok
-        elif current in ("PROPERTY", "PROPERTIES"):
-            props.append(tok)
-    return props
+        elif current in names:
+            found.append(tok)
+    return found
 
 
 def cfg_disabled(cfg):
@@ -267,7 +273,7 @@ def mutant(a):
         for e in r["errors"]:
             print("error: " + e)
         sys.exit(3)
-    props = cfg_properties(cfg)
+    props = cfg_section(cfg, "PROPERTY", "PROPERTIES")  # to attribute a temporal failure
     if (r["kind"] == "safety" and r["violated"] == exp) or (r["kind"] == "deadlock" and exp == "deadlock"):
         verdict = "KILLED"
     elif r["kind"] == "liveness" and exp in props:
@@ -285,6 +291,110 @@ def mutant(a):
         print("\n".join(r["trace"]))
     print(verdict)
     sys.exit(0 if verdict == "KILLED" else 1)
+
+
+def tla_value(v, models, where):
+    """A JSON value as TLA+. A string that names a model value in the cfg becomes that model value."""
+    if isinstance(v, bool):
+        return "TRUE" if v else "FALSE"
+    if isinstance(v, int):
+        return f"({v})"
+    if isinstance(v, str):
+        if v in models:
+            return v
+        if not (v.isascii() and v.isprintable()):
+            die(f"{where}: TLA+ strings are printable ASCII, got {v!r}")
+        return json.dumps(v)
+    if isinstance(v, list):
+        return "<<" + ", ".join(tla_value(x, models, where) for x in v) + ">>"
+    if isinstance(v, dict) and v:  # a function; with string keys TLC also accepts it as a record
+        return "(" + " @@ ".join(f"{tla_value(k, models, where)} :> {tla_value(x, models, where)}"
+                                 for k, x in v.items()) + ")"
+    die(f"{where}: no TLA+ value for {json.dumps(v)}; log a string, integer, boolean, list, or non-empty object")
+
+
+def read_trace(path):
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as e:  # uncaught, it would exit 1: "does not conform"
+        die(f"{path}: {e}")
+    rows = []
+    for n, line in enumerate(lines, 1):
+        try:
+            row = json.loads(line)
+        except ValueError as e:
+            die(f"{path}:{n}: not JSON: {e}")
+        if not isinstance(row, dict):
+            die(f"{path}:{n}: not a JSON object")
+        action, params, state = row.get("action"), row.get("params", []), row.get("state", {})
+        if not isinstance(params, list) or not isinstance(state, dict):
+            die(f"{path}:{n}: `params` must be a list and `state` an object")
+        if n == 1 and (action is not None or not state):
+            die(f"{path}:1: the first line is the initial state: a non-empty `state` and no `action`")
+        if n > 1 and not (isinstance(action, str) and re.fullmatch(r"[A-Za-z_][\w!]*", action)):
+            die(f"{path}:{n}: `action` must name a spec action")
+        rows.append((action, params, state))
+    if len(rows) < 2:
+        die(f"{path}: needs an initial state and at least one step")
+    return rows
+
+
+def trace(a):
+    src, cfg, rows = Path(a.spec).resolve(), Path(a.config).resolve(), read_trace(a.log)
+    if not src.is_file() or not cfg.is_file():
+        die(f"not found: {src if not src.is_file() else cfg}")
+    constants = " ".join(cfg_section(cfg, "CONSTANT", "CONSTANTS"))
+    bare = re.sub(r'"[^"]*"', '""', constants)  # keep the quotes: an empty value would pair `=` with the next name
+    declared = set(re.findall(r"(\w+)\s*(?:=|<-)", bare))
+    # Model values are the names assigned with `=`. The spec knows only its own constants, so declare the rest.
+    assigned = " ".join(re.findall(r"=\s*(\w+|\{[^=]*\})", bare))
+    models = set(re.findall(r"\b[A-Za-z_]\w*", assigned)) - {"TRUE", "FALSE"}
+    extra = sorted(models - declared)
+
+    def formula(n, action, params, state):
+        where, prime = f"{a.log}:{n}", "'" if action else ""
+        # Next rejects an action instance that the spec's own next-state relation does not allow.
+        call = action and action + ("(" + ", ".join(tla_value(p, models, where) for p in params) + ")" if params else "")
+        parts = [f"tlcTraceLine = {n - 1}", call, a.next, f"tlcTraceLine' = {n}"] if action else [a.init, "tlcTraceLine = 1"]
+        return "\n     ".join("/\\ " + p for p in parts
+                             + [f"({k}){prime} = {tla_value(v, models, where)}" for k, v in state.items()])
+
+    steps = [formula(n, *row) for n, row in enumerate(rows, 1)]
+    module = "---- MODULE TlcTraceCheck ----\nEXTENDS " + src.stem + ", Integers, TLC\n" \
+        + (f"CONSTANTS {', '.join(extra)}\n" if extra else "") + "VARIABLE tlcTraceLine\nTlcTraceInit ==\n     " \
+        + steps[0] + "\nTlcTraceNext ==\n  \\/ " + "\n  \\/ ".join(steps[1:]) + "\n"
+
+    def run(stop):  # TLC "violates" TlcTraceUnfinished exactly when some behavior matches lines 1..stop
+        with tempfile.TemporaryDirectory(prefix="tla-trace-") as tmp:
+            for f in src.parent.glob("*.tla"):
+                shutil.copy2(f, tmp)
+            (Path(tmp) / "TlcTraceCheck.tla").write_text(module + f"TlcTraceUnfinished == tlcTraceLine # {stop}\n====\n")
+            (Path(tmp) / "TlcTraceCheck.cfg").write_text(
+                "INIT TlcTraceInit\nNEXT TlcTraceNext\nINVARIANT TlcTraceUnfinished\nCHECK_DEADLOCK FALSE\n"
+                + "CONSTANTS\n" + constants + "\n" + "".join(f"{m} = {m}\n" for m in extra))
+            return run_tlc(Path(tmp) / "TlcTraceCheck.tla", None, "1", [])[0]
+
+    r = run(len(rows))
+    if r["kind"] == "safety" and r["violated"] == "TlcTraceUnfinished":
+        unchecked = sum(not state for _, _, state in rows)
+        print(f"CONFORMS: {a.log}: {len(rows)} lines match {src.name}"
+              + (f"; {unchecked} constrain no state" if unchecked else ""))
+        if not any(state for _, _, state in rows[1:]):
+            print("VACUITY: no step constrains state, so only the action order was checked")
+            sys.exit(2)
+        sys.exit(0)
+    if r["kind"]:
+        print(f"TLC: {r['kind']}")
+        for e in r["errors"]:
+            print("error: " + e)
+        sys.exit(3)
+    last = r["depth"] or 0
+    print(f"DOES NOT CONFORM: {a.log}:{last + 1} (lines 1-{last} match)" if last else f"DOES NOT CONFORM: {a.log}:1")
+    print("line: " + Path(a.log).read_text().splitlines()[last])
+    if last:
+        print("one behavior that matches up to there:")
+        print("\n".join(run(last)["trace"]))
+    sys.exit(1)
 
 
 def main():
@@ -305,6 +415,12 @@ def main():
     m.add_argument("--replace", nargs=2, metavar=("OLD", "NEW"), required=True)
     m.add_argument("--expect", required=True, help="invariant/action-property name, temporal property name, or 'deadlock'")
     m.add_argument("--trace", action="store_true", help="print the killing trace")
+    t = sub.add_parser("trace")
+    t.add_argument("spec")
+    t.add_argument("-c", "--config", required=True)
+    t.add_argument("log", help="JSON Lines, one object per step")
+    t.add_argument("--init", default="Init", help="the spec's initial predicate (default Init)")
+    t.add_argument("--next", default="Next", help="the spec's next-state relation (default Next)")
     a = p.parse_args()
     if a.cmd == "fetch":
         return fetch()
@@ -313,6 +429,8 @@ def main():
     if a.cmd == "mutant":
         a.old, a.new = a.replace
         return mutant(a)
+    if a.cmd == "trace":
+        return trace(a)
     return check(a)
 
 
