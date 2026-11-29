@@ -165,13 +165,17 @@ class Scenarios(unittest.TestCase):
         skill_md = skill / "SKILL.md"
         skill_md.write_bytes(self.bodies["SKILL.md"])
         self.checkout_mock.return_value = root
-        for d in (".claude/skills", ".hermes/skills", ".gemini/config/skills"):
+        native = (".codex/skills", ".pi/agent/skills")
+        for d in (".claude/skills", ".hermes/skills", ".gemini/config/skills", *native):
             (self.home / d).mkdir(parents=True)
 
-        # Unrestricted: the shared dir and every agent dir.
+        # Unrestricted: the shared dir and every mirror, but not agents that read
+        # the shared dir natively; a mirror there lists every skill twice.
         self.run_cli("link", "chart")
         self.assertTrue((self.home / ".agents/skills/chart").is_symlink())
         self.assertTrue((self.home / ".claude/skills/chart").is_symlink())
+        for d in native:
+            self.assertFalse((self.home / d / "chart").is_symlink(), f"duplicate mirror in {d}")
 
         # Restricting an already-linked skill prunes the mirrors it may no longer have,
         # but keeps the canonical link so sync still knows this checkout owns it.
