@@ -44,7 +44,7 @@ Reading the output:
 
 The script measures local properties only. Whether a boundary holds is a question of who knows what. In audit mode, or when a diff adds a type or module that others will call, take these counts with `rg`, leaving out generated types and sites that only construct the type, and reading first the fields with a site outside the type's own package or module:
 
-- **Field knowledge.** For a type with methods of its own, count the places outside those methods that write, take a reference to, index, or call a method on one of its fields, directly or through a getter or setter. Reading a copy does not count. Report "N places in M modules" once per field.
+- **Field knowledge.** For a type with methods of its own, count the places outside those methods that write, take a reference to, index, or call a method on one of its fields, directly or through a getter or setter. Reading a copy does not count. Report "N places in M modules" once per field. Start each field, and each getter, from `rg -lw0 <Type> | xargs -0 rg -n '(\.|->)<name>\b'`, which searches only the files that name the type; a caller that never names the type needs the plain search.
 - **Depth.** Of a module's working functions (wrappers and forwarders excluded), count how many code outside it calls, against how many it keeps to itself. A module that shows as many as it hides costs callers as much to learn as to read.
 - **Circles.** Two sibling modules, or two types, that each name the other have no order to be read in. Name both directions as `file:line`.
 
