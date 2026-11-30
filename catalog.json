@@ -207,12 +207,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a9a892e3567fcf5c3f932a12fffe5fe395ccf68e0494535be27c9afaab1f45d9",
+          "sha256": "aac7b249741e493d3fb7452f897c3de6b3477006d35d7487832e6da44b1277f5",
           "executable": false
         },
         {
           "path": "references/principles.md",
-          "sha256": "05f60fe8ea384343fb61e99d50b87c44464a861a4c44c3fd445c4a0edaae1c65",
+          "sha256": "d879ac3e7e6abc217755c66f2def2b77496dd5e152ece910c4b37cc5449d6b35",
           "executable": false
         }
       ]
