@@ -44,11 +44,11 @@ Reading the output:
 
 The script measures local properties only. Whether a boundary holds is a question of who knows what. In audit mode, or when a diff adds a type or module that others will call, take these counts with `rg`, leaving out generated types and sites that only construct the type, and reading first the fields with a site outside the type's own package or module:
 
-- **Field knowledge.** For a type with methods of its own, count the places outside those methods that write, borrow, index, or call a method on one of its fields, directly or through a getter or setter. Reading a copy does not count. Report "N places in M modules" once per field.
+- **Field knowledge.** For a type with methods of its own, count the places outside those methods that write, take a reference to, index, or call a method on one of its fields, directly or through a getter or setter. Reading a copy does not count. Report "N places in M modules" once per field.
 - **Depth.** Of a module's working functions (wrappers and forwarders excluded), count how many code outside it calls, against how many it keeps to itself. A module that shows as many as it hides costs callers as much to learn as to read.
 - **Circles.** Two sibling modules, or two types, that each name the other have no order to be read in. Name both directions as `file:line`.
 
-These counts survive renaming, moved `impl` blocks, and re-exports, which is why they can stand as evidence. Several leaks from one type are one finding: ask why outsiders need those fields and what operation they are assembling from them, then name the operation the type should own.
+These counts survive renaming, methods moved to another file, and re-exports, which is why they can stand as evidence. Several leaks from one type are one finding: ask why outsiders need those fields and what operation they are assembling from them, then name the operation the type should own.
 
 Not this skill: writing the commit or PR message (use `write-docs`), building your own understanding of an unfamiliar codebase (use `grok-repo`), or turning a confirmed `Failure` line into the regression that pins it (use `test-writing`).
 
