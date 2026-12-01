@@ -1,0 +1,21 @@
+skills/design-principles/SKILL.md
+  s_f866c12d16ddf5::t_4fb548029869ff 14
+skills/design-principles/references/principles.md
+  s_f866c12d16ddf5::t_598a4bf3a36a21 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0f10ea737b892c0bc2e8be6b493800c752a055d7",
+  "prompts": {},
+  "sessions": {
+    "s_f866c12d16ddf5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c413e9a0-f831-4aa1-9237-9688dda71211",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
