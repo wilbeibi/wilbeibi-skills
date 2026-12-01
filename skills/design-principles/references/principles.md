@@ -2,6 +2,7 @@
 
 Short names let the user steer with one phrase ("check single writer").
 
+- **YAGNI.** Build for the users that exist. Before adding a case, a mode, a translation or a knob, name the caller that needs it today; "we will need it" is not one. Where leaving it out would be unsafe, leave it out and make the gap visible instead -- a refusal, or a count that holds the gate, beats a path nobody runs. Generalizes the optimization rule: that one defers work whose worst case is "slower", this one defers work whose worst case is "nobody is asking".
 - **second fix, wrong layer.** When a bug or finding surfaces, name the problem it is a symptom of before a targeted fix. A fix that patches an earlier fix, or invents a mechanism the platform already has, means the cause is upstream.
 - **right layer.** Before adding a link, field, or state, ask which layer already knows the fact. A copy of another layer's fact is a second truth to keep in sync.
 - **explicit state machine.** Every mutable stored field belongs to an explicit state machine with one transition owner and a written transition table; every other field is write-once. Fix normalization debt now, not as a later optimization.
