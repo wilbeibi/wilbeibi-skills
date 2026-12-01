@@ -25,8 +25,9 @@ beginnings first: the intro, each section's opener, each paragraph's opener, eac
 - Offers what docs or an LLM cannot: first-hand experience, the why of a tradeoff, a corner the
   docs skip (9). "not just 'rehashing documentation' that the AI chatbots these days can do very
   well" [tanel-poder](https://writethatblog.substack.com/p/tanel-poder-on-technical-blogging)
-- Title sets no false expectation and names the most interesting term or result in the body (3).
-  [reviewing-llm](https://writethatblog.substack.com/p/reviewing-your-blog-post-llm)
+- Title sets no false expectation, names the most interesting term or result in the body (3), and
+  breaks a default assumption rather than stating a claim the reader can fully predict from the
+  headline alone. [reviewing-llm](https://writethatblog.substack.com/p/reviewing-your-blog-post-llm)
 - Kill signal: pure compilation with no author perspective is the one case the blog says to cut.
   Already-covered-by-someone-else is explicitly not a reason: "Not every post has to be
   groundbreaking." [gunnar-morling](https://writethatblog.substack.com/p/gunnar-morling-on-technical-blogging)
@@ -63,9 +64,14 @@ optional.
 
 Blog-side:
 
-- First screen states the author's relation to the topic and what the reader gets (3).
+- First screen states the author's relation to the topic, the concrete ground they stand on
+  (system, scale, trace, or corpus examined), and what the reader gets (3). Without that early
+  firsthand anchor, a cold reader cannot distinguish a practitioner post from an LLM summary.
   "Does the beginning... tell the reader what to expect and why my perspective on this topic is
   interesting?" [reviewing-llm](https://writethatblog.substack.com/p/reviewing-your-blog-post-llm)
+- Cost ladder ("so what?"): connect the mechanism or feature change (layer 1) to the reader's
+  operational outcome (layer 2) and architecture or engineering decision (layer 3). Stopping at
+  layer 1 leaves a cold reader shrugging.
 - Missing context paragraph (2). "You're always missing a paragraph and you assume that I know way
   more than I do. Give me more context, please!" [hanselman](https://writethatblog.substack.com/p/scott-hanselman-and-mark-downie-blogging)
 - Scene-setting anecdote that delays information (2). "Refuse the magazine-style layout."
@@ -144,7 +150,9 @@ Blog-side:
   covers?" [reviewing-llm](https://writethatblog.substack.com/p/reviewing-your-blog-post-llm)
 - Narrative arc and where momentum drops (5). "have a story with a beginning, a middle, and an end.
   It doesn't have to be super long" [atwood](https://writethatblog.substack.com/p/jeff-atwood-on-technical-blogging)
-- Reverse outline: one idea per section, in an order that builds a reasoning (3). [antirez]
+- Reverse outline: one idea per section, in an order that builds a reasoning (3). Each section
+  seam should connect by *but* or *therefore* (a complication, consequence, or next question), not
+  by *and then* / *also* (a list or chronology of the author's steps). [antirez]
 - Short (7 posts): "Keep it short, keep it snappy. Edit twice as much as you write."
   [charity-majors](https://writethatblog.substack.com/p/charity-majors-on-technical-blogging)
 - Thorough (7 posts): "If you worry that you might be adding too many technical details, err on
@@ -270,6 +278,11 @@ Run these only on sentences where the reader stalled. All quotes are Williams.
   "3-5 most impactful things" [reviewing-llm]
 - Read title, intro, and conclusion against each other: "How well does the blog post deliver what
   the title and introduction promise?" [reviewing-llm]
+- Forwardability (Slack retell test): after the last paragraph, write the one-sentence pitch a
+  reader could paste into a team Slack with the link — naming a counter-intuitive finding, a
+  concrete number, or a reusable mental model. If only a generic "interesting post about X" fits,
+  the post lacks a shareable handle. Keep it grounded in intellectual surprise or clarity, never
+  outrage or hype.
 - "What questions might [target reader] have after reading?" [reviewing-llm]
 - Feedback is contradictory; the author chooses (4). "Listen to all feedback, but be picky about
   what you act upon." [sam-rose]

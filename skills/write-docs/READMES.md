@@ -12,7 +12,7 @@ Write READMEs for readers with short attention: what is it, when do I use it, ho
 6. Put the most common invocation or import path in the first 30 lines.
 7. Use **strict** mode for install and quickstart steps; use **natural** mode for motivation and explanation.
 8. Use [READMES-REFERENCE.md](READMES-REFERENCE.md) only for section choices, not as a required template.
-9. Final pass: every line must answer a likely reader question or change their next action.
+9. Final pass: every line must answer a likely reader question or change their next action. Check that the first paragraph doubles as the one-sentence pitch a reader could paste when recommending the tool to a teammate.
 10. Check that every relative link and asset path resolves.
 
 ## Opening Rules
@@ -21,6 +21,7 @@ Write READMEs for readers with short attention: what is it, when do I use it, ho
 - Never start with "A library/tool that..."; show the reader's outcome first.
 - Name the target audience and the non-goal early.
 - Claims need evidence or a methodology note.
+- Put a concrete proof anchor in the first screen (real workload, measured number, or sample output) so a cold reader sees firsthand ground before install steps.
 - Avoid ad-copy words like "seamless", "instant", "powerful", and "no re-explaining" unless the README proves them.
 - Prefer a normal-user voice over a product-sheet voice. A first-person note is fine when it names a real daily use; cut it if it turns into taste-making, hype, or a joke.
 - Open on the human moment the tool fixes, then name the mechanism. "I was here, this helped" beats "this solution enables..."
