@@ -1,0 +1,35 @@
+skills/what-changed-overnight/SKILL.md
+  s_3951adb8991b04::t_ae2d874c372d56 1-2,4-17,19-20,24-27
+  s_3951adb8991b04::t_13178b62dea443 3
+  s_3951adb8991b04::t_3eaa4ca1fd84f8 18,21-23
+catalog.json
+  s_3951adb8991b04::t_1f3f79a20d3cb0 187-188,190-195,197-200,712,719,897-898,900-905,907-910
+  s_3951adb8991b04::t_8ac5bbcd93d3da 906
+  s_3951adb8991b04::t_9952cb963eeab4 189,196,899
+skills/daily-work-log/SKILL.md
+  s_3951adb8991b04::t_ae2d874c372d56 1-2,4-16,19-33
+  s_3951adb8991b04::t_13178b62dea443 3
+  s_3951adb8991b04::t_70404948fa41ab 17-18
+README.md
+  s_3951adb8991b04::t_1f3f79a20d3cb0 21,38,46
+skills/show-me/SKILL.md
+  s_3951adb8991b04::t_ae2d874c372d56 3,33-35
+  s_3951adb8991b04::t_70404948fa41ab 36-37
+  s_3951adb8991b04::t_995cac5c94f797 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1be8971f38602ea4b9f06e3037f6bbfff4d70110",
+  "prompts": {},
+  "sessions": {
+    "s_3951adb8991b04": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a232b8-81e0-7242-8b72-87d9b8724b04",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
