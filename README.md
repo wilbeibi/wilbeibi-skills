@@ -18,6 +18,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [code-review](skills/code-review/SKILL.md) | Review a diff, package, or API through one of five lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), a complexity gate before a design change, or newcomer clarity. |
 | [create-formal-verification-skill](skills/create-formal-verification-skill/SKILL.md) | Generates a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. |
 | [create-verification-skill](skills/create-verification-skill/SKILL.md) | Create a project-local skill for launching, driving, and collecting evidence from a real app, CLI, API, or library. |
+| [daily-work-log](skills/daily-work-log/SKILL.md) | Reconstructs a person's workday across agent sessions, commits, and reviews, including what still needs follow-up. |
 | [dataviz](skills/dataviz/SKILL.md) | Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. |
 | [design-principles](skills/design-principles/SKILL.md) | Runs named systems-design checks (single writer, never reuse a name, converge on rerun, survive the rollout, implicit state machines) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. |
 | [domain-modeling](skills/domain-modeling/SKILL.md) | Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. |
@@ -34,7 +35,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [repo-eval](skills/repo-eval/SKILL.md) | Evaluate a public GitHub repository's momentum and maintenance health. |
 | [route-skill](skills/route-skill/SKILL.md) | Discovers skills in the wilbeibi-skills catalog and loads explicitly selected skills from local files or cache, fetching missing skills. |
 | [sherlock](skills/sherlock/SKILL.md) | Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. |
-| [show-me](skills/show-me/SKILL.md) | Explain code structure, dataflow, or proposed changes with a compact tree, pseudocode, type signature, diff, or diagram. |
+| [show-me](skills/show-me/SKILL.md) | Explains code structure, dataflow, or a change with a compact diagram, diff, or interactive example. |
 | [sketch-concept](skills/sketch-concept/SKILL.md) | Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. |
 | [skill-curator](skills/skill-curator/SKILL.md) | Audit a skill library for duplicated guidance, contradictions, bloat, dead references, and defects. |
 | [state-prototype](skills/state-prototype/SKILL.md) | Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. |
@@ -42,6 +43,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [test-writing](skills/test-writing/SKILL.md) | Writes, reviews, and prunes tests so the committed suite protects contracts and invariants rather than implementation. |
 | [tla-model](skills/tla-model/SKILL.md) | Models concurrent and distributed designs in TLA+ or PlusCal and checks them with the TLC model checker. |
 | [wait-what](skills/wait-what/SKILL.md) | Re-pitches the agent's last message after it did not land, with context first, every label explained, and plain short sentences. |
+| [what-changed-overnight](skills/what-changed-overnight/SKILL.md) | Summarizes what changed upstream in a repository over a time window or between two revisions. |
 | [write-docs](skills/write-docs/SKILL.md) | Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, and changelog entries. |
 | [write-skill](skills/write-skill/SKILL.md) | Author or update compact agent skills under skills/<name>/SKILL.md. |
 <!-- skills-table:end -->

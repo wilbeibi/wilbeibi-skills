@@ -185,6 +185,20 @@
       ]
     },
     {
+      "name": "daily-work-log",
+      "description": "Reconstructs a person's workday across agent sessions, commits, and reviews, including what still needs follow-up. Use when asked for a daily work log, “我今天推进了什么”, or “我昨天的 work 还有什么要收尾”.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/daily-work-log",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d2551d8d361632e12c00ddf757040093826133524c7a33561bc4cbacf12faec0",
+          "executable": false
+        }
+      ]
+    },
+    {
       "name": "dataviz",
       "description": "Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. Use when asked for a benchmark graph, data illustration, performance chart, tradeoff plot, small multiple, or an editorial chart in React/Recharts or a static plotting stack. Do NOT use for text-only diagrams (use show-me), hand-drawn conceptual art (use sketch-concept), or dashboard UI design.",
       "compatibility": "",
@@ -695,14 +709,14 @@
     },
     {
       "name": "show-me",
-      "description": "Explain code structure, dataflow, or proposed changes with a compact tree, pseudocode, type signature, diff, or diagram. Use when a visual clarifies those relationships; whole-repo briefings belong to grok-repo.",
+      "description": "Explains code structure, dataflow, or a change with a compact diagram, diff, or interactive example. Use when asked to “break it down” for a commit or mechanism, “show me visually”, or draw dependencies. Excludes breaking a project into tasks. Whole-repo briefings belong to grok-repo.",
       "compatibility": "",
       "agents": [],
       "path": "skills/show-me",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d6a152f3226eacca3aa3779dba2e158d9568d58dda8a85a10c9ef66cbd229498",
+          "sha256": "037be2cf8995d5daa134fda0a5844b8a51682bb986674f856453b8d44a4460a9",
           "executable": false
         }
       ]
@@ -876,6 +890,20 @@
         {
           "path": "agents/openai.yaml",
           "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "what-changed-overnight",
+      "description": "Summarizes what changed upstream in a repository over a time window or between two revisions. Use when asked “what changed overnight?”, “昨晚 upstream 变了啥”, or “what came in since my last pull?”.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/what-changed-overnight",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8805b6ce8ec415edf7751190760c7dfbd70494366fc02cc6f310d95800792cf0",
           "executable": false
         }
       ]
