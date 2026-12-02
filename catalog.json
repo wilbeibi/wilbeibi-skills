@@ -830,7 +830,7 @@
       "files": [
         {
           "path": "BRIEF-TEMPLATE.md",
-          "sha256": "ac255dd934b5a7dd844f7fd60593bc58fb87974c15df6c3805ddc898c1cf2bd7",
+          "sha256": "4b694515bed09a6a3661a4c771cd303efb3384e56309bc6b00cd501483dccd1a",
           "executable": false
         },
         {
@@ -840,12 +840,12 @@
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "b677c551e7d82b248ddbf83cea1c04bc376564bc360c5f468c95808061b09933",
+          "sha256": "d027110406c552065f68d8dee9a8023a66f274afbac7012242e7e811daa3aa29",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "648435d7f37ae64e5061ed9cef18d452cde76009f89e3d04ea6e7cfe97cef2cb",
+          "sha256": "268636c1da6b004b19bb62ee5557b312ac087b169fc06e5010eb829250af6767",
           "executable": false
         },
         {

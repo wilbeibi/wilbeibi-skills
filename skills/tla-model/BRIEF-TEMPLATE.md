@@ -28,6 +28,8 @@ Group by mechanism, not by file. Also list deviations from the reference algorit
 | Concurrent clients or operations | | |
 | Partial failure of external dependencies (object store, DB) | | |
 
+Where the question does not hinge on an anomaly, grant the environment its best case (linearizable store, synchronized clocks): a counterexample then needs no anomaly, so if its steps map to code it is a design bug. List each grant under assumptions.
+
 ## State (REQUIRED)
 | Code field or resource | TLA+ variable | Abstraction and why | Observable from logs? |
 |---|---|---|---|

@@ -119,6 +119,8 @@ Give the reviewer the brief, the spec, the cfgs, and the report, with no authori
 - **Neon safekeeper** [26] (fa50421): MC wrapper modules with cfgs in `models/`. `mutant` was checked on this layout: swapping `FormsQuorum` for neon's own `FormsBadQuorum` in `BecomeLeader` is `KILLED` by `ElectionSafetyFull`.
 - **everystate** [27] (0.4.1, run against TLC 1138302 on 2026-11-28): a Rust reimplementation of TLC with a `conform` command. Adopted for `tlc.py trace`: the JSON Lines shape and the partial state. Not adopted as the checker: it reported no error on specs where TLC finds a violation (its issue #18; its PR #11, open on that date, fixes it), and it accepts but ignores `-coverage`, which the vacuity flags need. Not adopted from `conform`: `-hidden` steps, which can be any action, including faults.
 
+- **celld** [28] (`docs/testing.md` at 10cb130, read 2026-12-01; specs not public, not run): model checking against v0.1.0 found four bugs and a split-brain that lost an acknowledged write, none caught by review or tests. The model grants a linearizable store and perfect clocks, so each counterexample needs no anomaly. Most cfgs pin a failing verdict; code guards cite the spec and failing cfg they answer (`ltx_repl.rs:1704`). One verdict showed a seal defended no promise, and the seal was removed. Specs stay out of CI with a delta ledger, because a silently stale gate is worse than none. Adopted: the best-case environment, guard comments, removal candidates, and the ledger.
+
 ## Worked examples
 
 Read a real distributed-infra spec before writing one. Copy what each is cited for here, not everything in it:
@@ -160,3 +162,4 @@ Collected 2026-09 through Hermes research; [12] and [13] were read directly, [20
 [25] Airbnb, Skipper formal models (`formal/tla`) — https://github.com/airbnb/skipper
 [26] Neon safekeeper spec (`safekeeper/spec`) — https://github.com/neondatabase/neon
 [27] Carey, everystate — https://github.com/mattzcarey/everystate
+[28] Deno, celld testing notes — https://github.com/denoland/celld/blob/10cb1303dac710dcb3b557e318e08c855261f68b/docs/testing.md
