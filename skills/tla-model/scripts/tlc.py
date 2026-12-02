@@ -10,7 +10,8 @@
   tlc.py check Spec.tla [-c Model.cfg]      model-check; print summary, trace, dead actions
   tlc.py mutant Spec.tla -c Model.cfg --replace OLD NEW --expect Mutex|deadlock|<Property>
       OLD must occur once across the modules Spec.tla loads, so an MC wrapper can mutate its
-      base module. The unmutated copy must be clean on the same cfg first.
+      base module. The unmutated copy must be clean on the cfg first; the mutant then runs with the
+      expected check alone, so the cfg must check it (deadlock: no CHECK_DEADLOCK FALSE).
   tlc.py trace Spec.tla -c Model.cfg run.jsonl
       Check that a logged run is a behavior of the spec. One JSON object per line: the first has
       `state` (the initial state), each later one `action`, optional `params` (a list), and
@@ -26,7 +27,7 @@ A cfg that switches features off names their actions on a `\\* disabled: Crash, 
 check then accepts them as unfired and flags any of them that fires or does not exist.
 
 Exit: 0 clean (check), killed (mutant), or conforms (trace); 1 violation, survived, or does not conform;
-2 vacuity, ambiguous, or inconclusive result; 3 setup, parse, or TLC error, or a failing baseline.
+2 vacuity or inconclusive result; 3 setup, parse, or TLC error, or a failing baseline.
 """
 import argparse
 import functools
@@ -49,6 +50,8 @@ MSG = re.compile(r"@!@!@STARTMSG (\d+):(\d) @!@!@\n(.*?)@!@!@ENDMSG \1 @!@!@", r
 COVER = re.compile(r"^<(\w+) line (\d+).*?>: (\d+):(\d+)$")
 STATS = re.compile(r"([\d,]+) states generated, ([\d,]+) distinct states found, ([\d,]+) states left")
 DEPTH = re.compile(r"depth of the complete state graph search is (\d+)")
+CFG_KEYWORDS = r"\b(?:SPECIFICATION|INIT|NEXT|CONSTANTS?|INVARIANTS?|PROPERTY|PROPERTIES|CONSTRAINTS?|" \
+               r"ACTION_CONSTRAINTS?|SYMMETRY|VIEW|CHECK_DEADLOCK|POSTCONDITION|ALIAS)\b"
 # The run record main() appends; subcommands fill it from closed values only, never spec text or paths.
 RUN = {}
 # Tested with TLC 2.19 (-tool message codes). Exit codes 11/12/13/150 observed; 10 from TLC docs.
@@ -103,21 +106,40 @@ def translate(spec):
     sys.exit(0 if proc.returncode == 0 else 3)
 
 
+def cfg_text(cfg):
+    """A TLC config without its comments."""
+    text = re.sub(r"\\\*.*", "", Path(cfg).read_text())
+    return re.sub(r"\(\*.*?\*\)", "", text, flags=re.S)
+
+
 def cfg_section(cfg, *names):
     """Tokens listed under the given keywords in a TLC config."""
-    text = re.sub(r"\\\*.*", "", Path(cfg).read_text())
-    text = re.sub(r"\(\*.*?\*\)", "", text, flags=re.S)
-    keywords = r"(SPECIFICATION|INIT|NEXT|CONSTANTS?|INVARIANTS?|PROPERTY|PROPERTIES|CONSTRAINTS?|" \
-               r"ACTION_CONSTRAINTS?|SYMMETRY|VIEW|CHECK_DEADLOCK|POSTCONDITION|ALIAS)\b"
     found, current = [], None
-    for tok in re.split(r"\s+", text):
+    for tok in re.split(r"\s+", cfg_text(cfg)):
         if not tok:
             continue
-        if re.fullmatch(keywords, tok):
+        if re.fullmatch(CFG_KEYWORDS, tok):
             current = tok
         elif current in names:
             found.append(tok)
     return found
+
+
+def only_check(cfg, exp):
+    """The cfg with exp as its only check, so whatever stops the mutant run is exp. exp must be a check the
+    cfg already makes: the baseline passed only those, and a kill on anything else proves nothing."""
+    if exp == "deadlock":
+        if "FALSE" in cfg_section(cfg, "CHECK_DEADLOCK"):
+            die(f"--expect deadlock, but {cfg.name} sets CHECK_DEADLOCK FALSE, so the baseline never checked it")
+        check = "CHECK_DEADLOCK TRUE"
+    elif exp in cfg_section(cfg, "INVARIANT", "INVARIANTS"):
+        check = f"INVARIANT {exp}\nCHECK_DEADLOCK FALSE"
+    elif exp in cfg_section(cfg, "PROPERTY", "PROPERTIES"):
+        check = f"PROPERTY {exp}\nCHECK_DEADLOCK FALSE"
+    else:
+        die(f"--expect {exp}: {cfg.name} lists no INVARIANT or PROPERTY {exp}, so the baseline never checked it")
+    checks = rf"\b(?:INVARIANTS?|PROPERTY|PROPERTIES|CHECK_DEADLOCK|POSTCONDITION)\b.*?(?={CFG_KEYWORDS}|\Z)"
+    return re.sub(checks, "", cfg_text(cfg), flags=re.S).strip() + "\n" + check + "\n"
 
 
 def cfg_disabled(cfg):
@@ -251,6 +273,9 @@ def mutant(a):
         RUN["verdict"] = "replace-count"
         die(f"--replace OLD must match exactly once in the modules {src.name} loads; matched nowhere")
     cfg = Path(a.config).resolve()
+    if not cfg.is_file():
+        die(f"config not found: {cfg}")
+    only = only_check(cfg, a.expect)
     with tempfile.TemporaryDirectory(prefix="tla-mutant-") as tmp:
         work = Path(tmp) / "m"
         work.mkdir()
@@ -280,10 +305,13 @@ def mutant(a):
                 + (f" (also in {', '.join(unloaded)}, which it does not load)" if unloaded else ""))
         target = hits[0][0]
         (work / target.name).write_text(target.read_text().replace(a.old, a.new))
-        r, _ = run_tlc(work / src.name, wcfg, a.workers, a.tlc_args)
+        ocfg = Path(tmp) / cfg.name  # beside work/, not in it, so it overwrites no copied cfg
+        ocfg.write_text(only)
+        r, _ = run_tlc(work / src.name, ocfg, a.workers, a.tlc_args)
     exp = a.expect
     print(f"mutant: {target.name}: {a.old!r} -> {a.new!r}   expect: {exp}")
-    print("baseline: clean" + (f", {base['distinct']} distinct states" if base["distinct"] is not None else ""))
+    print(f"baseline: clean on {cfg.name}" + (f", {base['distinct']} distinct states" if base["distinct"] is not None else ""))
+    print(f"mutant run: {cfg.name} with {exp} as its only check")
     print(f"TLC: {r['kind'] or 'clean'}" + (f" ({r['violated']})" if r["violated"] else ""))
     if r["kind"] in ("parse", "error", "incomplete"):
         note(r, "invalid")
@@ -291,21 +319,16 @@ def mutant(a):
         for e in r["errors"]:
             print("error: " + e)
         sys.exit(3)
-    props = cfg_section(cfg, "PROPERTY", "PROPERTIES")  # to attribute a temporal failure
-    if (r["kind"] == "safety" and r["violated"] == exp) or (r["kind"] == "deadlock" and exp == "deadlock"):
-        verdict = "KILLED"
-    elif r["kind"] == "liveness" and exp in props:
-        if props != [exp]:
-            note(r, "ambiguous")
-            print(f"AMBIGUOUS: temporal violation, but {cfg.name} checks {props}; TLC cannot say which failed")
-            sys.exit(2)
+    # The mutant run checks exp alone, so a temporal violation there is exp's.
+    props = cfg_section(cfg, "PROPERTY", "PROPERTIES")
+    if (r["kind"] == "safety" and r["violated"] == exp) or (r["kind"] == "deadlock" and exp == "deadlock") \
+            or (r["kind"] == "liveness" and exp in props):
         verdict = "KILLED"
     elif r["kind"] is None:
         verdict = "SURVIVED"
-    else:  # TLC stops at the first violation, so exp was never checked on the remaining states
+    else:  # e.g. a mutated ASSUME: TLC stopped before checking exp on every state
         note(r, "inconclusive")
-        print(f"INCONCLUSIVE: TLC stopped at {r['violated'] or r['kind']} before checking {exp} on every state. "
-              f"Rerun with a cfg whose only check is {exp}, with CHECK_DEADLOCK FALSE unless {exp} is deadlock.")
+        print(f"INCONCLUSIVE: TLC stopped at {r['violated'] or r['kind']} before checking {exp} on every state")
         sys.exit(2)
     note(r, verdict.lower())
     if r["trace"] and a.trace:

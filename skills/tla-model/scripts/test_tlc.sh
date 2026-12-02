@@ -43,6 +43,14 @@ expect 0 absent 'run record holds no path' -- lacks canary-7f3a
 expect 3 'No such file' 'unwritable run log changes neither output nor exit' -- env XDG_STATE_HOME="$work/notadir" \
   "$tlc" trace "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" "$work/none.jsonl"
 
+# A mutant runs with the expected check alone, so it must be a check the baseline ran; refused before TLC.
+guard=$'            /\\ lock = None\n'
+expect 3 'lists no INVARIANT or PROPERTY StarvationFree' 'mutant refuses a property the cfg does not check' -- \
+  "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --replace "$guard" '' --expect StarvationFree
+printf 'SPECIFICATION Spec\nCONSTANTS\n  Clients = {c1, c2}\n  None = None\nCHECK_DEADLOCK FALSE\n' >"$work/NoDeadlock.cfg"
+expect 3 'sets CHECK_DEADLOCK FALSE' 'mutant refuses deadlock when the cfg does not check it' -- \
+  "$tlc" mutant "$ex/MiniLock.tla" -c "$work/NoDeadlock.cfg" --replace "$guard" '' --expect deadlock
+
 if ! "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >"$work/out" 2>&1; then
   if grep -qE 'java not found|tla2tools.jar not found' "$work/out"; then
     echo "SKIP: $(cat "$work/out")"; exit $fail
@@ -69,12 +77,13 @@ mkdir "$work/junk"; cp "$ex"/MiniLock.* "$work/junk/"; mkdir "$work/junk/node_mo
 expect 0 'KILLED' 'mutant ignores non-spec files' -- "$tlc" mutant "$work/junk/MiniLock.tla" -c "$work/junk/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex
 
-# TLC stops at Mutex, listed first, so Consistency was never checked on every state.
+# The cfg lists Mutex first, which this mutant breaks first, but the mutant run checks Consistency alone.
+# Without the guard: Grant(c1), Grant(c2), Release(c2) leaves lock = None while c1 is in crit.
 n=$(wc -l <"$runs")
-expect 2 'INCONCLUSIVE' 'mutant stopped by another invariant is inconclusive' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
-  --replace $'            /\\ lock = None\n' '' --expect Consistency
+expect 0 'KILLED' 'another invariant does not stop the mutant run' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
+  --replace "$guard" '' --expect Consistency
 # Two TLC runs, one record, from the mutant run; the --replace text stays out.
-expect 0 "^lines=$((n + 1)) cmd=mutant exit=2 verdict=inconclusive fired=Mutex$" 'mutant recorded once' -- \
+expect 0 "^lines=$((n + 1)) cmd=mutant exit=0 verdict=killed fired=Consistency$" 'mutant recorded once' -- \
   last_run cmd exit verdict fired
 expect 0 absent 'run record holds no spec text' -- lacks 'lock = None'
 

@@ -840,12 +840,12 @@
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "5ef83db61e29673a799b9ab66b7660ad92528684503f0bbbacbe1bdf766ac88f",
+          "sha256": "2e0a998997323977fda7fe8ceb34dfb638b370dd4cc9d0ca2cb9dacb15ca54ea",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "1cd35a929691c558611c5495f9f5613f760b8feb08af867fbcd5dd5cd8df72cc",
+          "sha256": "ec2cfea96d7e51639b4e11946c14a80c279f6ce24b491dc10612333dcad74e76",
           "executable": false
         },
         {
@@ -865,12 +865,12 @@
         },
         {
           "path": "scripts/test_tlc.sh",
-          "sha256": "d2963a8a2f320a37ad33b4e7e2006ca4b17c1ed4fcb3083a4a4ce2c63ef19084",
+          "sha256": "2aa9da8c088e844647b141fd2b77bf229c04308d49579b376ed1052ccae3ad5e",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "ecef94bf4f8ff84183eaa8acc433af3f4755801c4073f0940f4fdc97ed4a6411",
+          "sha256": "75555366d46938f3dbaf5b05d7b3ed8954be485b0662b1e5fb1dd0b2e8bd7a1b",
           "executable": true
         }
       ]
