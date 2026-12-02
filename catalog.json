@@ -840,12 +840,12 @@
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "d027110406c552065f68d8dee9a8023a66f274afbac7012242e7e811daa3aa29",
+          "sha256": "d316d3a257095506c342a2275a190aec2b003a654a620359b644b73d09f3ed32",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "008429a7cb5530c8db6a29840538829abcc3c2ae43235c3644990aeb6b09ee79",
+          "sha256": "b5a9f58db10e2151eed171f93ccd5985446955b7f0ddcfc5af8fe0a6e6eb4e76",
           "executable": false
         },
         {
