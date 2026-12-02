@@ -23,7 +23,7 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 Done when all of these hold:
 
 - **True to the code.** Every part of the model or proof points to code that a reviewer can open. What the verification treats as one indivisible step is one indivisible step in the code. Names come from this repo.
-- **Able to fail.** A check that you have never seen fail proves nothing. Show each property failing on a broken variant of the code it guards, such as a removed check or a reordered step.
+- **Able to fail.** A check that you have never seen fail is vacuously true and proves nothing (zero tests, an empty grep, a model that never takes a step). Show each property failing on a broken variant of the code it guards, such as a removed check or a reordered step.
 - **Findings stay findings.** When the current code breaks the property, report it with the counterexample in the code's terms. Do not weaken the property or the model until it passes, and do not change product code unless the user asks.
 - **Scope is written.** The generated skill lists what is verified, the bounds, the assumptions, and what is left out. A pass covers the model or the bound, not the whole system.
 - **Readable without the tool.** State the property and the harm in one plain sentence each. Tell a counterexample as a short sequence of steps in the code's words.

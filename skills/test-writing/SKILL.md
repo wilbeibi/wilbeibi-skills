@@ -23,7 +23,7 @@ Verify aggressively; commit sparingly. A generated test costs nothing to write a
 
    What fails the gate is still verified, by adversarial review instead of a committed test: `code-review` (BurntSushi lens) by a reader who did not write the code, whose every finding must name the input that breaks it. A confirmed break re-enters step 3 as a regression.
 5. **Write it in long-lasting form.** Test logic once; cases as data — table rows, `testdata` files, txtar archives, scripts. Failures print input, got, and want. Golden files regenerate through an update flag, and every regenerated diff is read. Done when the next regression is a one-line or one-file addition.
-6. **See it fail.** Break the behavior — revert the fix for a regression, otherwise mutate the line the contract rests on — and run the suite. The test fails for its stated reason, and its failure names one cause. An existing test also going red means yours is a duplicate unless it reaches a risk that owner cannot; drop or move it. For a negative assertion, remove the guard under test: still green means it passed on another guard. Restore the code and rerun green. Done when every kept test has been red for its own reason.
+6. **See it fail.** Break the behavior — revert the fix for a regression, otherwise mutate the line the contract rests on — and run the suite. The test fails for its stated reason, and its failure names one cause. An existing test also going red means yours is a duplicate unless it reaches a risk that owner cannot; drop or move it. For a negative assertion, remove the guard under test: still green means it is vacuously true (it passed on another guard). Zero tests, an empty grep, and a model that never takes a step are vacuously true too. Restore the code and rerun green. Done when every kept test has been red for its own reason.
 
 ## Existing suites
 
@@ -35,7 +35,7 @@ Place the suite where the complexity lives:
 
 - **Inside the process** — algorithms, parsers, domain rules. Test deeply through the public API; prefer properties or exhaustive small inputs over hand-picked examples.
 - **At the boundaries** — services, glue, orchestration. The service is the unit; test from its edges with realistic fixtures.
-- **In the state space** — storage, replication, recovery, concurrency. Random operation sequences against a sequential model, with crash, restart, and injected faults as operations. For the design itself, use `tla-model`.
+- **In the state space** — storage, replication, recovery, concurrency. Random operation sequences against a sequential model are a linearizability check, with crash, restart, and injected faults as operations. Ask for one liveness property, such as an acknowledged write that eventually becomes readable. For the design itself, use `tla-model`.
 - **In a lifecycle or status machine** — test its transition table, table-driven: every (state, event) pair, refusals included, and both sides of each guard. Replay each model counterexample as a regression. See REFERENCE.
 
 Widen the boundary until setup gets expensive or the test stops being hermetic, then stop. IO is not the criterion: loopback HTTP, in-process SQLite, and a temp dir are cheap; a shared or remote target is not. A deployed environment earns only wiring and real third-party behavior. Trivial glue gets no test.

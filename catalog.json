@@ -67,7 +67,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fc7a0bfdca10a79aa55145ddebcd2fb7b2354beca921f82db4d3e8f0d6d026ae",
+          "sha256": "8a5cf0a3fa7c86eca1b551436f3326938de5959b00875b091cec09d6164f2589",
           "executable": false
         },
         {
@@ -155,7 +155,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "03949609e5fcacfd95cb14aa02818e84aeef0c82c079afe47bba7666c9209e1d",
+          "sha256": "6430ef9bbdcbbfde0a3d9c579dfa05ef2d86f29d6248d1ef5610a691e341026d",
           "executable": false
         },
         {
@@ -214,19 +214,19 @@
     },
     {
       "name": "design-principles",
-      "description": "Runs named systems-design checks (single writer, never reuse a name, converge on rerun, survive the rollout, implicit state machines) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says \"triggers\", \"check single writer\", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
+      "description": "Runs named systems-design checks (single writer, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says \"triggers\", \"check single writer\", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
       "compatibility": "",
       "agents": [],
       "path": "skills/design-principles",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "aac7b249741e493d3fb7452f897c3de6b3477006d35d7487832e6da44b1277f5",
+          "sha256": "4a1ef3cf17f452fba8312737db9d9753aa9ae58cde590e2b121b296b5b398245",
           "executable": false
         },
         {
           "path": "references/principles.md",
-          "sha256": "d879ac3e7e6abc217755c66f2def2b77496dd5e152ece910c4b37cc5449d6b35",
+          "sha256": "3860ff51de9035b48e3ff80956153c896bfda78babe703890e61a5606f40ecb1",
           "executable": false
         }
       ]
@@ -455,7 +455,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "3d959f66161e665d9126f537fa6b417bf3c62727d34e546ef4c634c50a16a2c8",
+          "sha256": "28f3c4adc589ac4201cc14c5d4000bc02767d01d016cd985ea873cb66b7ec995",
           "executable": false
         },
         {
@@ -754,7 +754,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ea6f16a66502d7da59f76aef27a4f8c3b396d6f6b4768d9a61bccc4827e6d629",
+          "sha256": "be47090477a6a92be9409a445031c1d6564685d385127ed34781b29f090276ad",
           "executable": false
         },
         {
@@ -816,7 +816,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "52c98bfb7462cb1db94669c5fb6e3b79fb97cab2bda15cdc8c909103426a6780",
+          "sha256": "122a32425a6efe70ffceb15e98d48fa8cd42163d3217dd777488b6d00d69c84a",
           "executable": false
         }
       ]
@@ -830,7 +830,7 @@
       "files": [
         {
           "path": "BRIEF-TEMPLATE.md",
-          "sha256": "4b694515bed09a6a3661a4c771cd303efb3384e56309bc6b00cd501483dccd1a",
+          "sha256": "664daaa614614da30ea2df58ffc00d7d629c85fb4fab5ca837f82f243d0eaef8",
           "executable": false
         },
         {
@@ -845,7 +845,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "cebad707b3074e8fb113357332b3d63721b5e7a8825a2a7df8f6afb54b25efcd",
+          "sha256": "dff26cdf7b2a674446d2fbaba533b3b8502811ca4f4f3c5a345034266bf95e08",
           "executable": false
         },
         {
@@ -986,7 +986,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "803d2cdf3bddc1c203efcc852b1f586151ac0125d47542345b17954775a72987",
+          "sha256": "f3623fed55336f1cbe5c91ce83a685acb83d4a53c661ed9e1e67a10125175315",
           "executable": false
         },
         {
