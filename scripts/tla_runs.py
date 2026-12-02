@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Read tla-model run logs and name what the skill could cut.
+
+  scripts/tla_runs.py [runs.jsonl ...]     default: $XDG_STATE_HOME/tla-model/runs.jsonl
+  scripts/tla_runs.py --since 2026-12-02   ignore older rows (exercises, pre-tracer logs)
+
+Groups rows by session; rows from the bundled example are left out. A feature counts once per session
+that used it. Cut rule: after --min-sessions real sessions, a feature no session used, or a loop step
+no session marked `changed`, is a candidate to shorten or move to REFERENCE.md. Gates (tlc.py refusals)
+are never candidates: a gate that never fires may still be the reason nothing went wrong; one that fires
+often enforces its rule, so SKILL.md prose that only repeats it can go. Rows written before a
+field existed count as unknown, not as unused. Step rows are self-reported: a missing row means skipped
+or forgotten, so treat step counts as weak evidence. Copy logs from sandboxes and other hosts first.
+"""
+import argparse
+import json
+import os
+from collections import defaultdict
+from pathlib import Path
+
+# Rules no log row shows being followed; usage data can never justify cutting them.
+SILENT = ["never call a green run a proof", "no uncited guard", "no fairness or CONSTRAINT added to go green",
+          "property changes need sign-off", "one change per counterexample round"]
+
+
+def features(r):
+    """Feature names one row shows were used."""
+    cmd, v, cfg = r.get("cmd"), r.get("verdict"), r.get("cfg") or {}
+    out = {f"cmd:{cmd}"}
+    if v in ("vacuity", "survived", "inconclusive", "replace-count", "baseline-not-clean", "invalid", "setup"):
+        out.add(f"gate:{v}")
+    if cmd == "mutant" and v == "killed":
+        out.add("mutant:killed")
+    if cmd == "check" and v == "safety" and cfg.get("invariants") == 1 and (r.get("fired") or "").startswith("No"):
+        out.add("witness (NoX)")
+    if cfg.get("disabled"):
+        out.add("cfg:disabled line")
+    if cfg.get("properties"):
+        out.add("cfg:liveness")
+    for k in ("constraint", "symmetry"):
+        if cfg.get(k):
+            out.add(f"cfg:{k}")
+    if cfg and not cfg.get("deadlock", True):
+        out.add("cfg:deadlock off")
+    return out
+
+
+def main():
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("logs", nargs="*", default=[state / "tla-model" / "runs.jsonl"])
+    p.add_argument("--since", default="", help="ISO date; older rows are ignored")
+    p.add_argument("--min-sessions", type=int, default=5)
+    a = p.parse_args()
+
+    used, steps, sessions, unknown = defaultdict(set), defaultdict(lambda: defaultdict(set)), set(), 0
+    for log in a.logs:
+        for line in Path(log).read_text().splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("ts", "") < a.since or r.get("example"):
+                continue
+            if "session" not in r:
+                unknown += 1
+                continue
+            s = r["session"] or "none"
+            sessions.add(s)
+            if r.get("cmd") == "step":
+                steps[r["step"]][r["verdict"]].add(s)
+                continue
+            for f in features(r):
+                used[f].add(s)
+
+    n = len(sessions)
+    print(f"sessions: {n}" + (f" ('none' groups rows with no session id)" if "none" in sessions else "")
+          + (f"; {unknown} rows predate the session field and are skipped" if unknown else ""))
+    print("\nfeature                     sessions")
+    known = ["cmd:check", "cmd:mutant", "cmd:trace", "cmd:translate", "mutant:killed", "witness (NoX)",
+             "cfg:liveness", "cfg:disabled line", "cfg:constraint", "cfg:symmetry", "cfg:deadlock off",
+             "gate:vacuity", "gate:survived", "gate:inconclusive", "gate:replace-count", "gate:baseline-not-clean"]
+    for f in known + sorted(set(used) - set(known)):
+        print(f"{f:<28}{len(used[f])}/{n}")
+    print("\nstep  changed  none  skipped")
+    for i in range(1, 9):
+        c = steps[i]
+        print(f"{i:<6}{len(c['changed']):<9}{len(c['none']):<6}{len(c['skipped'])}")
+
+    if n < a.min_sessions:
+        print(f"\nToo few sessions to cut anything ({n} < {a.min_sessions}).")
+        return
+    cut = [f for f in known if not used[f] and not f.startswith("gate:")] + [f"step {i}" for i in range(1, 9) if not steps[i]["changed"]]
+    print("\ncut candidates: " + (", ".join(cut) if cut else "none"))
+    print("never cut on usage: " + "; ".join(SILENT))
+
+
+if __name__ == "__main__":
+    main()

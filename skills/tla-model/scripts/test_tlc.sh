@@ -43,6 +43,16 @@ expect 0 absent 'run record holds no path' -- lacks canary-7f3a
 expect 3 'No such file' 'unwritable run log changes neither output nor exit' -- env XDG_STATE_HOME="$work/notadir" \
   "$tlc" trace "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" "$work/none.jsonl"
 
+# Tracer fields decide what the skill keeps: a step's effect, the cfg's shape (MiniLock.cfg: three
+# invariants, deadlock on), the bundled-example flag, and a session hash that never holds the raw id.
+env TLA_MODEL_SESSION=sess-5c1e "$tlc" step 3 changed
+expect 0 '^lines=2 cmd=step step=3 verdict=changed session=[0-9a-f]{8}$' 'step row' -- last_run cmd step verdict session
+expect 0 absent 'run record holds no raw session id' -- lacks sess-5c1e
+"$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >/dev/null 2>&1
+expect 0 "^lines=3 example=True cfg=\{'invariants': 3, 'properties': 0, 'deadlock': True, 'constraint': False, 'symmetry': False, 'disabled': 0\}$" \
+  'check records the cfg shape and the example flag' -- last_run example cfg
+expect 0 absent 'cfg shape holds no invariant name' -- lacks Mutex
+
 # A mutant runs with the expected check alone, so it must be a check the baseline ran; refused before TLC.
 guard=$'            /\\ lock = None\n'
 expect 3 'lists no INVARIANT or PROPERTY StarvationFree' 'mutant refuses a property the cfg does not check' -- \

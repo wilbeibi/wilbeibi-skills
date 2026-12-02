@@ -12,6 +12,7 @@
       OLD must occur once across the modules Spec.tla loads, so an MC wrapper can mutate its
       base module. The unmutated copy must be clean on the cfg first; the mutant then runs with the
       expected check alone, so the cfg must check it (deadlock: no CHECK_DEADLOCK FALSE).
+  tlc.py step 3 changed|none|skipped        record what a loop step of SKILL.md did
   tlc.py trace Spec.tla -c Model.cfg run.jsonl
       Check that a logged run is a behavior of the spec. One JSON object per line: the first has
       `state` (the initial state), each later one `action`, optional `params` (a list), and
@@ -20,8 +21,10 @@
 
 Each run appends one metadata line to $XDG_STATE_HOME/tla-model/runs.jsonl (default
 ~/.local/state/tla-model): time, subcommand, verdict, exit, TLC version, distinct states, the property
-that fired, seconds. That property name is the only spec text; no paths, messages, or --replace
-strings. The file grows until deleted.
+that fired, seconds; the cfg's shape (check counts and feature switches, no names); whether the spec is
+the bundled example; and an 8-hex hash of $TLA_MODEL_SESSION or $CLAUDE_CODE_SESSION_ID that groups one
+session's runs. That property name is the only spec text; no paths, messages, or --replace strings.
+The file grows until deleted.
 
 A cfg that switches features off names their actions on a `\\* disabled: Crash, Requeue` line;
 check then accepts them as unfired and flags any of them that fires or does not exist.
@@ -31,6 +34,7 @@ Exit: 0 clean (check), killed (mutant), or conforms (trace); 1 violation, surviv
 """
 import argparse
 import functools
+import hashlib
 import json
 import os
 import re
@@ -148,11 +152,22 @@ def cfg_disabled(cfg):
     return {n for line in lines for n in re.split(r"[\s,]+", line) if n}
 
 
+def cfg_shape(cfg):
+    """Which checks and features a cfg uses, as counts and switches: never a name."""
+    return {"invariants": len(cfg_section(cfg, "INVARIANT", "INVARIANTS")),
+            "properties": len(cfg_section(cfg, "PROPERTY", "PROPERTIES")),
+            "deadlock": "FALSE" not in cfg_section(cfg, "CHECK_DEADLOCK"),
+            "constraint": bool(cfg_section(cfg, "CONSTRAINT", "CONSTRAINTS", "ACTION_CONSTRAINT", "ACTION_CONSTRAINTS")),
+            "symmetry": bool(cfg_section(cfg, "SYMMETRY")),
+            "disabled": len(cfg_disabled(cfg))}
+
+
 def run_tlc(spec, cfg, workers, extra):
     spec = Path(spec).resolve()
     cfg = Path(cfg).resolve() if cfg else spec.with_suffix(".cfg")
     if not cfg.is_file():
         die(f"config not found: {cfg}")
+    RUN.setdefault("cfg", cfg_shape(cfg))  # the first run's cfg: a mutant's baseline, not its one-check copy
     with tempfile.TemporaryDirectory(prefix="tlc-meta-") as meta:
         cmd = [java_bin(), "-XX:+UseParallelGC", "-cp", jar_path(), "tlc2.TLC", "-tool",
                "-coverage", "1", "-workers", workers, "-metadir", meta,
@@ -469,11 +484,17 @@ def main():
     t.add_argument("log", help="JSON Lines, one object per step")
     t.add_argument("--init", default="Init", help="the spec's initial predicate (default Init)")
     t.add_argument("--next", default="Next", help="the spec's next-state relation (default Next)")
+    st = sub.add_parser("step", help="record what a loop step did: changed, none, or skipped")
+    st.add_argument("n", type=int, choices=range(1, 9), metavar="N", help="loop step, 1-8")
+    st.add_argument("effect", choices=("changed", "none", "skipped"))
     a = p.parse_args()
+    if getattr(a, "spec", None):
+        RUN["example"] = Path(a.spec).resolve().parent == Path(__file__).resolve().parent.parent / "examples"
     if a.cmd == "mutant":
         a.old, a.new = a.replace
     run = {"fetch": fetch, "translate": lambda: translate(a.spec), "mutant": lambda: mutant(a),
-           "trace": lambda: trace(a), "check": lambda: check(a)}[a.cmd]
+           "trace": lambda: trace(a), "check": lambda: check(a),
+           "step": lambda: RUN.update(step=a.n, verdict=a.effect)}[a.cmd]
     start, code = time.monotonic(), 1  # an uncaught exception exits 1
     try:
         run()
@@ -487,7 +508,9 @@ def main():
 
 def record(cmd, code, secs):
     """Append this run to the local log. Logging never changes the output or the exit code."""
+    sid = os.environ.get("TLA_MODEL_SESSION") or os.environ.get("CLAUDE_CODE_SESSION_ID")
     row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": cmd, "exit": code,
+           "session": hashlib.sha256(sid.encode()).hexdigest()[:8] if sid else None,
            "verdict": None, "tlc": None, "distinct": None, "fired": None, **RUN, "secs": round(secs, 1)}
     path = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "tla-model" / "runs.jsonl"
     try:
