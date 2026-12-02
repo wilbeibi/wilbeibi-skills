@@ -52,6 +52,10 @@ expect 0 absent 'run record holds no raw session id' -- lacks sess-5c1e
 expect 0 "^lines=3 example=True cfg=\{'invariants': 3, 'properties': 0, 'deadlock': True, 'constraint': False, 'symmetry': False, 'disabled': 0\}$" \
   'check records the cfg shape and the example flag' -- last_run example cfg
 expect 0 absent 'cfg shape holds no invariant name' -- lacks Mutex
+printf 'SPECIFICATION Spec\nCONSTANTS\n  Clients = {c1, c2}\n  None = None\nPROPERTY StarvationFree\nCONSTRAINT Small\nSYMMETRY Perms\nCHECK_DEADLOCK FALSE\n\\* disabled: Crash, Requeue\n' >"$work/Shape.cfg"
+"$tlc" check "$ex/MiniLock.tla" -c "$work/Shape.cfg" >/dev/null 2>&1
+expect 0 "^lines=4 cfg=\{'invariants': 0, 'properties': 1, 'deadlock': False, 'constraint': True, 'symmetry': True, 'disabled': 2\}$" \
+  'cfg shape records every switch' -- last_run cfg
 
 # A mutant runs with the expected check alone, so it must be a check the baseline ran; refused before TLC.
 guard=$'            /\\ lock = None\n'
