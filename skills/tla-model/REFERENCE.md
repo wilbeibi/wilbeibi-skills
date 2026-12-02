@@ -31,6 +31,10 @@
 | Small-model overreach | "2 nodes pass, so correct" | report states the bounds; parametric claims need proof |
 | Agent weakens the property | property edits land alongside model edits | one change per round; property edits need sign-off |
 | cfg wiring | `.tla` right, cfg checks the wrong thing | review cfgs with the spec |
+| Erased violation missed | green although two leaders held one term at different times | invariant over a history variable (neon `ElectionSafetyFull`) |
+| Mutants too crude | every deleted guard KILLED, yet a plausible weaker design passes | swap in the weaker design (kv9's ReadIndex control, neon's `FormsBadQuorum`) |
+| Exclusion hides a bug | out-of-scope item with no code check behind it | brief cites the rejecting check per exclusion (neon `ProposerAcceptorStatic.tla:15-17` ↔ `safekeeper.rs:1164`) |
+| `Init` narrows the search | fixed membership or empty logs not reported | report lists every `Init` restriction as a bound |
 | Spec–code drift | model no longer matches after refactors | trace replay in CI; mapping review on change |
 
 ## State space

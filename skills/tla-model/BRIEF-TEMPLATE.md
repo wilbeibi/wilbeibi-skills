@@ -49,7 +49,7 @@ Merge steps only when nothing can observe the intermediate state.
 For each liveness property, name the fairness it needs and the mechanism that provides it.
 
 ## Out of scope (REQUIRED)
-What is deliberately not modeled, and why that is safe for this question.
+What is deliberately not modeled. For each exclusion, cite the code check that rejects the excluded behavior (`file:line`), or say why it cannot matter for this question; an exclusion with neither assumes the bug away.
 
 ## Bounds matrix
 | cfg | Constants | Faults on | Covers which edge case |
