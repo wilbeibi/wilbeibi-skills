@@ -19,32 +19,61 @@
       optional `state` after the step. `state` keys are TLA+ expressions ("lock", "status[c1]").
       Other keys are ignored. Only the cfg's CONSTANTS are used.
 
+Long runs. One TLC search runs at a time per machine: a second call waits in a queue (a lock file in
+the cache directory) and says so on stderr, because two exhaustive searches share the cores and each
+takes the JVM's default heap, a quarter of the machine's memory, so both finish later than one after
+the other. TLA_MODEL_NO_QUEUE=1 runs beside the holder. Once a search has run --progress seconds
+(default 60) it prints a `progress:` line on stderr for each of TLC's progress reports, about one a
+minute, with the trend of the state queue; a queue that keeps growing will not finish at these bounds. --budget SECS
+(default $TLA_MODEL_BUDGET, else 900; 0 = no limit) stops a search that has not finished and reports
+`result: budget`, exit 3. A finished exhaustive result is kept in the cache directory under the cfg
+text, the content of every module the search loaded, the TLC jar, the workers, and the TLC args; an
+identical call prints it again with a `cached:` line instead of searching, and a mutant reuses its
+baseline. --fresh (or TLA_MODEL_FRESH=1) searches again. A kept result is the search's printed fields,
+so the cache directory holds traces (spec text) and the paths of the modules TLC parsed; the run log
+below does not.
+
 Each run appends one metadata line to $XDG_STATE_HOME/tla-model/runs.jsonl (default
 ~/.local/state/tla-model): time, subcommand, verdict, exit, TLC version, distinct states, the property
 that fired, seconds; the cfg's shape (check counts and feature switches, no names); whether the spec is
-the bundled example; and an 8-hex hash of $TLA_MODEL_SESSION or $CLAUDE_CODE_SESSION_ID that groups one
-session's runs. That property name is the only spec text; no paths, messages, or --replace strings.
-The file grows until deleted.
+the bundled example; the workers, the seconds spent queued, whether the result came from the cache, and
+an 8-hex hash of the first search's inputs (for `check`, the same hash twice, neither cached, is one
+search run twice; a mutant row carries its baseline's hash); an
+8-hex hash of $TLA_MODEL_SESSION or $CLAUDE_CODE_SESSION_ID that groups one session's runs, and one of
+the spec's directory that groups an effort across sessions and agents. A search stopped by its budget or
+by a signal is recorded as `budget` or `interrupted` with the distinct states it had reached. That
+property name is the only spec text; no paths, messages, or --replace strings. The file grows until
+deleted.
 
 A cfg that switches features off names their actions on a `\\* disabled: Crash, Requeue` line;
 check then accepts them as unfired and flags any of them that fires or does not exist.
 
 Exit: 0 clean (check), killed (mutant), or conforms (trace); 1 violation, survived, or does not conform;
-2 vacuity or inconclusive result; 3 setup, parse, or TLC error, or a failing baseline.
+2 vacuity or inconclusive result; 3 setup, parse, or TLC error, a failing baseline, or a search that its
+budget or a signal stopped.
 """
 import argparse
+import contextlib
 import functools
 import hashlib
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows: no queue; searches run side by side
+    fcntl = None
 
 # The v1.8.0 pre-release, which upstream rebuilds in place. releases/latest skips pre-releases and
 # serves v1.7.4 (2024-08), which rejects ALIAS in a cfg. The jar moves, so check prints its version.
@@ -54,10 +83,17 @@ MSG = re.compile(r"@!@!@STARTMSG (\d+):(\d) @!@!@\n(.*?)@!@!@ENDMSG \1 @!@!@", r
 COVER = re.compile(r"^<(\w+) line (\d+).*?>: (\d+):(\d+)$")
 STATS = re.compile(r"([\d,]+) states generated, ([\d,]+) distinct states found, ([\d,]+) states left")
 DEPTH = re.compile(r"depth of the complete state graph search is (\d+)")
+# "Progress(31) at 2026-12-02 08:40:01: 75,576,568 states generated (...), 11,427,272 distinct states
+# found (...), 1,203 states left on queue." TLC prints one about every minute.
+PROGRESS = re.compile(r"Progress\((\d+)\) at .*?: ([\d,]+) states generated.*?([\d,]+) distinct states found"
+                      r".*?([\d,]+) states left on queue")
 CFG_KEYWORDS = r"\b(?:SPECIFICATION|INIT|NEXT|CONSTANTS?|INVARIANTS?|PROPERTY|PROPERTIES|CONSTRAINTS?|" \
                r"ACTION_CONSTRAINTS?|SYMMETRY|VIEW|CHECK_DEADLOCK|POSTCONDITION|ALIAS)\b"
 # The run record main() appends; subcommands fill it from closed values only, never spec text or paths.
 RUN = {}
+# Set once in main(). budget and progress are seconds, 0 = off; fresh searches even when a result is kept.
+OPT = {"budget": 0, "progress": 60, "fresh": False}
+LIVE = {"proc": None, "distinct": None}  # the running TLC and its last progress, for the signal handler
 # Tested with TLC 2.19 (-tool message codes). Exit codes 11/12/13/150 observed; 10 from TLC docs.
 # Messages are parsed first; exit codes are the fallback.
 EXIT_KIND = {10: "assumption", 11: "deadlock", 12: "safety", 13: "liveness", 150: "parse"}
@@ -162,25 +198,196 @@ def cfg_shape(cfg):
             "disabled": len(cfg_disabled(cfg))}
 
 
+def file_sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def result_file(spec, cfg, workers, extra):
+    """Where the result for this spec name, cfg text, jar, workers, and TLC args is kept. The modules are
+    not in the name: a search records the modules it loaded, and a lookup compares their content."""
+    jar = Path(jar_path()).stat()
+    ident = json.dumps([spec.name, cfg.read_text(), workers, list(extra), jar.st_size, jar.st_mtime_ns])
+    return CACHE / "results" / (hashlib.sha256(ident.encode()).hexdigest()[:32] + ".json")
+
+
+def cached_result(spec, at):
+    """The kept result, if every module that search loaded from the spec's directory still has the same
+    content there."""
+    try:
+        kept = json.loads(at.read_text())
+        if any(file_sha(spec.parent / name) != sha for name, sha in kept["own"].items()):
+            return None
+        r = kept["result"]
+        r["coverage"] = {(n, line): (d, t) for n, line, d, t in r["coverage"]}
+        r["modules"], r["own"] = set(r["modules"]), sorted(kept["own"])
+        r["cached"] = f"{kept['ts']} in {kept['secs']}s"
+        return r
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+@functools.cache
+def jar_modules():
+    """Names of the modules that ship in the TLC jar; a search reads those from the jar, whatever is on disk."""
+    with zipfile.ZipFile(jar_path()) as z:
+        return {Path(n).name for n in z.namelist() if n.endswith(".tla")}
+
+
+def own_modules(spec, r):
+    """The modules a search loaded from the spec's directory, and whether it loaded any from elsewhere
+    other than the jar (a library path): those cannot be compared later."""
+    home = spec.parent.resolve()
+    own = sorted(Path(p).name for p in r["parsed"] if Path(p).parent.resolve() == home)
+    elsewhere = [p for p in r["parsed"] if Path(p).parent.resolve() != home and Path(p).name not in jar_modules()]
+    return own, bool(elsewhere)
+
+
+def keep_result(spec, at, r, secs):
+    """Keep a finished exhaustive search whose every input can be compared on the next call."""
+    if r["kind"] not in (None, "safety", "deadlock", "liveness", "assumption") or r["simulated"]:
+        return
+    if not r["own"] or r["elsewhere"]:
+        return
+    kept = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "secs": round(secs, 1),
+            "own": {name: file_sha(spec.parent / name) for name in r["own"]},
+            "result": {**r, "modules": sorted(r["modules"]),
+                       "coverage": [[n, line, d, t] for (n, line), (d, t) in r["coverage"].items()]}}
+    try:
+        at.parent.mkdir(parents=True, exist_ok=True)
+        tmp = at.with_suffix(f".{os.getpid()}.part")
+        tmp.write_text(json.dumps(kept))
+        tmp.replace(at)
+    except OSError:
+        pass
+
+
+@contextlib.contextmanager
+def machine_slot():
+    """Hold the machine's one search slot. flock frees it when this process ends, however it ends."""
+    if fcntl is None or os.environ.get("TLA_MODEL_NO_QUEUE"):
+        yield
+        return
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with open(CACHE / "tlc.lock", "a+") as f:
+        start, told = time.monotonic(), 0.0
+        while True:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                waited = time.monotonic() - start
+                if waited >= told:
+                    f.seek(0)
+                    print(f"queued {int(waited)}s: another TLC search holds this machine "
+                          f"({f.read().strip() or 'holder unknown'}); TLA_MODEL_NO_QUEUE=1 runs beside it",
+                          file=sys.stderr, flush=True)
+                    told = waited + 60
+                time.sleep(0.5)
+        RUN["waited"] = round(RUN.get("waited", 0) + time.monotonic() - start, 1)
+        f.seek(0)
+        f.truncate()
+        f.write(f"pid {os.getpid()} since {time.strftime('%H:%M:%S')}")
+        f.flush()
+        yield
+
+
+def pump(proc):
+    """Collect TLC's output while it runs, print progress, and stop it at the budget.
+    Returns the output, whether the budget stopped it, and TLC's last progress report or None."""
+    lines, seen, seen_at = [], [], []  # seen: (depth, generated, distinct, left) per progress report, and when
+
+    def read():
+        for line in proc.stdout:
+            lines.append(line)
+            m = PROGRESS.search(line) if "states left on queue" in line else None
+            if m:
+                seen_at.append(time.monotonic())
+                seen.append(tuple(int(x.replace(",", "")) for x in m.groups()))
+                LIVE["distinct"] = seen[-1][2]
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    start, due, shown, printed, stopped = time.monotonic(), OPT["progress"], None, 0, False
+    while True:
+        try:
+            proc.wait(timeout=0.5)
+            break
+        except subprocess.TimeoutExpired:
+            pass
+        ran = time.monotonic() - start
+        if OPT["budget"] and ran > OPT["budget"]:
+            stopped = True
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            break
+        # A line for each new report from TLC, and one when none came for a while: the search is alive.
+        if OPT["progress"] and ran >= OPT["progress"] and (len(seen) > printed or ran >= due):
+            due = ran + 1.5 * OPT["progress"]
+            took = f"{int(ran) // 60}m{int(ran) % 60:02d}s"
+            if seen:
+                fresh, printed, (depth, _, distinct, left) = len(seen) > printed, len(seen), seen[-1]
+                trend = "" if shown is None or not fresh else \
+                    " (growing)" if left > shown else " (shrinking)" if left < shown else " (flat)"
+                shown, age = left, int(time.monotonic() - seen_at[-1])
+                print(f"progress: {took}  {distinct:,} distinct, {left:,} on queue{trend}, depth {depth}"
+                      + (f" (TLC's count from {age}s ago)" if age >= 5 else ""), file=sys.stderr, flush=True)
+            else:
+                print(f"progress: {took}  no state count from TLC yet", file=sys.stderr, flush=True)
+    reader.join(timeout=5)
+    return "".join(lines), stopped, seen[-1] if seen else None
+
+
 def run_tlc(spec, cfg, workers, extra):
     spec = Path(spec).resolve()
     cfg = Path(cfg).resolve() if cfg else spec.with_suffix(".cfg")
     if not cfg.is_file():
         die(f"config not found: {cfg}")
     RUN.setdefault("cfg", cfg_shape(cfg))  # the first run's cfg: a mutant's baseline, not its one-check copy
-    with tempfile.TemporaryDirectory(prefix="tlc-meta-") as meta:
-        cmd = [java_bin(), "-XX:+UseParallelGC", "-cp", jar_path(), "tlc2.TLC", "-tool",
-               "-coverage", "1", "-workers", workers, "-metadir", meta,
-               "-config", str(cfg), *extra, spec.name]
-        proc = subprocess.run(cmd, cwd=spec.parent, capture_output=True, text=True)
-    return parse(proc.stdout + proc.stderr, proc.returncode), cfg
+    RUN.setdefault("workers", workers)
+    kept_at = result_file(spec, cfg, workers, extra)
+    r = None if OPT["fresh"] else cached_result(spec, kept_at)
+    if r:
+        RUN.setdefault("cached", True)
+    else:
+        RUN["cached"] = False  # one real search makes the whole call a search
+        with machine_slot(), tempfile.TemporaryDirectory(prefix="tlc-meta-") as meta:
+            cmd = [java_bin(), "-XX:+UseParallelGC", "-cp", jar_path(), "tlc2.TLC", "-tool",
+                   "-coverage", "1", "-workers", workers, "-metadir", meta,
+                   "-config", str(cfg), *extra, spec.name]
+            start = time.monotonic()
+            proc = subprocess.Popen(cmd, cwd=spec.parent, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            LIVE.update(proc=proc, distinct=None)
+            try:
+                out, stopped, last = pump(proc)
+            finally:
+                LIVE["proc"] = None
+            secs = time.monotonic() - start
+        r = parse(out, proc.returncode)
+        r["own"], r["elsewhere"] = own_modules(spec, r)
+        if stopped:
+            r["kind"], r["violated"], r["trace"] = "budget", None, []
+            if last:
+                r["depth"], r["generated"], r["distinct"], r["left"] = last
+            reached = f"{r['distinct']:,} distinct states, {r['left']:,} on queue" if last else "no state count yet"
+            r["errors"] = [f"the search did not finish within the {OPT['budget']}s budget ({reached}); nothing was "
+                           "verified. Shrink a bound or add SYMMETRY, or rerun in the background with a larger "
+                           "--budget (0 = no limit)"]
+        keep_result(spec, kept_at, r, secs)
+    shas = "".join(file_sha(spec.parent / m) for m in r["own"])
+    RUN.setdefault("key", hashlib.sha256((kept_at.stem + shas).encode()).hexdigest()[:8])
+    return r, cfg
 
 
 def parse(out, code):
     msgs = [(int(c), int(sev), body.strip()) for c, sev, body in MSG.findall(out)]
+    parsed = re.findall(r"^Parsing file (.+\.tla)$", out, re.M)
     r = {"exit": code, "kind": None, "violated": None, "errors": [], "trace": [], "simulated": False, "version": None,
          "coverage": {}, "generated": None, "distinct": None, "left": None, "depth": None,
-         "modules": {Path(p).name for p in re.findall(r"^Parsing file (.+\.tla)$", out, re.M)}}
+         "modules": {Path(p).name for p in parsed}, "parsed": parsed}
     codes = {c for c, _, _ in msgs}
     for c, sev, body in msgs:
         if c == 2772:  # per-action coverage: <Action line N ...>: distinct:total
@@ -225,6 +432,8 @@ def summarize(r, cfg, min_distinct):
     status = r["kind"] or ("clean (simulation, not exhaustive)" if r["simulated"] else "clean")
     target = f" ({r['violated']})" if r["violated"] else ""
     print(f"result: {status}{target}   cfg: {cfg.name}   exit: {r['exit']}")
+    if r.get("cached"):
+        print(f"cached: identical spec, cfg, and TLC searched at {r['cached']}; --fresh searches again")
     if r["version"]:
         print(f"tlc: {r['version']}")
     if r["distinct"] is not None:
@@ -325,7 +534,8 @@ def mutant(a):
         r, _ = run_tlc(work / src.name, ocfg, a.workers, a.tlc_args)
     exp = a.expect
     print(f"mutant: {target.name}: {a.old!r} -> {a.new!r}   expect: {exp}")
-    print(f"baseline: clean on {cfg.name}" + (f", {base['distinct']} distinct states" if base["distinct"] is not None else ""))
+    print(f"baseline: clean on {cfg.name}" + (f", {base['distinct']} distinct states" if base["distinct"] is not None else "")
+          + (f" (cached: searched at {base['cached']})" if base.get("cached") else ""))
     print(f"mutant run: {cfg.name} with {exp} as its only check")
     print(f"TLC: {r['kind'] or 'clean'}" + (f" ({r['violated']})" if r["violated"] else ""))
     if r["kind"] in ("parse", "error", "incomplete"):
@@ -451,7 +661,7 @@ def trace(a):
         for e in r["errors"]:
             print("error: " + e)
         sys.exit(3)
-    last = r["depth"] or 0
+    last = (r["depth"] or 0) if r["distinct"] else 0  # TLC 2.19 reports depth 1 when no initial state matches
     print(f"DOES NOT CONFORM: {a.log}:{last + 1} (lines 1-{last} match)" if last else f"DOES NOT CONFORM: {a.log}:1")
     print("line: " + Path(a.log).read_text().splitlines()[last])
     if last:
@@ -470,6 +680,11 @@ def main():
         s.add_argument("spec")
         s.add_argument("-c", "--config", required=(name == "mutant"))
         s.add_argument("--workers", default="auto")
+        s.add_argument("--budget", type=int, metavar="SECS",
+                       help="stop a search that has not finished (default $TLA_MODEL_BUDGET, else 900; 0 = no limit)")
+        s.add_argument("--progress", type=int, default=60, metavar="SECS",
+                       help="print a progress line on stderr this often (default 60; 0 = never)")
+        s.add_argument("--fresh", action="store_true", help="search even when an identical run's result is kept")
         s.add_argument("--tlc-args", nargs=argparse.REMAINDER, default=[],
                        help="remaining args go to TLC verbatim, e.g. --tlc-args -simulate num=1000 -depth 50")
     sub.choices["check"].add_argument("--min-distinct", type=int, default=2,
@@ -488,8 +703,20 @@ def main():
     st.add_argument("n", type=int, choices=range(1, 9), metavar="N", help="loop step, 1-8")
     st.add_argument("effect", choices=("changed", "none", "skipped"))
     a = p.parse_args()
+    budget = getattr(a, "budget", None)
+    if budget is None:
+        env = os.environ.get("TLA_MODEL_BUDGET", "900")
+        if not env.isdigit():
+            p.error(f"TLA_MODEL_BUDGET={env}: not a number of seconds")
+        budget = int(env)
+    OPT.update(budget=budget, progress=getattr(a, "progress", 60),
+               fresh=getattr(a, "fresh", False) or bool(os.environ.get("TLA_MODEL_FRESH")))
+    for sig in (signal.SIGTERM, signal.SIGINT, getattr(signal, "SIGHUP", signal.SIGTERM)):
+        signal.signal(sig, interrupted)
     if getattr(a, "spec", None):
-        RUN["example"] = Path(a.spec).resolve().parent == Path(__file__).resolve().parent.parent / "examples"
+        where = Path(a.spec).resolve().parent
+        RUN["example"] = where == Path(__file__).resolve().parent.parent / "examples"
+        RUN["effort"] = hashlib.sha256(str(where).encode()).hexdigest()[:8]
     if a.cmd == "mutant":
         a.old, a.new = a.replace
     run = {"fetch": fetch, "translate": lambda: translate(a.spec), "mutant": lambda: mutant(a),
@@ -504,6 +731,16 @@ def main():
         raise
     finally:
         record(a.cmd, code, time.monotonic() - start)
+
+
+def interrupted(signum, _frame):
+    """A signal (a caller's timeout, Ctrl-C) ends the search; the run is still recorded."""
+    proc = LIVE["proc"]
+    if proc and proc.poll() is None:
+        proc.terminate()
+    RUN.update(verdict="interrupted", distinct=LIVE["distinct"])
+    print(f"interrupted by signal {signum}: the search did not finish; nothing was verified", file=sys.stderr)
+    sys.exit(3)
 
 
 def record(cmd, code, secs):

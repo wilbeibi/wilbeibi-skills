@@ -9,6 +9,11 @@ ex="$here/../examples"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 export XDG_STATE_HOME="$work/state"  # run records go here, not into the user's log
+# Kept results and the search queue go to a scratch cache too; the jar stays where the user has it.
+jar=${TLA2TOOLS_JAR:-${XDG_CACHE_HOME:-$HOME/.cache}/tla-model/tla2tools.jar}
+[[ -f $jar ]] && export TLA2TOOLS_JAR=$jar
+export XDG_CACHE_HOME="$work/cache"
+unset TLA_MODEL_BUDGET TLA_MODEL_FRESH TLA_MODEL_NO_QUEUE
 runs="$XDG_STATE_HOME/tla-model/runs.jsonl"
 
 fail=0
@@ -204,5 +209,69 @@ expect 1 'result: deadlock' 'deadlock reported with trace' -- "$tlc" check "$wor
 # A spec that already fails its cfg cannot show that a mutant is caught.
 expect 3 'BASELINE NOT CLEAN' 'mutant refuses a failing baseline' -- "$tlc" mutant "$work/MiniLock.tla" -c "$work/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex
+
+# An identical call prints the kept result instead of searching; a changed module, or --fresh, searches.
+mkdir "$work/keep"; cp "$ex"/MiniLock.tla "$ex"/MiniLock.cfg "$work/keep/"
+keep() { "$tlc" check "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" "$@"; }
+keep >/dev/null 2>&1
+expect 0 ' cached=False verdict=clean' 'first search is not cached' -- last_run cached verdict
+expect 0 '^cached: identical spec, cfg, and TLC searched at ' 'identical call prints the kept result' -- keep
+expect 0 ' cached=True verdict=clean distinct=[1-9]' 'kept result recorded as cached' -- last_run cached verdict distinct
+searched() { if "$@" 2>&1 | grep -q -e '^cached:' -e '^queued'; then echo kept-or-queued; else echo searched; fi; }
+expect 0 '^searched$' '--fresh searches again' -- searched keep --fresh
+printf '\n\\* a comment\n' >>"$work/keep/MiniLock.tla"
+expect 0 '^searched$' 'a changed module searches again' -- searched keep
+# A mutant's baseline is a search like any other: after the check above it comes from the kept result.
+expect 0 'baseline: clean on MiniLock.cfg, [0-9]+ distinct states \(cached' 'mutant reuses a kept baseline' -- \
+  "$tlc" mutant "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" --replace "$guard" '' --expect Mutex
+expect 0 ' cached=False verdict=killed' 'a mutant that searched is not recorded as cached' -- last_run cached verdict
+# A result kept in one directory answers the same files in another, under the same input hash.
+mkdir "$work/keep2"; cp "$work/keep/MiniLock.tla" "$work/keep/MiniLock.cfg" "$work/keep2/"
+"$tlc" check "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" >/dev/null 2>&1
+key1=$(last_run key)
+expect 0 '^cached: ' 'identical files in another directory get the kept result' -- \
+  "$tlc" check "$work/keep2/MiniLock.tla" -c "$work/keep2/MiniLock.cfg"
+expect 0 "^lines=[0-9]+ cached=True ${key1#* }\$" 'a kept result keeps its input hash across directories' -- last_run cached key
+# A violation is kept with its trace. One result is kept per spec name and cfg text, and the calls above
+# used this name and text for another spec, so search once more first.
+keep_dead() { "$tlc" check "$work/MiniLock.tla" -c "$work/MiniLock.cfg"; }
+keep_dead >/dev/null 2>&1
+expect 1 '^cached: ' 'kept violation keeps its exit code' -- keep_dead
+expect 1 '^trace \([0-9]+ states\):' 'kept violation keeps its trace' -- keep_dead
+
+# A search with no end: the budget stops it, says nothing was verified, and records how far it got.
+mkdir "$work/inf"
+printf -- '---- MODULE Inf ----\nEXTENDS Naturals\nVARIABLE x\nInit == x = 0\nNext == x%s = x + 1\n====\n' "'" >"$work/inf/Inf.tla"
+printf 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\n' >"$work/inf/Inf.cfg"
+inf() { "$tlc" check "$work/inf/Inf.tla" -c "$work/inf/Inf.cfg" "$@"; }
+expect 3 'result: budget.*' 'budget stops an unfinished search' -- inf --budget 3
+expect 0 ' exit=3 verdict=budget cached=False' 'budget stop recorded' -- last_run exit verdict cached
+expect 3 'did not finish within the 3s budget' 'a budget stop is not kept as a result' -- inf --budget 3
+expect 3 '^progress: 0m0[1-3]s ' 'progress goes to stderr while a search runs' -- inf --budget 3 --progress 1
+expect 3 'did not finish within the 2s budget' 'TLA_MODEL_BUDGET sets the default budget' -- env TLA_MODEL_BUDGET=2 "$tlc" check "$work/inf/Inf.tla" -c "$work/inf/Inf.cfg"
+
+# One search at a time: a second call waits for the first and says so; TLA_MODEL_NO_QUEUE runs beside it.
+inf --budget 6 >/dev/null 2>&1 &
+holder=$!
+sleep 2
+expect 0 '^queued 0s: another TLC search holds this machine \(pid [0-9]+ since ' 'second search waits in the queue' -- \
+  "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --fresh
+expect 0 ' waited=[1-9][0-9.]* verdict=clean' 'queue wait recorded' -- last_run waited verdict
+wait "$holder"
+inf --budget 6 >/dev/null 2>&1 &
+holder=$!
+sleep 2
+expect 0 '^searched$' 'TLA_MODEL_NO_QUEUE skips the queue' -- \
+  searched env TLA_MODEL_NO_QUEUE=1 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --fresh
+wait "$holder"
+
+# A caller's timeout sends a signal: the search stops and the run is still recorded.
+inf --budget 0 >"$work/sig" 2>&1 &
+holder=$!
+sleep 3
+pkill -TERM -P "$holder" 2>/dev/null || kill -TERM "$holder"
+wait "$holder"
+expect 0 'interrupted by signal 15' 'a signal stops the search and says so' -- cat "$work/sig"
+expect 0 ' exit=3 verdict=interrupted' 'interrupted search recorded' -- last_run exit verdict
 
 exit $fail
