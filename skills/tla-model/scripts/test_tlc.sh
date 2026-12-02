@@ -210,21 +210,53 @@ expect 1 'result: deadlock' 'deadlock reported with trace' -- "$tlc" check "$wor
 expect 3 'BASELINE NOT CLEAN' 'mutant refuses a failing baseline' -- "$tlc" mutant "$work/MiniLock.tla" -c "$work/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex
 
-# An identical call prints the kept result instead of searching; a changed module, or --fresh, searches.
+# An identical call prints the kept result instead of searching; changed code, or --fresh, searches.
 mkdir "$work/keep"; cp "$ex"/MiniLock.tla "$ex"/MiniLock.cfg "$work/keep/"
 keep() { "$tlc" check "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" "$@"; }
+edit() { python3 -c 'import sys; p = sys.argv[1]; s = open(p).read(); assert sys.argv[2] in s; open(p, "w").write(s.replace(sys.argv[2], sys.argv[3], 1))' "$work/keep/MiniLock.tla" "$1" "$2"; }
 keep >/dev/null 2>&1
 expect 0 ' cached=False verdict=clean' 'first search is not cached' -- last_run cached verdict
 expect 0 '^cached: identical spec, cfg, and TLC searched at ' 'identical call prints the kept result' -- keep
 expect 0 ' cached=True verdict=clean distinct=[1-9]' 'kept result recorded as cached' -- last_run cached verdict distinct
 searched() { if "$@" 2>&1 | grep -q -e '^cached:' -e '^queued'; then echo kept-or-queued; else echo searched; fi; }
 expect 0 '^searched$' '--fresh searches again' -- searched keep --fresh
-printf '\n\\* a comment\n' >>"$work/keep/MiniLock.tla"
-expect 0 '^searched$' 'a changed module searches again' -- searched keep
+# Comments are not code: a line comment, a nested block comment, a comment-only line and a comment after
+# the module leave the kept result standing, and the output says the comments changed.
+edit 'Init == /\ status' $'\\* a comment line\nInit == /\\ status'
+edit '/\ lock = None' '/\ lock = None  \* why (* a line comment ends at the line'
+edit "lock' = c" "lock' = c (* a block (* nested *) comment *)"
+printf '\n\\* after the module\n' >>"$work/keep/MiniLock.tla"
+expect 0 '^cached: comments changed since that search' 'a comment-only change gets the kept result' -- keep
+# A comment that moves code to another column is a code change: bulleted lists are read by column.
+edit 'Next ==' '(* moved *) Next =='
+expect 0 '^searched$' 'a comment that shifts code searches again' -- searched keep
+# A string that holds a comment opener is code, and so is everything else. (SANY refuses a string
+# that holds a line-comment marker: a backslash there must start an escape.)
+edit 'Next ==' $'Mark == "(* not a comment"\nNext =='
+expect 0 '^searched$' 'changed code searches again' -- searched keep
+edit '"(* not a comment"' '"(* still code"'
+expect 0 '^searched$' 'a string that holds a comment opener is code' -- searched keep
+# A result kept before comments were left out holds whole-file hashes: it answers the unchanged file,
+# and from then on a comment edit as well.
+python3 -c 'import glob, hashlib, json, sys
+for f in glob.glob(sys.argv[1] + "/tla-model/results/*.json"):
+    k = json.load(open(f))
+    if k.pop("whole", None) and list(k["own"]) == ["MiniLock.tla"]:
+        k["own"] = {"MiniLock.tla": hashlib.sha256(open(sys.argv[2], "rb").read()).hexdigest()}
+        json.dump(k, open(f, "w"))' "$XDG_CACHE_HOME" "$work/keep/MiniLock.tla"
+expect 0 '^cached: identical spec' 'a result kept under whole-file hashes answers the unchanged file' -- keep
+printf '\\* one more comment\n' >>"$work/keep/MiniLock.tla"
+expect 0 '^cached: comments changed since that search' 'and is rewritten, so a comment edit keeps it' -- keep
 # A mutant's baseline is a search like any other: after the check above it comes from the kept result.
 expect 0 'baseline: clean on MiniLock.cfg, [0-9]+ distinct states \(cached' 'mutant reuses a kept baseline' -- \
   "$tlc" mutant "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" --replace "$guard" '' --expect Mutex
 expect 0 ' cached=False verdict=killed' 'a mutant that searched is not recorded as cached' -- last_run cached verdict
+# The same mutant again comes from its own kept search; another mutant of the same cfg and property does not.
+expect 0 'mutant run: MiniLock.cfg with Mutex as its only check \(cached' 'a repeated mutant reuses its kept search' -- \
+  "$tlc" mutant "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" --replace "$guard" '' --expect Mutex
+expect 0 ' cached=True verdict=killed' 'a kept mutant is recorded as cached' -- last_run cached verdict
+expect 1 'mutant run: MiniLock.cfg with Mutex as its only check$' 'another mutant of the same cfg and property searches' -- \
+  "$tlc" mutant "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" --replace '"(* still code"' '"(* code"' --expect Mutex
 # A result kept in one directory answers the same files in another, under the same input hash.
 mkdir "$work/keep2"; cp "$work/keep/MiniLock.tla" "$work/keep/MiniLock.cfg" "$work/keep2/"
 "$tlc" check "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" >/dev/null 2>&1

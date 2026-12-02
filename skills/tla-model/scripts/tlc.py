@@ -27,11 +27,16 @@ the other. TLA_MODEL_NO_QUEUE=1 runs beside the holder. Once a search has run --
 minute, with the trend of the state queue; a queue that keeps growing will not finish at these bounds. --budget SECS
 (default $TLA_MODEL_BUDGET, else 900; 0 = no limit) stops a search that has not finished and reports
 `result: budget`, exit 3. A finished exhaustive result is kept in the cache directory under the cfg
-text, the content of every module the search loaded, the TLC jar, the workers, and the TLC args; an
-identical call prints it again with a `cached:` line instead of searching, and a mutant reuses its
-baseline. --fresh (or TLA_MODEL_FRESH=1) searches again. A kept result is the search's printed fields,
-so the cache directory holds traces (spec text) and the paths of the modules TLC parsed; the run log
-below does not.
+text, the code of every module the search loaded, the TLC jar, the workers, and the TLC args; an
+identical call prints it again with a `cached:` line instead of searching. A mutant reuses its baseline,
+and a repeated mutant its own search; the baseline runs with the default workers whatever --workers says,
+so it is the result a plain `check` of the cfg kept. Comments are not code: a module that differs only in comments
+gets the kept result, with a second `cached:` line saying so, because the line numbers in a kept trace
+are those of the text that was searched (a module with PlusCal in it is compared whole). This matters
+most for liveness: TLC returns a different counterexample from one search to the next on the same
+input, so the kept result is the only stable one. --fresh (or TLA_MODEL_FRESH=1) searches again. A kept
+result is the search's printed fields, so the cache directory holds traces (spec text) and the paths
+of the modules TLC parsed; the run log below does not.
 
 Each run appends one metadata line to $XDG_STATE_HOME/tla-model/runs.jsonl (default
 ~/.local/state/tla-model): time, subcommand, verdict, exit, TLC version, distinct states, the property
@@ -202,28 +207,96 @@ def file_sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def result_file(spec, cfg, workers, extra):
+def code_text(text: str) -> str:
+    """A module's text without its comments: `\\*` to the end of the line and `(* *)`, which nests; neither
+    starts inside a string. Each comment character becomes a space (a tab stays a tab), so every token
+    keeps its column, which bulleted /\\ and \\/ lists depend on; trailing blanks and lines left empty go.
+    A module with PlusCal in it is returned whole: its algorithm is a comment that `translate` reads."""
+    if "--algorithm" in text or "--fair" in text:
+        return text
+    out: list[str] = []
+    i, n, depth = 0, len(text), 0
+
+    def blank(chunk: str) -> str:
+        return "".join(c if c in "\n\t" else " " for c in chunk)
+
+    while i < n:
+        two = text[i:i + 2]
+        if depth:
+            depth += (two == "(*") - (two == "*)")
+            step = 2 if two in ("(*", "*)") else 1
+            out.append(blank(text[i:i + step]))
+            i += step
+        elif two == "(*":
+            depth = 1
+            out.append("  ")
+            i += 2
+        elif two == "\\*":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append(blank(text[i:j]))
+            i = j
+        elif text[i] == '"':  # a string ends at its quote, or at the line end if it is malformed
+            j = i + 1
+            while j < n and text[j] not in '"\n':
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append(text[i:j])
+            i = j
+        else:
+            out.append(text[i])
+            i += 1
+    return "\n".join(line for line in (ln.rstrip() for ln in "".join(out).split("\n")) if line)
+
+
+def code_sha(path: Path | str) -> str:
+    """What a kept result is compared on: the module's code, so a comment edit does not search again."""
+    return hashlib.sha256(code_text(Path(path).read_text()).encode()).hexdigest()
+
+
+def result_file(spec, cfg, workers, extra, salt=""):
     """Where the result for this spec name, cfg text, jar, workers, and TLC args is kept. The modules are
-    not in the name: a search records the modules it loaded, and a lookup compares their content."""
+    not in the name: a search records the modules it loaded, and a lookup compares their code. salt
+    gives each mutant its own place; without it every mutant of one cfg and property would share one."""
     jar = Path(jar_path()).stat()
-    ident = json.dumps([spec.name, cfg.read_text(), workers, list(extra), jar.st_size, jar.st_mtime_ns])
+    ident = json.dumps([spec.name, cfg.read_text(), workers, list(extra), jar.st_size, jar.st_mtime_ns]
+                       + ([salt] if salt else []))
     return CACHE / "results" / (hashlib.sha256(ident.encode()).hexdigest()[:32] + ".json")
 
 
 def cached_result(spec, at):
     """The kept result, if every module that search loaded from the spec's directory still has the same
-    content there."""
+    code there. A result kept before comments were left out of the comparison holds whole-file hashes:
+    it answers an unchanged file and is then rewritten in the current form."""
     try:
         kept = json.loads(at.read_text())
-        if any(file_sha(spec.parent / name) != sha for name, sha in kept["own"].items()):
+        now = {name: (code_sha(spec.parent / name), file_sha(spec.parent / name)) for name in kept["own"]}
+        whole = kept.get("whole")
+        if whole is None:
+            if any(sha != now[name][1] for name, sha in kept["own"].items()):
+                return None
+            kept["own"], kept["whole"] = ({name: v[i] for name, v in now.items()} for i in (0, 1))
+            write_kept(at, kept)
+        elif any(sha != now[name][0] for name, sha in kept["own"].items()):
             return None
         r = kept["result"]
         r["coverage"] = {(n, line): (d, t) for n, line, d, t in r["coverage"]}
         r["modules"], r["own"] = set(r["modules"]), sorted(kept["own"])
         r["cached"] = f"{kept['ts']} in {kept['secs']}s"
+        r["comments_differ"] = any(sha != now[name][1] for name, sha in kept["whole"].items())
         return r
     except (OSError, ValueError, KeyError, TypeError):
         return None
+
+
+def write_kept(at: Path, kept: dict) -> None:
+    try:
+        at.parent.mkdir(parents=True, exist_ok=True)
+        tmp = at.with_suffix(f".{os.getpid()}.part")
+        tmp.write_text(json.dumps(kept))
+        tmp.replace(at)
+    except OSError:
+        pass
 
 
 @functools.cache
@@ -248,17 +321,11 @@ def keep_result(spec, at, r, secs):
         return
     if not r["own"] or r["elsewhere"]:
         return
-    kept = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "secs": round(secs, 1),
-            "own": {name: file_sha(spec.parent / name) for name in r["own"]},
-            "result": {**r, "modules": sorted(r["modules"]),
-                       "coverage": [[n, line, d, t] for (n, line), (d, t) in r["coverage"].items()]}}
-    try:
-        at.parent.mkdir(parents=True, exist_ok=True)
-        tmp = at.with_suffix(f".{os.getpid()}.part")
-        tmp.write_text(json.dumps(kept))
-        tmp.replace(at)
-    except OSError:
-        pass
+    write_kept(at, {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "secs": round(secs, 1),
+                    "own": {name: code_sha(spec.parent / name) for name in r["own"]},
+                    "whole": {name: file_sha(spec.parent / name) for name in r["own"]},
+                    "result": {**r, "modules": sorted(r["modules"]),
+                               "coverage": [[n, line, d, t] for (n, line), (d, t) in r["coverage"].items()]}})
 
 
 @contextlib.contextmanager
@@ -341,14 +408,14 @@ def pump(proc):
     return "".join(lines), stopped, seen[-1] if seen else None
 
 
-def run_tlc(spec, cfg, workers, extra):
+def run_tlc(spec, cfg, workers, extra, salt=""):
     spec = Path(spec).resolve()
     cfg = Path(cfg).resolve() if cfg else spec.with_suffix(".cfg")
     if not cfg.is_file():
         die(f"config not found: {cfg}")
     RUN.setdefault("cfg", cfg_shape(cfg))  # the first run's cfg: a mutant's baseline, not its one-check copy
     RUN.setdefault("workers", workers)
-    kept_at = result_file(spec, cfg, workers, extra)
+    kept_at = result_file(spec, cfg, workers, extra, salt)
     r = None if OPT["fresh"] else cached_result(spec, kept_at)
     if r:
         RUN.setdefault("cached", True)
@@ -377,7 +444,7 @@ def run_tlc(spec, cfg, workers, extra):
                            "verified. Shrink a bound or add SYMMETRY, or rerun in the background with a larger "
                            "--budget (0 = no limit)"]
         keep_result(spec, kept_at, r, secs)
-    shas = "".join(file_sha(spec.parent / m) for m in r["own"])
+    shas = "".join(code_sha(spec.parent / m) for m in r["own"])
     RUN.setdefault("key", hashlib.sha256((kept_at.stem + shas).encode()).hexdigest()[:8])
     return r, cfg
 
@@ -434,6 +501,8 @@ def summarize(r, cfg, min_distinct):
     print(f"result: {status}{target}   cfg: {cfg.name}   exit: {r['exit']}")
     if r.get("cached"):
         print(f"cached: identical spec, cfg, and TLC searched at {r['cached']}; --fresh searches again")
+        if r.get("comments_differ"):
+            print("cached: comments changed since that search; line numbers below are those of the text it read")
     if r["version"]:
         print(f"tlc: {r['version']}")
     if r["distinct"] is not None:
@@ -510,7 +579,10 @@ def mutant(a):
             wcfg = work / cfg.relative_to(src.parent)
             wcfg.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(cfg, wcfg)
-        base, _ = run_tlc(work / src.name, wcfg, a.workers, a.tlc_args)
+        # The baseline needs a verdict, not a stable trace: default workers, so it is the kept result of
+        # a plain `check` of this cfg and not a second, one-worker search of the same states.
+        RUN["workers"] = a.workers
+        base, _ = run_tlc(work / src.name, wcfg, "auto", a.tlc_args)
         if base["kind"]:
             note(base, "baseline-not-clean")
             print(f"BASELINE NOT CLEAN: the unmutated spec gives {base['kind']}"
@@ -531,12 +603,14 @@ def mutant(a):
         (work / target.name).write_text(target.read_text().replace(a.old, a.new))
         ocfg = Path(tmp) / cfg.name  # beside work/, not in it, so it overwrites no copied cfg
         ocfg.write_text(only)
-        r, _ = run_tlc(work / src.name, ocfg, a.workers, a.tlc_args)
+        r, _ = run_tlc(work / src.name, ocfg, a.workers, a.tlc_args,
+                       salt=hashlib.sha256(json.dumps([target.name, a.old, a.new]).encode()).hexdigest())
     exp = a.expect
     print(f"mutant: {target.name}: {a.old!r} -> {a.new!r}   expect: {exp}")
     print(f"baseline: clean on {cfg.name}" + (f", {base['distinct']} distinct states" if base["distinct"] is not None else "")
           + (f" (cached: searched at {base['cached']})" if base.get("cached") else ""))
-    print(f"mutant run: {cfg.name} with {exp} as its only check")
+    print(f"mutant run: {cfg.name} with {exp} as its only check"
+          + (f" (cached: searched at {r['cached']})" if r.get("cached") else ""))
     print(f"TLC: {r['kind'] or 'clean'}" + (f" ({r['violated']})" if r["violated"] else ""))
     if r["kind"] in ("parse", "error", "incomplete"):
         note(r, "invalid")

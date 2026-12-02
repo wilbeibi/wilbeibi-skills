@@ -45,7 +45,7 @@
 - Split a huge model into an abstract spec and a refined one.
 - `CONSTRAINT` restricts what is explored, so a green result covers only the kept states; report every bound.
 - `--tlc-args -simulate num=N -depth D` finds shallow bugs fast in models too large to exhaust. It is not evidence of absence.
-- Liveness counterexamples are a stem plus a loop, and TLC does not guarantee they are the shortest.
+- Liveness counterexamples are a stem plus a loop, and TLC does not guarantee they are the shortest. Nor the same twice: three fresh searches of one cfg with `--workers 1` gave three different traces to the same stuck state, one of them a state shorter (TLC 2.19, 2026-12-02). Describe the trace of one recorded run and keep its log. `tlc.py` reprints a kept result, and a comment-only edit of a module keeps it, so correct a citation without losing the trace a counterexample file describes. A safety trace from `--workers 1` did repeat.
 
 ## TLC gotchas
 
@@ -55,6 +55,8 @@
 - Model values and strings have no portable `<`; map identifiers to integers when order matters.
 - Action substitution (`A <- MCA`) needs matching arity; otherwise define `MCNext`/`MCSpec` in a wrapper module.
 - Without fairness, `P ~> Q` fails by stuttering; it does not pass vacuously (checked on TLC 2.19).
+- `UNCHANGED B!vars`, with `B == INSTANCE M`, fails when TLC evaluates it: "the identifier x is either undefined or not an operator", reported at the `INSTANCE` line. Write the tuple out in the instantiating module (`bvars == <<x, y>>`). Other uses of `B!Op`, a `LET`-bound argument included, are fine (four-line reproduction on TLC 2.19, 2026-12-02).
+- Coverage and trace lines name a step after the definition that holds its conjunction. A helper such as `Step(A) == A /\ UNCHANGED fc` makes every action report as `Step`, and the "every action fired" check then says nothing. Give each action its own one-line wrapper (`MClaim(s) == Claim(s) /\ UNCHANGED fc`).
 - `ALIAS` in a cfg needs tla2tools v1.8.0. The last stable release, v1.7.4 (TLC 2.19, 2024-08), rejects it: "It was expecting a keyword". `tlc.py fetch` downloads the v1.8.0 pre-release, which upstream rebuilds in place. On 2026-11-26, rev 1138302 passed `scripts/test_tlc.sh` and ran a neon `ALIAS` cfg clean. Record the `tlc:` line `check` prints, because the jar changes.
 
 ## Beyond TLC
