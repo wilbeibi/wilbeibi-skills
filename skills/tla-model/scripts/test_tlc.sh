@@ -8,6 +8,8 @@ tlc="$here/tlc.py"
 ex="$here/../examples"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
+export XDG_STATE_HOME="$work/state"  # run records go here, not into the user's log
+runs="$XDG_STATE_HOME/tla-model/runs.jsonl"
 
 fail=0
 expect() { # expect <exit> <grep pattern> <label> -- cmd...
@@ -29,6 +31,18 @@ expect 0 '^incomplete$' 'zero exit without a verdict is incomplete' -- parse "pr
 expect 0 "^\{\('A', 3\): \(5, 9\)\}$" 'repeated coverage keeps the last report' -- \
   parse "print(p(out, 0)['coverage'])" "$(printf "$cov" 0:0 5:9)"
 
+# Run records: every line one JSON object; print the line count and the given keys of the last one.
+last_run() { python3 -c 'import json, sys
+rows = [json.loads(l) for l in open(sys.argv[1])]
+print(" ".join([f"lines={len(rows)}"] + [f"{k}={rows[-1][k]}" for k in sys.argv[2:]]))' "$runs" "$@"; }
+lacks() { if grep -qF -- "$1" "$runs"; then echo "run log holds $1"; return 1; fi; echo absent; }
+expect 3 'No such file' 'missing trace log' -- "$tlc" trace "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" "$work/canary-7f3a.jsonl"
+expect 0 '^lines=1 cmd=trace exit=3 verdict=setup$' 'setup error recorded' -- last_run cmd exit verdict
+expect 0 absent 'run record holds no path' -- lacks canary-7f3a
+: >"$work/notadir"
+expect 3 'No such file' 'unwritable run log changes neither output nor exit' -- env XDG_STATE_HOME="$work/notadir" \
+  "$tlc" trace "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" "$work/none.jsonl"
+
 if ! "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >"$work/out" 2>&1; then
   if grep -qE 'java not found|tla2tools.jar not found' "$work/out"; then
     echo "SKIP: $(cat "$work/out")"; exit $fail
@@ -37,6 +51,7 @@ fi
 
 expect 0 'result: clean' 'clean safety run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
 expect 0 '^tlc: .*rev' 'TLC version reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+expect 0 ' verdict=clean distinct=[1-9][0-9]* fired=None tlc=.*rev' 'clean check recorded' -- last_run verdict distinct fired tlc
 expect 0 'result: clean' 'clean liveness run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLockLive.cfg"
 expect 0 'KILLED' 'guard mutant kills Mutex' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex
@@ -55,8 +70,13 @@ expect 0 'KILLED' 'mutant ignores non-spec files' -- "$tlc" mutant "$work/junk/M
   --replace $'            /\\ lock = None\n' '' --expect Mutex
 
 # TLC stops at Mutex, listed first, so Consistency was never checked on every state.
+n=$(wc -l <"$runs")
 expect 2 'INCONCLUSIVE' 'mutant stopped by another invariant is inconclusive' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Consistency
+# Two TLC runs, one record, from the mutant run; the --replace text stays out.
+expect 0 "^lines=$((n + 1)) cmd=mutant exit=2 verdict=inconclusive fired=Mutex$" 'mutant recorded once' -- \
+  last_run cmd exit verdict fired
+expect 0 absent 'run record holds no spec text' -- lacks 'lock = None'
 
 # An MC wrapper runs the base module, so the edit lands in MiniLock.tla; the cfg sits in models/.
 mkdir -p "$work/mc/models"; cp "$ex/MiniLock.tla" "$work/mc/"; cp "$ex/MiniLock.cfg" "$work/mc/models/MC.cfg"

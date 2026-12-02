@@ -865,12 +865,12 @@
         },
         {
           "path": "scripts/test_tlc.sh",
-          "sha256": "b07b088568b32e0cdb2e2d1c5561c7f57653d8d6e241bba7b1feb1f1e1e9033a",
+          "sha256": "d2963a8a2f320a37ad33b4e7e2006ca4b17c1ed4fcb3083a4a4ce2c63ef19084",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "359d40b82548ec638bc4e982690fc762cd6858b63bcc23dff906961d1e5efa9d",
+          "sha256": "ecef94bf4f8ff84183eaa8acc433af3f4755801c4073f0940f4fdc97ed4a6411",
           "executable": true
         }
       ]

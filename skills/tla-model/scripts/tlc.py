@@ -17,6 +17,11 @@
       optional `state` after the step. `state` keys are TLA+ expressions ("lock", "status[c1]").
       Other keys are ignored. Only the cfg's CONSTANTS are used.
 
+Each run appends one metadata line to $XDG_STATE_HOME/tla-model/runs.jsonl (default
+~/.local/state/tla-model): time, subcommand, verdict, exit, TLC version, distinct states, the property
+that fired, seconds. That property name is the only spec text; no paths, messages, or --replace
+strings. The file grows until deleted.
+
 A cfg that switches features off names their actions on a `\\* disabled: Crash, Requeue` line;
 check then accepts them as unfired and flags any of them that fires or does not exist.
 
@@ -32,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -43,12 +49,15 @@ MSG = re.compile(r"@!@!@STARTMSG (\d+):(\d) @!@!@\n(.*?)@!@!@ENDMSG \1 @!@!@", r
 COVER = re.compile(r"^<(\w+) line (\d+).*?>: (\d+):(\d+)$")
 STATS = re.compile(r"([\d,]+) states generated, ([\d,]+) distinct states found, ([\d,]+) states left")
 DEPTH = re.compile(r"depth of the complete state graph search is (\d+)")
+# The run record main() appends; subcommands fill it from closed values only, never spec text or paths.
+RUN = {}
 # Tested with TLC 2.19 (-tool message codes). Exit codes 11/12/13/150 observed; 10 from TLC docs.
 # Messages are parsed first; exit codes are the fallback.
 EXIT_KIND = {10: "assumption", 11: "deadlock", 12: "safety", 13: "liveness", 150: "parse"}
 
 
 def die(msg):
+    RUN.setdefault("verdict", "setup")
     print(msg, file=sys.stderr)
     sys.exit(3)
 
@@ -220,9 +229,14 @@ def summarize(r, cfg, min_distinct):
     return flags
 
 
+def note(r, verdict):
+    RUN.update(verdict=verdict, tlc=r["version"], distinct=r["distinct"], fired=r["violated"])
+
+
 def check(a):
     r, cfg = run_tlc(a.spec, a.config, a.workers, a.tlc_args)
     flags = summarize(r, cfg, a.min_distinct)
+    note(r, r["kind"] or ("vacuity" if flags else "simulated" if r["simulated"] else "clean"))
     if r["kind"] in ("safety", "deadlock", "liveness", "assumption"):
         sys.exit(1)
     if r["kind"]:
@@ -234,6 +248,7 @@ def mutant(a):
     src = Path(a.spec).resolve()
     hits = [(f, n) for f in sorted(src.parent.glob("*.tla")) if (n := f.read_text().count(a.old))]
     if not hits:
+        RUN["verdict"] = "replace-count"
         die(f"--replace OLD must match exactly once in the modules {src.name} loads; matched nowhere")
     cfg = Path(a.config).resolve()
     with tempfile.TemporaryDirectory(prefix="tla-mutant-") as tmp:
@@ -248,6 +263,7 @@ def mutant(a):
             shutil.copy2(cfg, wcfg)
         base, _ = run_tlc(work / src.name, wcfg, a.workers, a.tlc_args)
         if base["kind"]:
+            note(base, "baseline-not-clean")
             print(f"BASELINE NOT CLEAN: the unmutated spec gives {base['kind']}"
                   + (f" ({base['violated']})" if base["violated"] else "")
                   + f" on {cfg.name}, so a kill would prove nothing. Fix that or pick a clean cfg first.")
@@ -258,6 +274,7 @@ def mutant(a):
         unloaded = [f.name for f, _ in hits if f.name not in base["modules"]]
         hits = [(f, n) for f, n in hits if f.name in base["modules"]]
         if sum(n for _, n in hits) != 1:
+            RUN["verdict"] = "replace-count"
             found = ", ".join(f"{f.name} x{n}" for f, n in hits) or "nowhere"
             die(f"--replace OLD must match exactly once in the modules {src.name} loads; matched {found}"
                 + (f" (also in {', '.join(unloaded)}, which it does not load)" if unloaded else ""))
@@ -269,6 +286,7 @@ def mutant(a):
     print("baseline: clean" + (f", {base['distinct']} distinct states" if base["distinct"] is not None else ""))
     print(f"TLC: {r['kind'] or 'clean'}" + (f" ({r['violated']})" if r["violated"] else ""))
     if r["kind"] in ("parse", "error", "incomplete"):
+        note(r, "invalid")
         print("MUTANT INVALID: mutant does not parse or TLC errored; pick a mutation that stays well-formed")
         for e in r["errors"]:
             print("error: " + e)
@@ -278,15 +296,18 @@ def mutant(a):
         verdict = "KILLED"
     elif r["kind"] == "liveness" and exp in props:
         if props != [exp]:
+            note(r, "ambiguous")
             print(f"AMBIGUOUS: temporal violation, but {cfg.name} checks {props}; TLC cannot say which failed")
             sys.exit(2)
         verdict = "KILLED"
     elif r["kind"] is None:
         verdict = "SURVIVED"
     else:  # TLC stops at the first violation, so exp was never checked on the remaining states
+        note(r, "inconclusive")
         print(f"INCONCLUSIVE: TLC stopped at {r['violated'] or r['kind']} before checking {exp} on every state. "
               f"Rerun with a cfg whose only check is {exp}, with CHECK_DEADLOCK FALSE unless {exp} is deadlock.")
         sys.exit(2)
+    note(r, verdict.lower())
     if r["trace"] and a.trace:
         print("\n".join(r["trace"]))
     print(verdict)
@@ -375,11 +396,15 @@ def trace(a):
             return run_tlc(Path(tmp) / "TlcTraceCheck.tla", None, "1", [])[0]
 
     r = run(len(rows))
-    if r["kind"] == "safety" and r["violated"] == "TlcTraceUnfinished":
+    conforms = r["kind"] == "safety" and r["violated"] == "TlcTraceUnfinished"
+    note(r, "conforms" if conforms else r["kind"] or "nonconforming")
+    RUN["fired"] = None  # TlcTraceUnfinished is this script's own probe
+    if conforms:
         unchecked = sum(not state for _, _, state in rows)
         print(f"CONFORMS: {a.log}: {len(rows)} lines match {src.name}"
               + (f"; {unchecked} constrain no state" if unchecked else ""))
         if not any(state for _, _, state in rows[1:]):
+            RUN["verdict"] = "vacuity"
             print("VACUITY: no step constrains state, so only the action order was checked")
             sys.exit(2)
         sys.exit(0)
@@ -422,16 +447,32 @@ def main():
     t.add_argument("--init", default="Init", help="the spec's initial predicate (default Init)")
     t.add_argument("--next", default="Next", help="the spec's next-state relation (default Next)")
     a = p.parse_args()
-    if a.cmd == "fetch":
-        return fetch()
-    if a.cmd == "translate":
-        return translate(a.spec)
     if a.cmd == "mutant":
         a.old, a.new = a.replace
-        return mutant(a)
-    if a.cmd == "trace":
-        return trace(a)
-    return check(a)
+    run = {"fetch": fetch, "translate": lambda: translate(a.spec), "mutant": lambda: mutant(a),
+           "trace": lambda: trace(a), "check": lambda: check(a)}[a.cmd]
+    start, code = time.monotonic(), 1  # an uncaught exception exits 1
+    try:
+        run()
+        code = 0
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else 1
+        raise
+    finally:
+        record(a.cmd, code, time.monotonic() - start)
+
+
+def record(cmd, code, secs):
+    """Append this run to the local log. Logging never changes the output or the exit code."""
+    row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": cmd, "exit": code,
+           "verdict": None, "tlc": None, "distinct": None, "fired": None, **RUN, "secs": round(secs, 1)}
+    path = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "tla-model" / "runs.jsonl"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:  # one short line, one append write
+            f.write(json.dumps(row) + "\n")
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":
