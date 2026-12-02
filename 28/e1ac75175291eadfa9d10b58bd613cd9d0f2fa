@@ -1,0 +1,27 @@
+catalog.json
+  s_c892684e6b4262::t_3197f11090ae54 848,868,873
+scripts/tla_runs.py
+  s_c892684e6b4262::t_15fc02a3c64826 7-9,16-23,28,41,45-46,68,80,86,88-97,121-131
+skills/tla-model/SKILL.md
+  s_c892684e6b4262::t_f18d29db795b7c 20-22,28,52,56
+skills/tla-model/scripts/test_tlc.sh
+  s_c892684e6b4262::t_fcea793ea57dc2 12-16,213-276
+skills/tla-model/scripts/tlc.py
+  s_c892684e6b4262::t_555f2eb72239f4 22-35,39-46,52-53,56,63,67,70,73-77,86-89,94-96,201-343,350-382,387,390,435-436,537-538,664,683-687,706-715,717-719,736-745
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28e1ac75175291eadfa9d10b58bd613cd9d0f2fa",
+  "prompts": {},
+  "sessions": {
+    "s_c892684e6b4262": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab7016b0-6b9d-4e7e-b34f-f939752a4bcc",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
