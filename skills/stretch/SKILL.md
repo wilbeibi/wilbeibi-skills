@@ -35,7 +35,7 @@ Done when the baseline is recorded: the oracle's numbers on unchanged code for F
 - Oracle: benchmark the user-facing paths on realistic input, plus an output check independent of the timing.
 - Profile, rank costs by share of end-to-end time, and remove the largest structural cost first: repeated work, full redraws or reloads, the wrong complexity class, needless IO or copies. Rerun the oracle after each change. Keep a change only if invariants pass and the number moves.
 - Never cache on benchmark inputs, skip work the timer does not observe, or lower output quality an invariant protects.
-- Load benchmark-checklist and run its checks on the final claim. If it cannot load, say so in the report.
+- Load benchmark-checklist (route-skill `get benchmark-checklist`) and run its checks on the final claim. If it cannot load, say so in the report.
 
 **Smaller** ("delete half the code")
 - Oracle: the test suite and the public API surface. Metric: non-blank, non-comment lines outside tests, counted with the same tool before and after: `scc` or `cloc`, else `wc -l` over `git ls-files` with comments noted as included.
@@ -46,7 +46,7 @@ Done when the baseline is recorded: the oracle's numbers on unchanged code for F
 **Edge cases** ("find all boundary conditions and logic holes")
 - Oracle: a failing test or runnable repro per finding.
 - Read-only: no edits to production code or committed tests unless the user asked for fixes. Put repros and probes in `/tmp/<task>`.
-- For each entry point, enumerate input and state classes: empty, one, maximum, malformed, duplicate, concurrent, partial failure, retry, restart. For state, lifecycle, or concurrency code, also run the design-principles checks.
+- For each entry point, enumerate input and state classes: empty, one, maximum, malformed, duplicate, concurrent, partial failure, retry, restart. For state, lifecycle, or concurrency code, also load design-principles (route-skill `get design-principles`) and run its checks.
 - Report each finding with its repro command and output. List unreproduced suspicions separately as unverified.
 - "All" cannot be proven: report the classes checked and the classes skipped.
 
