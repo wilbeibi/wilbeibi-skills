@@ -1,0 +1,23 @@
+skills/code-review/SKILL.md
+  s_90da4abe3e01c8::t_feba2f05fcb536 101-103,107
+  s_90da4abe3e01c8::t_99db75b7a97e0e 104,109
+  s_90da4abe3e01c8::t_ce688c406648bd 99
+catalog.json
+  s_90da4abe3e01c8::t_3dfa4765a725b7 134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b5cdb18c426368e6de43fa187710eb93e8159dc5",
+  "prompts": {},
+  "sessions": {
+    "s_90da4abe3e01c8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23d0f-af2b-7d10-919b-84dc7fd16f01",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
