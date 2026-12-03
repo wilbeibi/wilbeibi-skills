@@ -40,7 +40,7 @@ result is the search's printed fields, so the cache directory holds traces (spec
 of the modules the checker parsed; the run log below does not.
 
 Each run appends one metadata line to $XDG_STATE_HOME/tla-model/runs.jsonl (default
-~/.local/state/tla-model): time, subcommand, verdict, exit, engine (everystate and its version),
+~/.local/state/tla-model): time, subcommand, verdict, exit, everystate (its version),
 distinct states, the property
 that fired, seconds; the cfg's shape (check counts and feature switches, no names); whether the spec is
 the bundled example; the workers, the seconds spent queued, whether the result came from the cache, and
@@ -118,7 +118,7 @@ def checker():
 
 def translate(spec):
     spec = Path(spec).resolve()
-    RUN["engine"] = checker()[1]
+    RUN["everystate"] = checker()[1]
     proc = subprocess.run([checker()[0], "pcal", "-nocfg", spec.name], cwd=spec.parent, capture_output=True, text=True)
     print((proc.stdout + proc.stderr).strip())
     sys.exit(0 if proc.returncode == 0 else 3)
@@ -462,7 +462,7 @@ def summarize(r, cfg):
         print(f"cached: identical spec, cfg, and everystate searched at {r['cached']}; --fresh searches again")
         if r.get("comments_differ"):
             print("cached: comments changed since that search; line numbers below are those of the text it read")
-    print(f"engine: {checker()[1]}")
+    print(checker()[1])
     if r["distinct"] is not None:
         print(f"states: {r['generated']} generated, {r['distinct']} distinct, {r['left']} left on queue"
               + (f", depth {r['depth']}" if r["depth"] is not None else ""))
@@ -477,7 +477,7 @@ def summarize(r, cfg):
 
 
 def note(r, verdict):
-    RUN.update(verdict=verdict, engine=checker()[1], distinct=r["distinct"], fired=r["violated"])
+    RUN.update(verdict=verdict, everystate=checker()[1], distinct=r["distinct"], fired=r["violated"])
 
 
 def check(a):
@@ -812,7 +812,7 @@ def record(cmd, code, secs):
     sid = os.environ.get("TLA_MODEL_SESSION") or os.environ.get("CLAUDE_CODE_SESSION_ID")
     row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": cmd, "exit": code,
            "session": hashlib.sha256(sid.encode()).hexdigest()[:8] if sid else None,
-           "verdict": None, "engine": None, "distinct": None, "fired": None, **RUN, "secs": round(secs, 1)}
+           "verdict": None, "everystate": None, "distinct": None, "fired": None, **RUN, "secs": round(secs, 1)}
     path = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "tla-model" / "runs.jsonl"
     try:
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -14,9 +14,9 @@ The deliverable is a checked argument, not a `.tla` file: every property traces 
 scripts/tlc.py check examples/MiniLock.tla -c examples/MiniLock.cfg   # expect "result: clean", exit 0
 ```
 
-Missing everystate: `npm i -g everystate@0.4.6` (pinned; `check` prints the `engine:` it ran). `scripts/test_tlc.sh` and `scripts/test_drift.sh` self-test the helpers. Run the checker only through `tlc.py`; raw TLC-style flags go after `--tlc-args`. PlusCal: everything between two labels is one atomic step, so put a label wherever another process can interleave; run `scripts/tlc.py translate Spec.tla` (`everystate pcal`) before every check.
+Missing everystate: `npm i -g everystate@0.4.6` (pinned; `check` prints the everystate version it ran). `scripts/test_tlc.sh` and `scripts/test_drift.sh` self-test the helpers. Run the checker only through `tlc.py`; raw TLC-style flags go after `--tlc-args`. PlusCal: everything between two labels is one atomic step, so put a label wherever another process can interleave; run `scripts/tlc.py translate Spec.tla` (`everystate pcal`) before every check.
 
-`tlc.py check` prints result, engine, state counts, and the full trace. Exit 0 clean, 1 violation, 3 setup/parse error, no finished check, or a search its budget stopped. everystate reports no action coverage, so vacuity is not checked: counterexamples (witness traces included) and mutants are the main evidence. `tlc.py mutant` first checks that the unmutated copy is clean on the cfg, then applies one exact-match edit to any module the spec loads (an MC wrapper's base module works), checks the mutant against the `--expect` property alone, and exits 0 only when that property catches it (`KILLED`).
+`tlc.py check` prints result, everystate version, state counts, and the full trace. Exit 0 clean, 1 violation, 3 setup/parse error, no finished check, or a search its budget stopped. everystate reports no action coverage, so vacuity is not checked: counterexamples (witness traces included) and mutants are the main evidence. `tlc.py mutant` first checks that the unmutated copy is clean on the cfg, then applies one exact-match edit to any module the spec loads (an MC wrapper's base module works), checks the mutant against the `--expect` property alone, and exits 0 only when that property catches it (`KILLED`).
 
 Long searches: one runs at a time per machine, and a second call queues and says so on stderr. After a minute a search prints `progress:` lines; a queue still growing after a few minutes will not finish at these bounds, so shrink a bound instead of waiting. `--budget SECS` (default 900, 0 for none) stops it with `result: budget`. Run anything you expect to pass two minutes in the background. An unchanged spec, cfg, and everystate version reprint the kept result with a `cached:` line, so a matrix rerun costs only what changed; a mutant reuses its baseline and, when repeated, its own search. Comments are not compared, so fixing one costs no search; `--fresh` searches again.
 
@@ -52,7 +52,7 @@ In a modeling effort (not a one-off question), after each step, not in a batch a
 
 ## Report (`spec/report.md`)
 
-- Per cfg: the `engine:` line, spec and code revision, constants and bounds, generated/distinct states, depth, and result, copied from one final run of the whole matrix, never typed from an earlier run.
+- Per cfg: the everystate version line, spec and code revision, constants and bounds, generated/distinct states, depth, and result, copied from one final run of the whole matrix, never typed from an earlier run.
 - Mutants: each property, its mutation, and KILLED/SURVIVED; "caught N of M historical fixes" and each fix's outcome.
 - Witnesses: each scenario, its cfg, trace length, and whether the user confirmed it.
 - Counterexamples: id, class, confirmed or unconfirmed, fix, and linked test or issue.

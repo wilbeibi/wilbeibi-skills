@@ -83,9 +83,9 @@ if ! "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >"$work/out" 2>&1; th
 fi
 
 expect 0 'result: clean' 'clean safety run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
-# The output and the run log name the engine, so everystate's results are not read as TLC's.
-expect 0 '^engine: everystate [0-9]+\.[0-9]+\.[0-9]+$' 'engine reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
-expect 0 ' verdict=clean distinct=[1-9][0-9]* fired=None engine=everystate [0-9]' 'clean check recorded' -- last_run verdict distinct fired engine
+# The output and the run log carry the everystate version.
+expect 0 '^everystate [0-9]+\.[0-9]+\.[0-9]+$' 'version reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+expect 0 ' verdict=clean distinct=[1-9][0-9]* fired=None everystate=everystate [0-9]' 'clean check recorded' -- last_run verdict distinct fired everystate
 expect 0 'result: clean' 'clean liveness run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLockLive.cfg"
 expect 0 'KILLED' 'guard mutant kills Mutex' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex
