@@ -1,6 +1,6 @@
 ---
 name: statechart
-description: Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a TLC counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn diagram (use show-me).
+description: Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn diagram (use show-me).
 ---
 
 # Statechart
@@ -15,7 +15,7 @@ Work in a scratch folder outside the repo, unless the spec already lives in the 
 <skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-The wrapper fetches pstack's statechart at a pinned commit into `~/.cache/statechart/` on first use, which needs the network. It runs with `bun`, or `node` 22.18 or later. It takes TLC from `TLA2TOOLS` and Java from `JAVA`. The default Java is the `java` on `PATH`; `TLA2TOOLS` defaults to `~/.cache/tla-model/tla2tools.jar` if present, but tla-model no longer fetches it. It never installs a toolchain. If either is missing, it exits 3 and says which.
+The wrapper fetches pstack's statechart at a pinned commit into `~/.cache/statechart/` on first use, which needs the network. It runs with `bun`, or `node` 22.18 or later. It checks with everystate (`npm i -g everystate@0.4.6`, or set `EVERYSTATE`), which it reaches through a small `java` shim in `~/.cache/statechart/`. It never installs a toolchain. If everystate is missing, it exits 3.
 
 ## Write the spec
 
