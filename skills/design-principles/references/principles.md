@@ -16,3 +16,6 @@ Short names let the user steer with one phrase ("check single writer").
 - **converge on rerun.** Every state-changing step reaches the same end state when run twice or rerun after a crash at any point. Derive steps from existing state, not from what the last run meant to do; leave nothing a rerun cannot recognize as stale.
 - **survive the rollout.** During rolling deploys and rollbacks, old and new code share every shape (RPC body, queue message, token, stored row, file format). New readers accept old shapes; new writers write what old readers accept until all readers upgrade; a later release drops the old shape (expand, then contract).
 - **fails at the boundary.** A test for a mechanism includes one case that can fail at the real boundary. A mutation check breaks the invariant, not only the patch.
+- **liveness.** For a queue, retry, or lease, point to the mechanism that keeps the system making progress. None means starvation: report it.
+- **deadlock freedom.** Cite the lock order at `path:line` and a concrete scenario that waits forever. If that order lets the scenario happen, it is a finding.
+- **linearizability.** When a concurrent storage or CAS API is added, check a linearizable client-visible history of this system, not only of the store it depends on.

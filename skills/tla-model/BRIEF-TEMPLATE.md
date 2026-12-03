@@ -58,6 +58,7 @@ Protection: **L** a lock every writer of that fact also takes (name them), **C**
 | R1 | NoDivergentCommit | invariant | n1 commits v1 at i=3, then n2 commits v2 at i=3 |
 
 For each liveness property, name the fairness it needs and the mechanism that provides it.
+When modeling a register, replica, or storage API, check linearizability of this system (a linearizable client-visible history), not only of its dependencies.
 
 ## Out of scope (REQUIRED)
 What is deliberately not modeled. For each exclusion, cite the code check that rejects the excluded behavior (by symbol), or say why it cannot matter for this question; an exclusion with neither assumes the bug away.
