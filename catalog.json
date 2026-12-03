@@ -803,6 +803,25 @@
       ]
     },
     {
+      "name": "stretch",
+      "description": "Pushes code toward a user's stretch target - a large speedup, much less code, every edge case found, or a rethought design. Use when the user invokes stretch with a target such as \"make it 100x faster\" or \"删掉一半代码，功能不变\". Do NOT use to check an already-measured speedup (use benchmark-checklist) or for an ordinary code review (use code-review).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/stretch",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "f8c3b08440654a326694a2ee5b2837e774547745f1aa4c765bb8fed01ecbd151",
+          "executable": false
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+          "executable": false
+        }
+      ]
+    },
+    {
       "name": "test-writing",
       "description": "Writes, reviews, and prunes tests so the committed suite protects contracts and invariants rather than implementation. Use when writing or reviewing tests, choosing a test seam, scope, or mocks, adding property, fuzz, or regression tests, fixing brittle tests, auditing a bloated suite, or deciding whether a failing test means the code or the test is wrong. Do NOT use for TLA+ model checking (use tla-model).",
       "compatibility": "",

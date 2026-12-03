@@ -40,6 +40,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [skill-curator](skills/skill-curator/SKILL.md) | Audit a skill library for duplicated guidance, contradictions, bloat, dead references, and defects. |
 | [state-prototype](skills/state-prototype/SKILL.md) | Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. |
 | [statechart](skills/statechart/SKILL.md) | Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. |
+| [stretch](skills/stretch/SKILL.md) | Pushes code toward a user's stretch target - a large speedup, much less code, every edge case found, or a rethought design. |
 | [test-writing](skills/test-writing/SKILL.md) | Writes, reviews, and prunes tests so the committed suite protects contracts and invariants rather than implementation. |
 | [tla-model](skills/tla-model/SKILL.md) | Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. |
 | [wait-what](skills/wait-what/SKILL.md) | Re-pitches the agent's last message after it did not land, with context first, every label explained, and plain short sentences. |
