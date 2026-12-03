@@ -1,0 +1,50 @@
+skills/tla-model/scripts/tlc.py
+  s_57a640ab87e0df::t_889811470f5fce 816-824
+  s_57a640ab87e0df::t_b7ddddb2bcc222 784-815,825-843,847-848
+  s_57a640ab87e0df::t_2cfae041bf2de7 8-12
+  s_57a640ab87e0df::t_635493d5707b7b 585
+  s_57a640ab87e0df::t_54bb1be0d529be 130-138,144-154,156-158,160-163,165,168-179
+  s_57a640ab87e0df::t_c60359fb91f5ab 544
+  s_57a640ab87e0df::t_9b33c328c2eca6 81,112,849-850,896-897
+skills/tla-model/SKILL.md
+  s_57a640ab87e0df::t_74f3ec37156d79 61
+  s_57a640ab87e0df::t_d92ee978a7dbe9 30
+  s_57a640ab87e0df::t_39341ffffeeca5 41
+  s_57a640ab87e0df::t_629ee8149a6859 4
+  s_57a640ab87e0df::t_139ad4e049c1a1 18
+  s_57a640ab87e0df::t_44729feb5e73d7 46
+  s_57a640ab87e0df::t_ede0a2674b12ee 56-57
+  s_57a640ab87e0df::t_cc6d737b7743bf 49
+skills/tla-model/scripts/test_tlc.sh
+  s_57a640ab87e0df::t_402b80be7ce59a 93
+  s_57a640ab87e0df::t_e55912267d2155 73-84
+  s_57a640ab87e0df::t_e209cceb17f3fe 95-98
+skills/tla-model/scripts/test_drift.sh
+  s_57a640ab87e0df::t_359aaf0291de57 1-99
+skills/tla-model/REFERENCE.md
+  s_57a640ab87e0df::t_fd086aa8c79e61 69-72
+catalog.json
+  s_57a640ab87e0df::t_19a8a1c408db94 827,833,838,843,848,866-875,878,883
+skills/tla-model/BRIEF-TEMPLATE.md
+  s_57a640ab87e0df::t_dc061a186b7d56 10-12,14,39-40,46-54,63
+skills/tla-model/CEX-TEMPLATE.md
+  s_57a640ab87e0df::t_077536f8ce70da 12
+skills/tla-model/scripts/drift.py
+  s_57a640ab87e0df::t_f71e2ac8d2e0c4 1-368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "95e61c58f98ff683f5ba6e32a4377043af6181fb",
+  "prompts": {},
+  "sessions": {
+    "s_57a640ab87e0df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97cbe2d7-e83a-4bd8-8578-954f9c48e20c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
