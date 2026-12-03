@@ -286,6 +286,25 @@ expect 0 '^searched$' 'TLA_MODEL_NO_QUEUE skips the queue' -- \
   searched env TLA_MODEL_NO_QUEUE=1 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --fresh
 wait "$holder"
 
+# TLA_MODEL_SLOTS=2: a second search takes the other slot; with both held, a third waits.
+inf --budget 6 >/dev/null 2>&1 &
+holder=$!
+sleep 2
+expect 0 '^searched$' 'TLA_MODEL_SLOTS=2 runs a second search beside the first' -- \
+  searched env TLA_MODEL_SLOTS=2 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --fresh
+wait "$holder"
+TLA_MODEL_SLOTS=2 inf --budget 6 >/dev/null 2>&1 &
+h1=$!
+TLA_MODEL_SLOTS=2 inf --budget 6 >/dev/null 2>&1 &
+h2=$!
+sleep 2
+expect 0 '^queued 0s: 2 searches hold this machine \(pid [0-9]+ since .*; pid [0-9]+ since ' \
+  'with every slot held, the next search waits' -- \
+  env TLA_MODEL_SLOTS=2 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --fresh
+wait "$h1" "$h2"
+expect 3 'TLA_MODEL_SLOTS=0: give a whole number' 'TLA_MODEL_SLOTS must be 1 or more' -- \
+  env TLA_MODEL_SLOTS=0 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --fresh
+
 # A caller's timeout sends a signal: the search stops and the run is still recorded.
 inf --budget 0 >"$work/sig" 2>&1 &
 holder=$!

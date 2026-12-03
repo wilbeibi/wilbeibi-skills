@@ -24,8 +24,10 @@ coverage, so check does not test vacuity: counterexamples and mutants are the ev
 
 Long runs. One search runs at a time per machine: a second call waits in a queue (a lock file in
 the cache directory) and says so on stderr, because two exhaustive searches share the cores and each
-holds its states in memory, so both finish later than one after the other. TLA_MODEL_NO_QUEUE=1 runs
-beside the holder. Once a search has run --progress seconds (default 60) it prints a `progress:` line
+holds its states in memory, so both finish later than one after the other. TLA_MODEL_SLOTS=N lets a
+call take any of N slots, so up to N such calls run at once: worth it for small searches and
+single-threaded liveness, not for large safety searches, which already use every core. Slot 0 is the
+default queue's. TLA_MODEL_NO_QUEUE=1 runs beside every holder. Once a search has run --progress seconds (default 60) it prints a `progress:` line
 on stderr for each of the checker's progress reports, with the trend of the state queue; a queue that keeps growing will not finish at these bounds. --budget SECS
 (default $TLA_MODEL_BUDGET, else 900; 0 = no limit) stops a search that has not finished and reports
 `result: budget`, exit 3. A finished exhaustive result is kept in the cache directory under the cfg
@@ -284,33 +286,53 @@ def keep_result(spec, at, r, secs):
                     "result": {**r, "modules": sorted(r["modules"])}})
 
 
+def slot_count():
+    """TLA_MODEL_SLOTS: how many searches may run at once on this machine (default 1)."""
+    raw = os.environ.get("TLA_MODEL_SLOTS", "1")
+    if not raw.isdigit() or int(raw) < 1:
+        die(f"TLA_MODEL_SLOTS={raw}: give a whole number of searches, 1 or more")
+    return int(raw)
+
+
 @contextlib.contextmanager
 def machine_slot():
-    """Hold the machine's one search slot. flock frees it when this process ends, however it ends."""
+    """Hold one of the machine's search slots. flock frees it when this process ends, however it ends.
+    Slot 0 is `tlc.lock`, the one-slot queue's lock, so a default caller and a TLA_MODEL_SLOTS caller
+    never both take it."""
     if fcntl is None or os.environ.get("TLA_MODEL_NO_QUEUE"):
         yield
         return
     CACHE.mkdir(parents=True, exist_ok=True)
-    with open(CACHE / "tlc.lock", "a+") as f:
-        start, told = time.monotonic(), 0.0
-        while True:
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except OSError:
+    n = slot_count()
+    with contextlib.ExitStack() as stack:
+        files = [stack.enter_context(open(CACHE / ("tlc.lock" if i == 0 else f"tlc.lock.{i}"), "a+"))
+                 for i in range(n)]
+        start, told, held = time.monotonic(), 0.0, None
+        while held is None:
+            for f in files:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    held = f
+                    break
+                except OSError:
+                    continue
+            if held is None:
                 waited = time.monotonic() - start
                 if waited >= told:
-                    f.seek(0)
-                    print(f"queued {int(waited)}s: another search holds this machine "
-                          f"({f.read().strip() or 'holder unknown'}); TLA_MODEL_NO_QUEUE=1 runs beside it",
+                    holders = []
+                    for f in files:
+                        f.seek(0)
+                        holders.append(f.read().strip() or "holder unknown")
+                    print(f"queued {int(waited)}s: {'another search holds' if n == 1 else f'{n} searches hold'} "
+                          f"this machine ({'; '.join(holders)}); TLA_MODEL_NO_QUEUE=1 runs beside it",
                           file=sys.stderr, flush=True)
                     told = waited + 60
                 time.sleep(0.5)
         RUN["waited"] = round(RUN.get("waited", 0) + time.monotonic() - start, 1)
-        f.seek(0)
-        f.truncate()
-        f.write(f"pid {os.getpid()} since {time.strftime('%H:%M:%S')}")
-        f.flush()
+        held.seek(0)
+        held.truncate()
+        held.write(f"pid {os.getpid()} since {time.strftime('%H:%M:%S')}")
+        held.flush()
         yield
 
 
