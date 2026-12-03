@@ -5,7 +5,7 @@
 # ///
 """Model-check with everystate (a TLC-compatible checker, pinned 0.4.6) and report results; check
 mutants and implementation traces. everystate is found on PATH or at $EVERYSTATE. It reports no action
-coverage, so vacuity is not checked: counterexamples and mutants are the evidence.
+coverage, so check does not test vacuity: counterexamples and mutants are the evidence.
 
   tlc.py lint [DIR|FILE ...]                fairness terms with no mechanism comment, strong fairness,
       a directory with no liveness cfg, SYMMETRY in a liveness cfg; exit 1 on a finding

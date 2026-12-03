@@ -50,14 +50,14 @@
 ## Checker gotchas
 
 - Known limit: everystate checks liveness single-threaded with the whole state graph in memory and no cap (its issues #16, #20, #101): about 2.9 GB at 880k states (0.4.6, 2026-12-03). A large liveness cfg is bounded by memory; shrink it before raising `--budget`.
-- everystate reports no action coverage (it accepts and ignores `-coverage`, its issue #92), so `tlc.py` does not check vacuity: an action that never fires goes unflagged. Counterexamples, witness traces, and mutants are the main evidence.
+- everystate reports no action coverage (it accepts and ignores `-coverage`, its issue #92), so `tlc.py check` does not check vacuity: an action that never fires goes unflagged. Counterexamples, witness traces, and mutants are the main evidence.
 - The `-deadlock` flag turns deadlock checking **off**. `CHECK_DEADLOCK` in the cfg is the explicit switch.
 - `-simulate` never reports deadlock; use BFS when deadlock matters.
 - `SYMMETRY` takes a named operator (`Sym == Permutations(Nodes)`), not an inline expression.
 - Model values and strings have no portable `<`; map identifiers to integers when order matters.
 - Action substitution (`A <- MCA`) needs matching arity; otherwise define `MCNext`/`MCSpec` in a wrapper module.
 - Without fairness, `P ~> Q` fails by stuttering; it does not pass vacuously (checked on TLC 2.19).
-- `UNCHANGED B!vars`, with `B == INSTANCE M`, fails when TLC evaluates it: "the identifier x is either undefined or not an operator", reported at the `INSTANCE` line. Write the tuple out in the instantiating module (`bvars == <<x, y>>`). Other uses of `B!Op`, a `LET`-bound argument included, are fine (four-line reproduction on TLC 2.19, 2026-12-02).
+- `UNCHANGED B!vars`, with `B == INSTANCE M`, fails when TLC evaluates it: "the identifier x is either undefined or not an operator", reported at the `INSTANCE` line. Write the tuple out in the instantiating module (`bvars == <<x, y>>`). Other uses of `B!Op`, a `LET`-bound argument included, are fine (four-line reproduction on TLC 2.19, 2026-12-02). everystate 0.4.6 accepts `UNCHANGED B!vars` (2026-12-03), so a spec that must also run on TLC still needs the tuple.
 
 ## Beyond explicit-state checking
 
@@ -119,7 +119,7 @@ Give the reviewer the brief, the spec, the cfgs, and the report, with no authori
 
 - **tlaplus/AgentSkills** [12] (read 2026-09-23; rechecked 2026-11-26, no commits since 2026-02-04): `from-source`, `add-variable`, `split-action`. Useful edit recipes: a new variable must reach `Init`, `vars`, `TypeOK`, and every `UNCHANGED`; a split action adds a `pc` state and keeps the original destination. It proposes properties but has no mutation or counterexample-classification gate.
 - **Specula** [13] (read 2026-09-23): the model for bug archaeology, counter-bounded faults, one hunting cfg per scenario, and mandatory executed repros. It revises invariants autonomously; this skill requires sign-off for property changes instead, because an agent weakening a property is the failure it most needs to prevent. Its gotcha that `~>` passes without fairness is wrong; see above.
-- **everystate** [27] (0.4.6, run against TLC on 2026-12-03): a Rust reimplementation of TLC with a `conform` command. The checker `tlc.py` runs, because it needs no Java: on 41 cfgs (MiniLock, turso, Skipper, neon, cellule) its verdicts and generated/distinct counts matched TLC's. 0.4.1 missed invariant violations (its issue #18, fixed in 0.4.2), hence the pinned version. Adopted for `tlc.py trace`: the JSON Lines shape and the partial state. Not adopted from `conform`: `-hidden` steps, which can be any action, including faults.
+- **everystate** [27] (0.4.6, run against TLC on 2026-12-03): a Rust reimplementation of TLC with a `conform` command. The checker `tlc.py` runs, because it needs no Java: on 41 cfgs (MiniLock, turso, Skipper, neon, cellule) its verdicts and generated/distinct counts matched TLC's. 0.4.1 missed invariant violations (its issue #18; the maintainer says 0.4.2 fixes it, not checked here), hence the pinned version. Adopted for `tlc.py trace`: the JSON Lines shape and the partial state. Not adopted from `conform`: `-hidden` steps, which can be any action, including faults.
 - **celld** [28] (`docs/testing.md` at 10cb130, read 2026-12-01; specs not public, not run): model checking against v0.1.0 found four bugs and a split-brain that lost an acknowledged write, none caught by review or tests. The model grants a linearizable store and perfect clocks, so each counterexample needs no anomaly. Most cfgs pin a failing verdict; code guards cite the spec and failing cfg they answer (`ltx_repl.rs:1704`). One verdict showed a seal defended no promise, and the seal was removed. Specs stay out of CI with a delta ledger, because a silently stale gate is worse than none. Adopted: the best-case environment, guard comments, removal candidates, and the ledger.
 
 ## Worked examples
