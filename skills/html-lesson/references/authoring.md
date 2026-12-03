@@ -80,6 +80,13 @@ thinking jumps".
   Having read a lesson, seen a symbol, or heard a term is not proof that the viewer can use it here.
   Supply the missing relation before relying on it. (Failures: re-teaching a familiar steady-state value / PVGO split;
   mentioning amortization once, then assuming the viewer understands capitalization.)
+- **Bridge unfamiliar notation from familiar code.** When teaching a formal or abstract notation (such as TLA+) to
+  engineers who already read an implementation language (Rust, Go, C++), neither raw production source dumps nor
+  isolated formal syntax bridges the gap: raw code buries the protocol under error handling and plumbing, while bare
+  math looks arbitrary. Use a collapsible three-stage compression bridge — (1) original source, (2) dim engineering
+  noise to expose the concurrency or state skeleton, (3) side-by-side line-linked mapping to the formal lines — paired
+  with in-place hover/focus glosses translating individual operators into the reader's language (dismissed cleanly on
+  scroll, click, or step change). Keep the bridge collapsed by default when the main flow already carries the concept.
 - **One step per beat, and none left out.** A figure the viewer cannot rebuild from what was said reads as a mistake.
   (Failure: "扣 $500 的 CAC，剩 $2,838" straight after $3,486; the new customer's own $3,338 was never said.)
   Before using an input, establish what it measures, what it includes, and whether it is reported, assumed, or estimated.
@@ -139,6 +146,18 @@ when it introduces a new layout or interaction risk.
 - **Opening:** the concrete situation, why the obvious approach is insufficient, the question to resolve, and the
   answer in one line. Take the question from the source when it states one. A roadmap comes after these, if at all,
   and shows the chapters' questions.
+- **First-screen orientation and multi-part pacing.** Even when the text passes a cold read, visual chrome can ambush a
+  newcomer before sentence 1. (Failure: a TLA+ workbench opened with four sibling top-bar tabs, two verification/roadmap
+  pills, and a flat truncated six-button step bar; an infra engineer who had only heard of TLA+ could not tell how
+  pages related, why the domain jumped from single-process locks to multiprocess WAL, or where `Variables`/`Init`
+  lived while reading `Action`.)
+  - Keep top navigation to at most two primary modes (e.g., guided tour vs. sandbox/reference); tuck sub-views inside
+    the secondary mode and move checker/repo provenance to the footer.
+  - When a lesson switches example domain mid-way (e.g., warm-up to a real production bug), group navigation buttons
+    visually by part with zero text truncation, and open the new part with an explicit scene-change banner.
+  - When building a runnable artifact piece by piece across pages, state the complete skeleton up front and carry a
+    persistent progress strip with a one-click expandable minimal runnable whole so the learner always sees where the
+    current piece fits.
 - **One scene per complete idea.** Split where the viewer's question changes. A longer calculation may need several
   beats to make each inference visible; do not compress away those steps to meet a beat quota.
 - **Closing scene:** three takeaways — the first answering the opening's question in one self-contained sentence a

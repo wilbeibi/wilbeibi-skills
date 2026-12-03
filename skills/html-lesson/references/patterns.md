@@ -21,6 +21,8 @@ Copy the markup from `assets/gallery/scenes.html` and the hook from `assets/gall
 | two alternatives side by side | two cards in a row | — | `.row`, `.card(.hl)`, `.t` |
 | three or four headline figures | tiles | — | `.row`, `.tile`, `.v`, `.l` |
 | the roadmap | chapter list | `intro` | `.road` |
+| unfamiliar notation from real code | collapsible 3-stage compression (raw → dim noise → line-linked formal) + in-place operator tooltips | — | staged drawer, hover tooltip |
+| building a runnable artifact piece by piece | persistent N-block skeleton strip with expandable minimal runnable whole | — | progress strip + code drawer |
 
 Colours carry meaning and stay fixed within a lesson: `--g` blue for the first/main series, `--m` orange for the second
 or the thing to watch, `--n` grey for neutral. Say what each means in a `.legend`.
@@ -50,6 +52,12 @@ Ask for a prediction before every curve.
 **Distributed systems.** Time runs left to right; one lane per node. One message per beat, lost messages dashed.
 State labels sit below the lanes and event labels above, so neither lands on a line. Ask "is this committed / who is
 leader now?" as the pause, then count on screen.
+
+**Code / formal specs.** Bridge from the reader's implementation language via collapsible three-stage compression
+(raw source → dim engineering plumbing → line-linked formal rules) and in-place operator glosses rather than dumping
+full functions beside math. When pairing a warm-up model with a real production bug, group the navigation by part,
+keep a persistent whole-artifact skeleton strip during the build-up, and mark the domain switch with a scene-change
+banner.
 
 ## Layout numbers that keep `check` quiet
 

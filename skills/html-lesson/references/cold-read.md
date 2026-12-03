@@ -53,6 +53,11 @@ Read the report as measurements, not as a reviewer to argue with.
 Then rerun `thread` and give the pages to a new reader; one who has seen the lesson is no longer cold. Stop when a
 reader reads the chapter names as an argument, reports no `no` and says the end answered the opening. After two rounds, name what remains in the handover.
 
+Scope limit: the text-only read checks headings and prose, not visual chrome. A script that passes cold read can still
+ambush a newcomer if the rendered first screen carries cluttered top-bar tabs/badges, truncated step buttons, or
+ungrouped jumps between a warm-up example and a real case — verify first-screen orientation on the rendered opening
+screenshot at the `eyes` gate.
+
 What to expect (2026-10-12, one reader per lesson): a 15-scene lesson whose scene map came first drew 7 `yes`, 7
 `partly`, 1 `no`; two lessons that followed their paper's section order drew 6/14/6 of 26 and 2/18/9 of 29. A read
 took about ten minutes and 90k tokens. On the first screen alone, four readers wrote `topics` for two lessons whose
