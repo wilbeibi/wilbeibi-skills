@@ -1,6 +1,6 @@
 ---
 name: write-docs
-description: Write or critique prose that ships with a codebase — READMEs, developer guides and runbooks, CLI text, code comments, agent guides, and commit or PR descriptions. Use when drafting, improving, or reviewing these artifacts. Do NOT use for design docs or internal wikis.
+description: Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, and changelog entries. Use when drafting or editing these, including commits and PRs written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).
 ---
 
 # write-docs
@@ -14,9 +14,9 @@ Pick the artifact, read that file, then write. Do not load more than one — the
 | CLI flags, subcommands, `--help`, error text, output contracts | [CLI.md](CLI.md) | someone typing at a prompt, and the script that wraps them |
 | Code comments, docstrings, inline rationale | [COMMENTS.md](COMMENTS.md) | the maintainer reading this during an outage |
 | `AGENTS.md` / `CLAUDE.md` operating guides | [AGENTSMD.md](AGENTSMD.md) | an agent with no memory of your project |
-| Commit messages, PR descriptions, changelog entries | [PR.md](PR.md) | a maintainer running `git log` in two years |
+| Commit messages, PR descriptions, changelog entries | [PR.md](PR.md) | a maintainer running `git log` in two years; for a PR, also the reviewer who must act today |
 
-Not this skill: design docs, ADRs (use `grill-me`), internal service wikis, or authoring a skill (use `write-skill`).
+Not this skill: blog posts and essays (use `blog-review`), design docs (use `grill-me`), ADRs and glossaries (use `domain-modeling`), internal service wikis, or authoring a skill (use `write-skill`).
 
 ## Workflow
 
@@ -37,12 +37,14 @@ Apply modes by content block. A README quickstart can be strict while its motiva
 ## Shared rules
 
 - Lead with the reader's goal and shortest path. Put provenance and history later or omit them.
-- Be genuine. Write as a maintainer helping a reader, not as a product sheet imitating confidence.
 - Use evidence instead of quality adjectives. Give the measurement, example, or boundary behind the claim.
 - Use one name for one thing. Do not rotate synonyms unless they identify different concepts.
-- Prefer a direct verb to a noun phrase: “analyze the log,” not “perform an analysis.”
+- Name the doer and the action within the first eight words of a sentence. An abstract noun as subject (`the configuration of`, `the handling of`) hides them: make the doer the subject and the action the verb.
+- One idea per sentence. Open on what the reader already holds and end on the new name or value; this outranks active voice. A condition longer than ten words becomes its own step.
 - Break noun stacks of four or more words: “calibration of the connection resistance,” not “connection resistance calibration procedure.”
 - Say each fact once. Omit template sections that do not change the reader's next action.
+- Cut words that announce or reassure: `This document describes`, `simply`, `obviously`. Readers assume the opposite of an intensifier, and `simply` blames them when the step fails.
+- A hedge in a procedure is a missing condition: write `if X, do Y`, not `you may need to do Y`. In explanation, one hedge states uncertainty and two in a sentence hide it.
 - State unsupported cases and tradeoffs. Simpler wording must not erase precise technical meaning.
 
 ## Check the draft

@@ -123,10 +123,10 @@ class Scenarios(unittest.TestCase):
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_bytes(self.bodies["SKILL.md"])
         self.checkout_mock.return_value = root
-        for d in (".claude/skills", ".codex/skills", ".pi/agent/skills"):
+        for d in (".claude/skills", ".hermes/skills", ".gemini/config/skills"):
             (self.home / d).mkdir(parents=True)
 
-        conflict = self.home / ".codex/skills/chart"
+        conflict = self.home / ".hermes/skills/chart"
         conflict.mkdir()
         with self.assertRaisesRegex(ValueError, "unmanaged target"):
             self.run_cli("link", "chart")
@@ -143,7 +143,7 @@ class Scenarios(unittest.TestCase):
 
         self.run_cli("link", "chart")
         self.assertEqual((canon / "chart").resolve(), root / "skills/chart")
-        mirror = self.home / ".codex/skills/chart"
+        mirror = self.home / ".hermes/skills/chart"
         mirror.unlink()
         self.run_cli("sync")
         self.assertTrue(mirror.is_symlink())
@@ -165,35 +165,58 @@ class Scenarios(unittest.TestCase):
         skill_md = skill / "SKILL.md"
         skill_md.write_bytes(self.bodies["SKILL.md"])
         self.checkout_mock.return_value = root
-        for d in (".claude/skills", ".codex/skills", ".pi/agent/skills"):
+        native = (".codex/skills", ".pi/agent/skills")
+        for d in (".claude/skills", ".hermes/skills", ".gemini/config/skills", *native):
             (self.home / d).mkdir(parents=True)
 
-        # Unrestricted: the shared dir and every agent dir.
+        # Unrestricted: the shared dir and every mirror, but not agents that read
+        # the shared dir natively; a mirror there lists every skill twice.
         self.run_cli("link", "chart")
         self.assertTrue((self.home / ".agents/skills/chart").is_symlink())
         self.assertTrue((self.home / ".claude/skills/chart").is_symlink())
+        for d in native:
+            self.assertFalse((self.home / d / "chart").is_symlink(), f"duplicate mirror in {d}")
 
         # Restricting an already-linked skill prunes the mirrors it may no longer have,
         # but keeps the canonical link so sync still knows this checkout owns it.
-        skill_md.write_bytes(b"---\nname: chart\nagents: [codex]\ndescription: Draw charts\n---\nBody.\n")
+        skill_md.write_bytes(b"---\nname: chart\nagents: [hermes]\ndescription: Draw charts\n---\nBody.\n")
         self.run_cli("link", "chart")
-        self.assertTrue((self.home / ".codex/skills/chart").is_symlink())
+        self.assertTrue((self.home / ".hermes/skills/chart").is_symlink())
         self.assertTrue((self.home / ".agents/skills/chart").is_symlink())
         self.assertFalse((self.home / ".claude/skills/chart").exists())
-        self.assertFalse((self.home / ".pi/agent/skills/chart").exists())
+        self.assertFalse((self.home / ".gemini/config/skills/chart").exists())
 
-        # sync repairs the codex mirror without reviving the claude one.
-        (self.home / ".codex/skills/chart").unlink()
+        # sync repairs the hermes mirror without reviving the claude one.
+        (self.home / ".hermes/skills/chart").unlink()
         self.run_cli("sync")
-        self.assertTrue((self.home / ".codex/skills/chart").is_symlink())
+        self.assertTrue((self.home / ".hermes/skills/chart").is_symlink())
         self.assertFalse((self.home / ".claude/skills/chart").exists())
 
         self.run_cli("unlink", "chart")
-        self.assertFalse((self.home / ".codex/skills/chart").is_symlink())
+        self.assertFalse((self.home / ".hermes/skills/chart").is_symlink())
 
         skill_md.write_bytes(b"---\nname: chart\nagents: [nope]\ndescription: Draw charts\n---\nBody.\n")
         with self.assertRaisesRegex(ValueError, "unknown agents"):
             self.run_cli("link", "chart")
+
+    def test_antigravity_global_links_follow_checkout_selection(self):
+        root = self.home / "checkout"
+        skill = root / "skills/chart"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_bytes(self.bodies["SKILL.md"])
+        self.checkout_mock.return_value = root
+
+        antigravity = self.home / ".gemini/config/skills"
+        link = antigravity / "chart"
+        self.run_cli("link", "chart")
+        self.assertFalse(antigravity.parent.exists())
+
+        (self.home / ".gemini/antigravity-cli").mkdir(parents=True)
+        self.run_cli("sync")
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(link.resolve(), skill)
+        self.run_cli("unlink", "chart")
+        self.assertFalse(link.is_symlink())
 
     def test_links_work_when_canonical_dir_is_itself_a_symlink(self):
         """Hosts that keep the skills root elsewhere symlink ~/.agents/skills to it.

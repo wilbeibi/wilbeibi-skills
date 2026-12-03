@@ -1,45 +1,73 @@
 ---
 name: grill-me
-disable-model-invocation: true
-description: Interview the user one question at a time until a plan is resolved, capturing durable decisions in CONTEXT.md or ADRs when the repo warrants it. Use when asked to "grill me," stress-test a design, or challenge assumptions before implementation.
+description: Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. Use when asked to "grill me", "quiz me", "can I defend this", to stress-test a design, to check understanding before shipping (especially AI-written code), or when state-prototype or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, or to collect comments on a long document (use readback).
 ---
 
 # grill-me
 
-Interview the user about a plan or design until the key decisions needed to implement the current scope are resolved.
+Verify that the user can explain why their system is the way it is. The output is a gap list, not a better design.
 
-## How to run it
+## Pick the mode
 
-- Read the plan, linked docs, code, or local files needed to understand the topic first.
-- Ask **one** question at a time. Wait for the answer before the next question.
-- For each question, state **your recommended answer** and a one-line why.
-- Follow branches that affect implementation of the current scope; record optional or out-of-scope branches for later. Resolve dependencies between key decisions in order.
-- If a question can be answered by **exploring the codebase**, explore instead of asking.
-- Push on fuzzy words, hidden assumptions, edge cases, dependencies between decisions, and reversibility.
-- Stop when the key implementation decisions are resolved. Summarize the agreed plan and record remaining non-blocking questions as follow-ups.
+- **Defense** (default): the decisions are already made — a plan, design, PR, or shipped system. Test the user's understanding.
+- **Open decisions**: another skill handed over undecided questions, or the user asks you to help decide. Go to the last section.
 
-## Question patterns
+## Before the first round
 
-- "What outcome would make this change a success?"
-- "Which existing concept owns this behavior?"
-- "What is the smallest scenario that proves the design works?"
-- "What breaks if this assumption is false?"
-- "What would a future maintainer be tempted to change back?"
-- "Which term should be canonical, and which aliases should be avoided?"
+1. Read the plan, its linked docs, and the code. Find every fact yourself, delegating to a fresh-context helper when the harness has one. Never ask the user for a fact you can look up.
+2. List the core decisions: the few (3–7) that would be expensive to reverse or that shape everything else — data model, trust boundary, failure handling, the main build-vs-buy or library choice. Skip cosmetic ones.
+3. For each, write yourself a private reference answer from the code: what was chosen, the real alternative, what it costs, where it breaks. Do not show it yet.
 
-## Capturing decisions
+Done when every core decision has a reference answer with a `path:line` or doc cite.
 
-Only when the repo already keeps `CONTEXT.md`, `CONTEXT-MAP.md`, or `docs/adr/`, or the interview resolves terminology or a decision worth outliving the conversation. Check for those files before proposing new ones.
+## Each round
 
-- Update the appropriate `CONTEXT.md` as soon as terminology is resolved — it is a glossary and relationship map for project-specific language, not a spec or scratchpad.
-- Use `CONTEXT-MAP.md` only when the repository has multiple bounded contexts.
-- Offer an ADR only for decisions that are hard to reverse, surprising without context, and based on a real tradeoff.
-- Create docs lazily: no `CONTEXT.md` or `docs/adr/` until there is real resolved content, and keep them short enough that future agents actually read them.
+Ask at most three questions, the most consequential first. Use the user's own system, at design level — never ask for function names or line-level recall. Rotate across these classes so each core decision gets at least one:
 
-For glossary format, read [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md). For ADR format and thresholds, read [ADR-FORMAT.md](ADR-FORMAT.md).
+- **Choice:** why X instead of Y? (Name a real Y.)
+- **Cost:** what does X make harder or slower, and why is that acceptable?
+- **Data/state:** what is stored where, who owns it, what invariant holds?
+- **Failure:** what happens when Z fails, times out, or is malicious, and what does the user see then?
+- **Change:** if requirement R changes, what has to move?
+
+Shape (every slot REQUIRED; no options, no recommendation — showing either turns the test into reading comprehension):
+
+```md
+**Q1. <the decision, in a few words>**
+Context: where it lives (`path:line` or doc) and what it does today, in one or two neutral sentences that do not leak the reason.
+Question: <one open question from a class above>
+```
+
+After the user answers each question:
+
+- Compare against your reference answer and the code. Say in one line each what matched, what was vague, what was wrong, then give the reference answer with its cite.
+- Push once on a vague answer ("what would break if we did Y instead?"). Then move on; do not lecture.
+- "The AI chose it" or "I don't know" is a gap to record, not a failure. Record it and continue.
+- If the user's answer is right and the code disagrees, say so: that is a finding about the code.
+
+Done when every core decision has been asked at least once.
+
+## Finish
+
+1. List each core decision under exactly one heading: **Defended** (reason and trade-off stated correctly), **Vague** (right direction, missing the cost or failure mode), **Could not explain**.
+2. Mark any **Could not explain** item on a customer-facing, security, or data-loss path as blocking: the user should be able to explain it before shipping. For a PoC or throwaway experiment, list it without blocking.
+3. List code/doc findings (where the user was right and the code was not) separately.
+4. Offer to walk through the gaps; do not start unless asked.
+
+## Open-decisions mode
+
+For each undecided frontier question (prerequisites settled), at most three per round:
+
+```md
+**Q1. <the decision>**
+Context: what it decides, where it shows up (`path:line`, doc, or issue), what is true today.
+Options: A: <choice and its main cost>. B: <choice and its main cost>.
+Recommend: B, because <one line>. "yes" accepts it.
+```
+
+Recompute the frontier after each answer. Stop when it is empty or the user accepts the remaining recommendations; summarize the decisions plus deferred branches, record hard-to-reverse ones with domain-modeling, and wait for confirmation before acting unless already authorized.
 
 ## Notes
 
-- Preserve the requested one-question-at-a-time format while the interview is needed.
-- Stop earlier if the user asks to stop or accepts the remaining recommendations.
-- Ported from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), adapted to this repo's conventions and voice.
+- Reply in the user's language; keep code identifiers as they are. Explain every label (issue numbers, decision ids, acronyms) on first use.
+- Defense mode follows Mitchell Hashimoto's "whiteboard defense" test for AI-assisted work. Open-decisions mode is ported from [mattpocock/skills](https://github.com/mattpocock/skills) `grilling` (MIT).

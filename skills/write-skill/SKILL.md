@@ -8,10 +8,12 @@ disable-model-invocation: true
 
 Create compact skills under `skills/<name>/` that load only the behavior needed at invocation time.
 
+Progressive disclosure: description → SKILL.md (terse) → `references/` (deep).
+
 ## Workflow
 
 1. Clarify only missing essentials: capability, triggers, non-triggers, tool/script needs, and portability.
-2. Pick a unique kebab-case name.
+2. Read every `description` in `catalog.json`. If a skill already owns the capability, extend it instead. Otherwise pick a unique kebab-case name; where another skill's triggers could also fire, add `Do NOT use ... (use <other>)` to both descriptions.
 3. Draft `SKILL.md` as an operator card: what to run, when to run it, what output means, what traps matter. End each step with a checkable completion criterion.
 4. Add helper files only when they remove repeated deterministic work.
 5. Compress once; add one README row; do not commit unless asked.
@@ -42,7 +44,7 @@ scripts/tool_or_helper.py <arg>
 
 ## Description
 
-The description is the routing surface; optimize it first.
+The description is the routing surface; optimize it first. Its information scent is the test: from the description in `catalog.json` alone, an agent should be able to tell whether to load the skill.
 
 - Use 1-3 sentences, third person, present tense.
 - Sentence 1 names the concrete capability.
@@ -57,6 +59,7 @@ The description is the routing surface; optimize it first.
 Keep:
 - runnable commands or exact workflow steps;
 - setup checks that commonly block first use;
+- the graceful degradation path when a dependency may be missing: what still works, and the fallback;
 - compact output contracts;
 - routing boundaries and safety pitfalls;
 - one strong example per command or concept (several invite pattern-matching instead of understanding).
@@ -116,10 +119,11 @@ skill in `skills/`.
 
 ## Final Check
 
-- Name is unique kebab-case.
+- Name is unique kebab-case, no existing skill owns the capability, and overlapping skills point at each other.
 - Description has concrete `Use when ...` triggers and needed `Do NOT use ...` boundaries.
 - `SKILL.md` is under ~120 lines, preferably 30-60 for tool wrappers.
+- A dependency that may be missing has a graceful degradation path.
 - Helpers are invoked, not duplicated in prose.
-- Positive cross-skill pointers name a skill that exists in `skills/`.
+- Positive cross-skill pointers name a skill that exists in `skills/`; `scripts/check_skill_frontmatter.py` also rejects description `(use X)` pointers to a skill not in `skills/`.
 - Agent- or OS-only requirements are declared in `compatibility:`, not worked around.
 - Update the existing catalog row if the skill's purpose or invocation changes.

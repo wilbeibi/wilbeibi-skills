@@ -36,7 +36,19 @@ METRIC = re.compile(r"^\s*= (.+)$")
 LIZ_FUNC = re.compile(r"^\s*(\d+)\s+(\d+)\s+\d+\s+\d+\s+\d+\s+(\S+?)@(\d+)-(\d+)@(.+)$")
 LIZ_DUP = re.compile(r"^(.+?):(\d+) ~ (\d+)$")
 CC_THRESHOLD = 10
+TEST_DIRS = {"test", "tests", "__tests__", "testdata", "fixtures", "spec", "specs"}
 CONFIG = []  # temp scb-check config path, set once in main
+
+
+def is_test(path):
+    parts = [p.lower() for p in os.path.normpath(path).split(os.sep)]
+    if any(p in TEST_DIRS for p in parts[:-1]):
+        return True
+    stem = os.path.splitext(parts[-1])[0]
+    raw_stem = os.path.splitext(os.path.basename(path))[0]
+    return (stem.startswith("test_")
+            or stem.endswith(("_test", "_spec", ".test", ".spec"))
+            or raw_stem.endswith(("Test", "Tests", "Spec")))
 
 
 def die(msg):
@@ -45,7 +57,8 @@ def die(msg):
 
 
 def git(*args):
-    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    r = subprocess.run(["git", "-c", "core.quotePath=false", *args],
+                       capture_output=True, text=True, errors="replace")
     if r.returncode:
         die(f"git {' '.join(args)}: {r.stderr.strip()}")
     return r.stdout
@@ -90,7 +103,8 @@ def scb(path, as_json=False):
 
 
 def parse_scb(text):
-    """Yield (kind, rule, msg, [(path, line)...], metric_str)."""
+    """Yield (kind, rule, msg, [(path, line, end)...], metric_str); end is None
+    when the tool reports only a start line."""
     cur = None
     for line in text.splitlines():
         m = HEADER.match(line)
@@ -103,7 +117,7 @@ def parse_scb(text):
             continue
         m = LOC.match(line)
         if m:
-            cur[3].append((os.path.normpath(m.group(1)), int(m.group(2))))
+            cur[3].append((os.path.normpath(m.group(1)), int(m.group(2)), None))
             continue
         m = METRIC.match(line)
         if m:
@@ -198,12 +212,12 @@ def lizard_findings(files, scope):
     for path, name, start, end, cc, nloc in funcs:
         if cc > CC_THRESHOLD:
             out.append(("erosion", None, f"function `{name}` exceeds complexity threshold",
-                        [(path, start)], f"complexity: {cc}, sloc: {nloc}"))
+                        [(path, start, end)], f"complexity: {cc}, sloc: {nloc}"))
     for g in groups:
         n = g[0][2] - g[0][1] + 1
         out.append(("duplicate-structure", None,
                     f"duplicated block ({n} lines, {len(g)} instances)",
-                    [(f, a) for f, a, _ in g], ""))
+                    list(g), ""))
     return out
 
 
@@ -218,7 +232,7 @@ class Materialized:
     def __enter__(self):
         self.tmp = tempfile.mkdtemp(prefix="slop-")
         if self.base is not None:
-            existing = git("ls-tree", "-r", "--name-only", self.base, "--", *self.files).split()
+            existing = git("ls-tree", "-r", "-z", "--name-only", self.base, "--", *self.files).split("\0")[:-1]
             if existing:
                 tar = subprocess.run(["git", "archive", self.base, "--", *existing],
                                      capture_output=True)
@@ -242,20 +256,24 @@ def touched_ranges(base):
     path = None
     for line in git("diff", "--no-prefix", "-U0", base, "--", ".").splitlines():
         if line.startswith("+++ "):
-            path = None if line == "+++ /dev/null" else line[4:]
+            path = None if line == "+++ /dev/null" else line[4:].rstrip("\t")
         elif line.startswith("@@") and path:
             hunk = line.split("+", 1)[1].split()[0]
             start, _, n = hunk.partition(",")
             start, n = int(start), int(n) if n else 1
             out.setdefault(path, []).append((start, max(start, start + n - 1)))
-    for path in git("ls-files", "--others", "--exclude-standard").split("\n"):
+    for path in git("ls-files", "-z", "--others", "--exclude-standard").split("\0"):
         if path:
             out[path] = [(1, 1 << 30)]
     return out
 
 
-def span(kind, msg, metric, line):
-    """Head-side line range a finding covers, for overlap with the diff."""
+def span(kind, msg, metric, line, end=None):
+    """Head-side line range a finding covers, for overlap with the diff. Without
+    a reported end, estimate from the size in the message; sloc undercounts a
+    function with comments or blank lines."""
+    if end is not None:
+        return line, end
     if kind in ("erosion", "cog_erosion"):
         m = re.search(r"sloc: (\d+)", metric)
     else:
@@ -288,8 +306,9 @@ def format_hits(findings, ranges, show_all):
     locations overlaps a touched range; the anchor is the touched one."""
     hits, skipped = [], 0
     for kind, rule, msg, locs, metric in findings:
-        in_diff = [(p, l) for p, l in locs
-                   if p in ranges and overlaps(span(kind, msg, metric, l), ranges[p])]
+        in_diff = [(p, l) for p, l, e in locs
+                   if p in ranges and overlaps(span(kind, msg, metric, l, e), ranges[p])]
+        locs = [(p, l) for p, l, _ in locs]
         if not in_diff and not show_all:
             skipped += 1
             continue
@@ -332,6 +351,15 @@ def print_metrics(label, b, h):
           f"   verbosity: {b.get('verbosity', 0):.2f} -> {h['verbosity']:.2f}")
 
 
+def report_metrics(label, subset, metrics, base):
+    prod = [f for f in subset if not is_test(f)]
+    tests = [f for f in subset if is_test(f)]
+    groups = ([f"{label}, prod", prod], [f"{label}, tests", tests]) if (prod and tests) else (
+        ([f"{label}, tests", tests],) if tests else ([label, prod],))
+    for tag, group in groups:
+        print_metrics(tag, metrics(group, base), metrics(group, None))
+
+
 def main(argv):
     base, scope, show_all = parse_args(argv)
     if not shutil.which("uvx"):
@@ -339,7 +367,14 @@ def main(argv):
     root = git("rev-parse", "--show-toplevel").strip()
     os.chdir(root)
     CONFIG.append(default_config(root))
+    try:
+        run(base, scope, show_all)
+    finally:
+        if CONFIG[0]:
+            shutil.rmtree(os.path.dirname(CONFIG[0]), ignore_errors=True)
 
+
+def run(base, scope, show_all):
     ranges = touched_ranges(base)
     files = sorted(ranges)
     if not files:
@@ -360,7 +395,7 @@ def main(argv):
         return
     findings = []
     for label, subset, metrics, find in backends:
-        print_metrics(label, metrics(subset, base), metrics(subset, None))
+        report_metrics(label, subset, metrics, base)
         findings += find(subset, scope)
 
     hits, skipped = format_hits(findings, ranges, show_all)

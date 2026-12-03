@@ -9,7 +9,11 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
+import signal
 import stat
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -520,6 +524,20 @@ class Protocol(unittest.TestCase):
         result = json.loads((self.dir / "result.json").read_text(encoding="utf-8"))
         self.assertEqual(result["status"], "submitted")
 
+    def test_a_closed_review_refuses_late_answers_and_records_none(self):
+        self.assertEqual(self.state.close(), "closed")
+        status, body = self.submit(submission_id="late", prompt="too late")
+        self.assertEqual(status, 409)
+        self.assertIn("stopped waiting", body)
+        self.assertEqual(self.request("POST", f"{self.base}/cancel", "{}")[0], 409)
+        self.assertEqual(json.loads(self.request("GET", f"{self.base}/status")[1])["status"], "closed")
+        self.assertEqual(list(self.dir.iterdir()), [])        # no prompt, and no outcome that was never chosen
+
+    def test_closing_keeps_an_outcome_that_was_already_reached(self):
+        self.submit(submission_id="s1", prompt="kept")
+        self.assertEqual(self.state.close(), "accepted")
+        self.assertEqual(self.submit(submission_id="s1", prompt="kept")[0], 200)   # the retry still acks
+
     def test_status_lets_a_browser_resolve_an_uncertain_send(self):
         status, body = self.request("GET", f"{self.base}/status")
         self.assertEqual((status, json.loads(body)["status"]), (200, "open"))
@@ -631,6 +649,87 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(out.getvalue(), "")
         self.assertFalse((review_dir / "followup.md").exists())
         self.assertIn("no feedback was sent", err.getvalue())
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node to run the page's own function")
+class Intents(unittest.TestCase):
+    """The guess decides whether the agent answers or edits, so it is tested as shipped."""
+
+    CASES = {
+        "question": ["why 12h", "is this right?", "Note: is this the same as #330?",
+                     "这样可以吗", "为什么不用 24h？", "这里为什么是 12h", "这个怎么回滚",
+                     "是否需要迁移", "还有超时的情况呢。", "有没有并发问题"],
+        "change": ["should be 12h", "改成 12h", "删掉这一段",
+                   "检查是否为空",            # 是否 only asks when it opens the sentence
+                   "注册流程要改"],           # 注 only tells with its colon
+        "note": ["", "Note: matches what shipped in #330", "FYI this shipped",
+                 "备注：和线上一致", "注：仅记录", "仅供参考"],
+    }
+
+    def test_english_and_chinese_comments_get_the_intent_a_reader_meant(self):
+        script = (ASSETS / "review.js").read_text(encoding="utf-8")
+        block = script[script.index("const ASKS ="):script.index("/* One click for the three things")]
+        program = block + "\nprocess.stdout.write(JSON.stringify(JSON.parse(process.argv[1]).map(inferIntent)));"
+        comments = [c for group in self.CASES.values() for c in group]
+        done = subprocess.run(["node", "-e", program, json.dumps(comments)],
+                              capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        guessed = dict(zip(comments, json.loads(done.stdout)))
+        wanted = {c: intent for intent, group in self.CASES.items() for c in group}
+        self.assertEqual(guessed, wanted)
+
+
+class Signals(unittest.TestCase):
+    """A kill is not an answer, and it must not swallow one. Real process, real signals."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.dir = Path(self.temp.name) / "review"
+
+    def start(self):
+        proc = subprocess.Popen(
+            [sys.executable, str(Path(__file__).with_name("readback.py")), "review",
+             str(FIXTURES / "plan.md"), "--out-dir", str(self.dir), "--no-open"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+        self.addCleanup(proc.kill)
+        seen = ""
+        while "waiting for Confirm" not in seen:               # the last line before the wait
+            line = proc.stderr.readline()
+            if not line:
+                raise AssertionError(f"review exited early: {seen!r}")
+            seen += line
+        return proc, re.search(r"http://127\.0\.0\.1:\d+/r/[\w-]+/", seen).group(0)
+
+    def finish(self, proc, signum):
+        proc.send_signal(signum)
+        out, err = proc.communicate(timeout=10)
+        proc.stdout.close()
+        proc.stderr.close()
+        return proc.returncode, out, err
+
+    def test_a_kill_before_any_answer_exits_as_the_signal_and_says_so(self):
+        for signum, word in ((signal.SIGTERM, "terminated (SIGTERM)"), (signal.SIGINT, "interrupted")):
+            with self.subTest(signal=signum.name):
+                self.temp.cleanup()
+                proc, _ = self.start()
+                code, out, err = self.finish(proc, signum)
+                self.assertEqual(code, 128 + signum)
+                self.assertEqual(out, "")
+                self.assertIn(f"{word}; no feedback was sent", err)
+                self.assertEqual(sorted(p.name for p in self.dir.iterdir()),
+                                 ["review.html", "source.json"])
+
+    def test_a_kill_after_the_reader_confirmed_still_delivers_the_prompt(self):
+        proc, url = self.start()
+        status, _ = EndToEnd.post(self, url, "submit", {"submission_id": "s1", "prompt": "do the thing",
+                                                        "annotation_count": 1})
+        self.assertEqual(status, 200)
+        began = time.monotonic()
+        code, out, err = self.finish(proc, signal.SIGTERM)     # lands inside the ack window
+        self.assertEqual((code, out), (rb.EXIT_OK, "do the thing"))
+        self.assertIn("confirmed", err)
+        self.assertLess(time.monotonic() - began, rb.ACK_WINDOW - 1)   # the kill is not made to wait it out
 
 
 if __name__ == "__main__":

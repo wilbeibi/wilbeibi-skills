@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: Explain code structure, dataflow, or proposed changes with a compact tree, pseudocode, type signature, diff, or diagram. Use when a visual clarifies those relationships; whole-repo briefings belong to grok-repo.
+description: Explains code structure, dataflow, or a change with a compact diagram, diff, or interactive example. Use when asked to “break it down” for a commit or mechanism, “show me visually”, or draw dependencies. Excludes breaking a project into tasks. Whole-repo briefings belong to grok-repo.
 ---
 
 # show-me
@@ -29,6 +29,12 @@ One view per question; two if a second genuinely adds an axis. Never all of them
   using the available platform mechanism; do not assume macOS or a graphical session.
 
 ## Examples
+
+**Break down a commit.** Trace one input from its diff or tests through the parent and the new revision.
+Show where the outcomes first diverge. For a question about dependencies, connect the steps and label what
+each one enables. If changing an input or the order changes the result, let the reader try it and see
+both outcomes. In the save example below, toggle whether the content changed and show which version
+writes the content and invalidates the cache. On a follow-up, update the same explainer.
 
 Call tree — runtime order:
 

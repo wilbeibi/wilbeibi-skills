@@ -2,6 +2,82 @@
   "schema": 1,
   "skills": [
     {
+      "name": "agent-guardrails",
+      "description": "Turn recurring agent mistakes in a project into enforceable constraints. Use when the user keeps correcting the same mistake or asks to prevent a repeated class of errors. Do NOT use for a single bug fix, general code review, or skill-library cleanup.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/agent-guardrails",
+      "files": [
+        {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "18469318ad60f8429db28c2ae4f70c60218dba165c4b51e0ccbed9d9a2d54892",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "benchmark-checklist",
+      "description": "Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them or for general debugging.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/benchmark-checklist",
+      "files": [
+        {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "cb818464b77acbf02f12280562a7f0dae3f2ad970d6b139202d0706fff7abf46",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "blast-radius",
+      "description": "Trace what a change could break beyond its diff and verify the assumptions its safety depends on. Use for \"blast radius\", \"what could this break\", or indirect compatibility and lifecycle risks. Use code-review for a general diff review, and design-principles for systems-design trigger checks.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/blast-radius",
+      "files": [
+        {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "0d3934cdb8dccfcf9c2a35b7f608d0f90d1e2739f36eedabf42b3f3ab885e84c",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "blog-review",
+      "description": "Review a technical blog draft and report what loses its reader, ordered by cost. Use when asked to review, critique, give feedback on, or tighten a draft blog post, article, newsletter issue, or engineering essay, or to 审稿 / 看看这篇. Do NOT use for READMEs, guides, comments, or commit text (use write-docs), for design docs, or to write a post from scratch.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/blog-review",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8a5cf0a3fa7c86eca1b551436f3326938de5959b00875b091cec09d6164f2589",
+          "executable": false
+        },
+        {
+          "path": "references/REFERENCE.md",
+          "sha256": "47b683cc6e4c0c42360a985c9fc204b6a4dab062237191fc502f74dd1e08a57d",
+          "executable": false
+        }
+      ]
+    },
+    {
       "name": "code-review",
       "description": "Review a diff, package, or API through one of five lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), a complexity gate before a design change, or newcomer clarity. Use when asked to review, audit, or polish code, vet a dependency, judge whether a change is too complex, or find what a new hire would not understand.",
       "compatibility": "",
@@ -10,7 +86,7 @@
       "files": [
         {
           "path": "BURNTSUSHI-REFERENCE.md",
-          "sha256": "ee6281df5f2d1f377496e7e463de504e23422241f6217c59d319c59141ab5fe2",
+          "sha256": "edd29c691c8a5cf5d6357cf37be9c23181b581efc3df98f5fdebbd8e5ef0b4c6",
           "executable": false
         },
         {
@@ -20,7 +96,7 @@
         },
         {
           "path": "COMPLEXITY-REFERENCE.md",
-          "sha256": "91fc3562d5d726a98ed7e12466afb7fac8956b73b53c38582e5a36713705563c",
+          "sha256": "43089a96014f5dbbc19020cdcd683aba867189b32df7d67c7bdbec4924d41678",
           "executable": false
         },
         {
@@ -30,7 +106,7 @@
         },
         {
           "path": "MITSUHIKO-PRINCIPLES.md",
-          "sha256": "874fcaac3b5b2875cc8f4196e6da50a8d321f394ad2bda6c6ad15ee65fcc4da2",
+          "sha256": "7f21576c5f9623ecc874242c380def9111abf2726d1a3f990c982a2048e9f88c",
           "executable": false
         },
         {
@@ -45,176 +121,41 @@
         },
         {
           "path": "RUSS-COX-REFERENCE.md",
-          "sha256": "e1bcd76ec8f3e9d245df6e562d8bee451e9c708e9d24e5708eaf52c1b40b5260",
+          "sha256": "96844e10dc253482a9d0f54e28c731f9a6269e3225463f32fb9b6ac717261fa4",
           "executable": false
         },
         {
           "path": "RUSS-COX.md",
-          "sha256": "4484ea8eeadae51f54f61b6ca5ae42ef1675105613c759ab9e4d917277d0e145",
+          "sha256": "319f20f00b6776aebebd3ee85a1947d57459a97784b9ebdceda9480de0ca55bf",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "8d12d104d9ec4101e9c7c2afb7e01a8e4807a7da27bf97595dee55ee77c68c04",
+          "sha256": "6cd6129cf188572ac14d1afca97958c6ae6633deb9e981c6479d3fb79e6f4e90",
           "executable": false
         },
         {
           "path": "scripts/slop.py",
-          "sha256": "cb6e31af3b4bd945318c45c0aa530684522b47704c8b930d00a01735348c10ab",
+          "sha256": "144845d3b16182199db3285e86af535910a9c5d01191b7a171878edb7fc79ab3",
           "executable": false
         }
       ]
     },
     {
-      "name": "dataviz",
-      "description": "Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. Use when asked for a benchmark graph, data illustration, performance chart, tradeoff plot, small multiple, or an editorial chart in React/Recharts or a static plotting stack. Do NOT use for text-only diagrams (use show-me), hand-drawn conceptual art (use sketch-concept), or dashboard UI design.",
-      "compatibility": "",
-      "agents": [
-        "codex"
-      ],
-      "path": "skills/dataviz",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "cc45e74b32316e9622b092cff01dbd6ad83661840e2ceffcdd5a8974abbba24e",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "explainer",
-      "description": "Turn a paper, notebook, chapter, or design doc into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; the finished lesson can also be filmed into one MP4. Use when asked for a tutorial/teaching video \"as HTML\", an explainer or lesson for a source, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for an in-chat diagram (use show-me), a chart of real data (use dataviz), a single illustration (use sketch-concept), or animation-first math video (this is not Manim).",
-      "compatibility": "uv (scripts run as uv scripts, Python 3.10+); node for evaluating the lesson script (22 or newer for `video`); Chromium or Chrome for the per-beat check, screenshots and `video`; ffmpeg for narration and `video`; an OpenAI-compatible /audio/speech endpoint for narration (optional); asr.py downloads a Whisper model on first run.",
-      "agents": [],
-      "path": "skills/explainer",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "133603937c3647c9032ba79a7810a6c75134536706923ed48812de1304de48e2",
-          "executable": false
-        },
-        {
-          "path": "assets/gallery/data.js",
-          "sha256": "d064e904e05275df3ef93ecfea26b32e0f42739e9ef398db4312c9a509e10b26",
-          "executable": false
-        },
-        {
-          "path": "assets/gallery/hooks.js",
-          "sha256": "0ce2c9a726ab71ed98fe8526ec132e94cf4f8410e8eb5ae191797e2bac934515",
-          "executable": false
-        },
-        {
-          "path": "assets/gallery/lesson.json",
-          "sha256": "6d4b4525da6b7bd8bf80c5b9ce6af93254607ad1dc31ae2b835dba836ac3de81",
-          "executable": false
-        },
-        {
-          "path": "assets/gallery/scenes.html",
-          "sha256": "811a9505f944c7412be4669ce2a4a614b4566287430901027c178d0adc5b57fb",
-          "executable": false
-        },
-        {
-          "path": "assets/gallery/script.js",
-          "sha256": "15e767e5bbc461365b12fc9d46a8fd2be04019974ffc2e3d3fe1467ec53193da",
-          "executable": false
-        },
-        {
-          "path": "assets/player.html",
-          "sha256": "905cc1ec80bb5fe310aa31a82669a1d0b895b1dd7ecb925d37fe6cf704e8445a",
-          "executable": false
-        },
-        {
-          "path": "assets/starter/data.js",
-          "sha256": "42c1d50dc927bc5a64c8838ac435258111ead14058a92908add56ab320ab98f4",
-          "executable": false
-        },
-        {
-          "path": "assets/starter/hooks.js",
-          "sha256": "4eb8416be64185e663508c4926f5e580f11a0f28c32ebb0e08778dbfcd93ec3c",
-          "executable": false
-        },
-        {
-          "path": "assets/starter/lesson.json",
-          "sha256": "ca01b7d0a7b9de8688df7b911236e7c42b51754346549dafad9c03f44f0805c7",
-          "executable": false
-        },
-        {
-          "path": "assets/starter/outline.md",
-          "sha256": "7f2ee3c3f2672e8ef38c5fe7194204423ac32d304a2c345554a42be29777c6f8",
-          "executable": false
-        },
-        {
-          "path": "assets/starter/scenes.html",
-          "sha256": "dd37b42e2d5bcd0737a9ee0cb774938b8c7e3e087e217d76761bf8c46e8140d1",
-          "executable": false
-        },
-        {
-          "path": "assets/starter/script.js",
-          "sha256": "3a902efb686ce873ae06e161e9653d63a80bf03a28873cffb685df33abbfb3e2",
-          "executable": false
-        },
-        {
-          "path": "assets/starter/speak.yaml",
-          "sha256": "64f42f84a1f5a210a03866d921328316cde1ac9790c6ef63d071a54ab76d55e0",
-          "executable": false
-        },
-        {
-          "path": "references/authoring.md",
-          "sha256": "07354f0ea0e78c6158086b12d63e24d571c0985c32c876f67e7a06183065c53c",
-          "executable": false
-        },
-        {
-          "path": "references/cold-read.md",
-          "sha256": "09c75d6595935dff095719eae78cd24b8702926665f21bcfa667853a2ed40cc7",
-          "executable": false
-        },
-        {
-          "path": "references/patterns.md",
-          "sha256": "3a6b162b7811e488ef165d134f4634ceb1a6b540771ceeb265bd6a47a7105666",
-          "executable": false
-        },
-        {
-          "path": "scripts/asr.py",
-          "sha256": "8ab8531de2337f1057a3fa8ff882b755b4d6a6998e942de78700a9768990439f",
-          "executable": false
-        },
-        {
-          "path": "scripts/capture.mjs",
-          "sha256": "9a8ecdcb746880d3593a2812b01725a3d7df379815e919fbbadf20d59d3f0206",
-          "executable": false
-        },
-        {
-          "path": "scripts/lesson.py",
-          "sha256": "37f25a1ad3fe07fb38f51752d9c7275bad91227571539bb3cfb409af04d7909f",
-          "executable": true
-        },
-        {
-          "path": "scripts/test_lesson.py",
-          "sha256": "457caea0353ed360a9531cfb93d32a1d02f54bfcdd9a040b1942b8a249ffe307",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "grill-me",
-      "description": "Interview the user one question at a time until a plan is resolved, capturing durable decisions in CONTEXT.md or ADRs when the repo warrants it. Use when asked to \"grill me,\" stress-test a design, or challenge assumptions before implementation.",
+      "name": "create-formal-verification-skill",
+      "description": "Generates a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, \"verify this subsystem\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests. Do NOT use for one ad hoc TLA+ spec (use tla-model) or to drive a running app for evidence (use create-verification-skill).",
       "compatibility": "",
       "agents": [],
-      "path": "skills/grill-me",
+      "path": "skills/create-formal-verification-skill",
       "files": [
         {
-          "path": "ADR-FORMAT.md",
-          "sha256": "bd01fdc48ad5e39a4f065db6abbd524658512d5e6e81e1a08ffc2cb98b5ed069",
-          "executable": false
-        },
-        {
-          "path": "CONTEXT-FORMAT.md",
-          "sha256": "00c70fb2c97717f1119d6c5c3f0269d65c2ccc040b376e124e62352c2fa36de5",
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "327bacda23ade4f49f57ae7e3d714705d9ed616884d306c01e93e6fed0db0701",
+          "sha256": "6430ef9bbdcbbfde0a3d9c579dfa05ef2d86f29d6248d1ef5610a691e341026d",
           "executable": false
         },
         {
@@ -225,25 +166,134 @@
       ]
     },
     {
+      "name": "create-verification-skill",
+      "description": "Create a project-local skill for launching, driving, and collecting evidence from a real app, CLI, API, or library. Use when asked to create a reusable verification workflow or control skill for a project. Do NOT use for a one-off smoke check, ordinary unit-test writing, or formal verification of a design or invariant (use create-formal-verification-skill).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/create-verification-skill",
+      "files": [
+        {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "7f98cefad3451a3ef86099aa8193b06b14ac2a3e57014c71d09e855d3118b2db",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "daily-work-log",
+      "description": "Reconstructs a person's workday across agent sessions, commits, and reviews, including what still needs follow-up. Use when asked for a daily work log, “我今天推进了什么”, or “我昨天的 work 还有什么要收尾”.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/daily-work-log",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d2551d8d361632e12c00ddf757040093826133524c7a33561bc4cbacf12faec0",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "dataviz",
+      "description": "Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. Use when asked for a benchmark graph, data illustration, performance chart, tradeoff plot, small multiple, or an editorial chart in React/Recharts or a static plotting stack. Do NOT use for text-only diagrams (use show-me), hand-drawn conceptual art (use sketch-concept), or dashboard UI design.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/dataviz",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "bf75f00463131c57a57e8ec717355b7a12b0ee3237ffb8237b0a5a5e83e91c7b",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "design-principles",
+      "description": "Runs named systems-design checks (single writer, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says \"triggers\", \"check single writer\", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/design-principles",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "4a1ef3cf17f452fba8312737db9d9753aa9ae58cde590e2b121b296b5b398245",
+          "executable": false
+        },
+        {
+          "path": "references/principles.md",
+          "sha256": "3860ff51de9035b48e3ff80956153c896bfda78babe703890e61a5606f40ecb1",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "domain-modeling",
+      "description": "Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. Use when a term, status, or field means two things, when naming a new concept or state, or when editing a glossary, GLOSSARY.md, or ADR. Do NOT use to interview the user about a plan (use grill-me) or to write a design doc, or for systems-design trigger checks (use design-principles).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/domain-modeling",
+      "files": [
+        {
+          "path": "ADR-FORMAT.md",
+          "sha256": "f9038a533249891085f90fd1de2ff4d95f0396d74953a7c55be0c576abe333c0",
+          "executable": false
+        },
+        {
+          "path": "GLOSSARY-FORMAT.md",
+          "sha256": "694124430fe8b2e6b65d2ba675f8b985ae622b52c8ab725abcc1c7289c0ab879",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "9aca3de0e51971f538e18703fbaa9909fb5bde416c39977313678e53f0efe591",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "grill-me",
+      "description": "Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. Use when asked to \"grill me\", \"quiz me\", \"can I defend this\", to stress-test a design, to check understanding before shipping (especially AI-written code), or when state-prototype or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, or to collect comments on a long document (use readback).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/grill-me",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ee5f386b76205eba4f05560ece30d91b27b6d7b97938d1ad49a43e79fd98f76a",
+          "executable": false
+        }
+      ]
+    },
+    {
       "name": "grok-repo",
-      "description": "Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. Use when asked for a repo tour, how something works, where a value comes from, or why a feature changed. Not for repo health (use repo-eval).",
+      "description": "Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. Use when asked for a repo tour, design tradeoffs, how something works, where a value comes from, why a feature changed, or how a project evolved. Not for repo health (use repo-eval).",
       "compatibility": "",
       "agents": [],
       "path": "skills/grok-repo",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c56904c778cc2d4b68248e5e97afb7580a1056ebf4470ee34768b0306a731dfc",
+          "sha256": "d4063837128df45b6a0e3e37eec73240ffbf90f3c89f240ca73ae306de137edd",
           "executable": false
         },
         {
           "path": "scripts/archaeology.sh",
-          "sha256": "bc0d66b1d68daf14bdaeca2a93e00af35d778da0074268b283b4b6a6040d4287",
+          "sha256": "47ead2a0962725dca4f6b5d8c507ca07e71b605660a113c62b5e7d2d30eb0307",
+          "executable": true
+        },
+        {
+          "path": "scripts/prose-check.py",
+          "sha256": "f3c862e27f3a20dc54a87408452d5ab6cda36db849d78fc1ba808e7909dff9d2",
           "executable": true
         },
         {
           "path": "scripts/test_archaeology.sh",
-          "sha256": "07d0eef6be455393b8aef1f65dfe05fe0717af709c1eaa3717a6342f42b5235e",
+          "sha256": "9e3fc5c40c04221ee8a264798888e98c0bef3f02bbc4e3104abac35ae246a2de",
           "executable": true
         }
       ]
@@ -268,15 +318,144 @@
       ]
     },
     {
-      "name": "karpathy-planning",
-      "description": "Develop a scoped implementation plan when explicitly asked to plan a coding task. Use grill-me for a deliberate design interview.",
-      "compatibility": "",
+      "name": "html-lesson",
+      "description": "Turn a paper, notebook, chapter, or design doc into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; the finished lesson can also be filmed into one MP4. Use when asked for a tutorial/teaching video \"as HTML\", an explainer or lesson for a source, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for an in-chat diagram (use show-me), a chart of real data (use dataviz), a single illustration (use sketch-concept), a post or explorer showing how your own system's mechanism works (use mechanism-viz), or animation-first math video (this is not Manim).",
+      "compatibility": "uv (scripts run as uv scripts, Python 3.10+); node for evaluating the lesson script (22 or newer for `video`); Chromium or Chrome for the per-beat check, screenshots and `video`; ffmpeg for narration and `video`; an OpenAI-compatible /audio/speech endpoint for narration (optional); asr.py downloads a Whisper model on first run.",
       "agents": [],
-      "path": "skills/karpathy-planning",
+      "path": "skills/html-lesson",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "98bbef9e8dd90ce8488e8e3f08a79ba4fb970b68b5dff6c382103c9b622b494e",
+          "sha256": "c87e868c2cf84b9ad2d2057a1247b7e9e973338a6f350dce92c157e7a7b06487",
+          "executable": false
+        },
+        {
+          "path": "assets/gallery/data.js",
+          "sha256": "d064e904e05275df3ef93ecfea26b32e0f42739e9ef398db4312c9a509e10b26",
+          "executable": false
+        },
+        {
+          "path": "assets/gallery/hooks.js",
+          "sha256": "0ce2c9a726ab71ed98fe8526ec132e94cf4f8410e8eb5ae191797e2bac934515",
+          "executable": false
+        },
+        {
+          "path": "assets/gallery/lesson.json",
+          "sha256": "b179fb409c24a1f3699832806c515d51a2d913efd2713f6d96fecda544cb0096",
+          "executable": false
+        },
+        {
+          "path": "assets/gallery/scenes.html",
+          "sha256": "28bb0e8e7621bf25b73f8743a34af95474eed62e390a0f18eddcecba99e5eeec",
+          "executable": false
+        },
+        {
+          "path": "assets/gallery/script.js",
+          "sha256": "15e767e5bbc461365b12fc9d46a8fd2be04019974ffc2e3d3fe1467ec53193da",
+          "executable": false
+        },
+        {
+          "path": "assets/player.html",
+          "sha256": "7b1d9d9f7dd73e2a2b2622f4b382302e5981a17d0fbdacd3f8f5ea604504900c",
+          "executable": false
+        },
+        {
+          "path": "assets/speak-minimax.yaml",
+          "sha256": "0bc4d40faf911ff2b65b5dcd58ef3af48a62ca0f822f2d6f05ba3631fd706624",
+          "executable": false
+        },
+        {
+          "path": "assets/starter/data.js",
+          "sha256": "42c1d50dc927bc5a64c8838ac435258111ead14058a92908add56ab320ab98f4",
+          "executable": false
+        },
+        {
+          "path": "assets/starter/hooks.js",
+          "sha256": "4eb8416be64185e663508c4926f5e580f11a0f28c32ebb0e08778dbfcd93ec3c",
+          "executable": false
+        },
+        {
+          "path": "assets/starter/lesson.json",
+          "sha256": "7e773c625948c9216fee2013db164d3696f309813222a25f33828d311ff2e8ef",
+          "executable": false
+        },
+        {
+          "path": "assets/starter/outline.md",
+          "sha256": "0b2c9d6c329988ee3952cee96fafe4703bd9bb0c39a2fd4d76c0833cc1b510a6",
+          "executable": false
+        },
+        {
+          "path": "assets/starter/scenes.html",
+          "sha256": "dd37b42e2d5bcd0737a9ee0cb774938b8c7e3e087e217d76761bf8c46e8140d1",
+          "executable": false
+        },
+        {
+          "path": "assets/starter/script.js",
+          "sha256": "90c1e93e7aca0095cd42c9ab10f435558d74c640f2b72ffbee1dd90a740c39a7",
+          "executable": false
+        },
+        {
+          "path": "assets/starter/speak.yaml",
+          "sha256": "240a9ef247f2ea4175c3b27d08809419e0f79ff7358c32a073c1101187ce84a3",
+          "executable": false
+        },
+        {
+          "path": "references/authoring.md",
+          "sha256": "1123e31e12591770956986c3cffe6b2cb5f47e847a643662fbd9d8335f8e0dca",
+          "executable": false
+        },
+        {
+          "path": "references/cold-read.md",
+          "sha256": "e33fc9ee7ff4e9ded60cf6103f9cac29d2fb3c7f1d8d2e3dc7fbc4d272af4242",
+          "executable": false
+        },
+        {
+          "path": "references/patterns.md",
+          "sha256": "3a6b162b7811e488ef165d134f4634ceb1a6b540771ceeb265bd6a47a7105666",
+          "executable": false
+        },
+        {
+          "path": "references/source-read.md",
+          "sha256": "045e8c9f61ec9b70b67ac9dcc0feb5a9b0b8007ff97a4dee005649ef6bc66a6c",
+          "executable": false
+        },
+        {
+          "path": "scripts/asr.py",
+          "sha256": "53184a3d30e8fae7d9edd533ad0a8454f6e963405933cb386c55d5304cef490b",
+          "executable": false
+        },
+        {
+          "path": "scripts/capture.mjs",
+          "sha256": "9a8ecdcb746880d3593a2812b01725a3d7df379815e919fbbadf20d59d3f0206",
+          "executable": false
+        },
+        {
+          "path": "scripts/lesson.py",
+          "sha256": "d35941536f41b81d9569d8cb248445307f1de4514416f5e7ff4391471ef98837",
+          "executable": true
+        },
+        {
+          "path": "scripts/test_lesson.py",
+          "sha256": "9304b6633d641f50eaee27b3040a1bb7e6f78495d37d118e5f24350c2ac12659",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "maintain-formal-verification-skill",
+      "description": "Brings a project's formal verification back in line with the code after the code changes, and says whether each failure is drift in the verification or a bug in the code. Use for /maintain-formal-verification-skill, \"is the model still true to the code\", or after merges and refactors that touched verified code without rechecking it. Do NOT use to create the first verification (use create-formal-verification-skill).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/maintain-formal-verification-skill",
+      "files": [
+        {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "28f3c4adc589ac4201cc14c5d4000bc02767d01d016cd985ea873cb66b7ec995",
           "executable": false
         },
         {
@@ -287,15 +466,39 @@
       ]
     },
     {
+      "name": "mechanism-viz",
+      "description": "Plan and build a trace-grounded explanation of how a mechanism in your own system works, as a post with animated figures, an interactive explorer that replays one real instance, and benchmark charts. Use when writing a deep-dive or launch post for your own system, or visualizing how a request, lock, scheduler, cache, protocol, storage engine, or concurrent data structure behaves step by step. Do NOT use for a narrated lesson built from someone else's source (use html-lesson), an in-chat diagram (use show-me), a single illustration (use sketch-concept), a demo of a proposed state model (use state-prototype), or a standalone chart (use dataviz).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/mechanism-viz",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "638a28a2aa296967d269f3a27372547a210cef0ca10b68faa3a4167701dc5ba6",
+          "executable": false
+        },
+        {
+          "path": "references/bbtree-case.md",
+          "sha256": "66e4d4699932964851ffd03c85316ce393984aa090fa5500e9a45c1d6567c717",
+          "executable": false
+        },
+        {
+          "path": "references/implementation.md",
+          "sha256": "abfd8aec6e188a81184b206996019e071d470dd225a015b8a70e548af8bd2c07",
+          "executable": false
+        }
+      ]
+    },
+    {
       "name": "obsidian-capture",
-      "description": "Append todos, logs, learnings, and reflections to Obsidian daily or weekly notes and run the agent's",
+      "description": "Append todos, logs, learnings, and reflections to Obsidian daily or weekly notes and run the agent-todo queue via scripts/capture.py. Use when asked to add a todo, note something down, log this, capture an idea, set a due date, record a weekly reflection, or list or close the agent's tasks (\"看你的 todo\", \"干活\"). Not for searching notes (use obsidian-search) or standalone long-form notes.",
       "compatibility": "",
       "agents": [],
       "path": "skills/obsidian-capture",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0704898bdc076353b4fa1d5ad8553067dff5ce2474c593f2efa9368cb378331d",
+          "sha256": "d8500b4fa467edebb397919992b276bd106e358241bd8d7eaf57273ecf1f4303",
           "executable": false
         },
         {
@@ -338,12 +541,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "46901b384573665f3e07f470ae1b4d45d366055e1049e3d71bc05a747627f897",
+          "sha256": "091cb005b18973c6755dfb75d62631b136412457bfd8a1e48433f74d9d914ac3",
           "executable": false
         },
         {
           "path": "scripts/paper_search.py",
-          "sha256": "963af9ac839dca9af1fc9ffc1223d6e8e60375686c9a5f8752797c9e81690179",
+          "sha256": "4a464a8cfcb512f6bd810240b49393cf96416c2c2893c1c573f07f2cd125d98a",
           "executable": true
         }
       ]
@@ -351,28 +554,28 @@
     {
       "name": "readback",
       "description": "Put a long reply of your own - or a plan, document, or session transcript - on an HTML page the user reads, highlights, and comments on, returning their notes as a follow-up prompt through a waiting local command. Use when your answer is too long to review in a terminal, when the user wants to mark up or annotate a document, or when you want line-level feedback on a plan before implementing it. Do NOT use to collect answers to specific open decisions or to interview the user one question at a time (use grill-me).",
-      "compatibility": "Python 3.10+, stdlib only. Live delivery needs a browser on the same machine and a harness that can hold a foreground command open.",
+      "compatibility": "Python 3.10+, stdlib only. Live delivery needs a browser on the same machine and a harness that can keep a command running until the reader is done.",
       "agents": [],
       "path": "skills/readback",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c35c9b8f5d4032cfdde2de0ceab882292deaa0cd1351400b89966ccc221dab68",
+          "sha256": "672b42964c45816bc9670b0e1ee95e7723f30567d86c364903e5e8d422f8ed8a",
           "executable": false
         },
         {
           "path": "assets/review.css",
-          "sha256": "0d2926e3f129210e07a0b4ecd41ebf5367325aaf1c2fec241a9897e054b521da",
+          "sha256": "5fcd052fa35a91ee70cd041f0a406457f3d452469c3ce434e4ae2b5f68430d00",
           "executable": false
         },
         {
           "path": "assets/review.html",
-          "sha256": "3d11f5a464c56e70b4e54d507710d326f51436447b0d356a017621f5c92e22b8",
+          "sha256": "e8c4d1f35b8c878e8b7d268346a1c28794f8d1b6535b86dbff2740d196084fb3",
           "executable": false
         },
         {
           "path": "assets/review.js",
-          "sha256": "36c71caa456ecda666d529dcc4b394c3f67b5b2268ff80153e353bd0b95d7bd0",
+          "sha256": "22cb58da0d2a3fdee4b08a7926a76f2f33679cbfb7440fa4261d13d3b073c1b3",
           "executable": false
         },
         {
@@ -402,12 +605,12 @@
         },
         {
           "path": "scripts/readback.py",
-          "sha256": "b2fd2ea8fdc26102aa7280ba1892b63d813eb444378b228b1d1c97432e117c5a",
+          "sha256": "7bff3491a521756e69f44da37502cc1c51a72b19875336163bdc436e077e17be",
           "executable": false
         },
         {
           "path": "scripts/test_readback.py",
-          "sha256": "71e7507bb82a63e96a8d22b9899dfb644b39797818b1a5bcb8ad1f8e21463de3",
+          "sha256": "f4f36090ec47fcda1266505bb4342d38ee8da5b2612a3bd9e50db1c7bad2a0a6",
           "executable": false
         },
         {
@@ -460,24 +663,24 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fb84c335a2af6fb66667229181837947bda2acb7d580667d9e1399abaa3e08aa",
+          "sha256": "a672dd5c3da1f0d4efcde1a121931629c16fbba8c8e3fd2ea1332bdbfacb6a4e",
           "executable": false
         },
         {
           "path": "scripts/route_skill.py",
-          "sha256": "f79eafcdd66d475b2ab2b5a23d5aefd2a5a12a2065281592c233ab408128c693",
+          "sha256": "674bad2a74174f73115394dc266734679097e8f2d4620d144430886eae0a121e",
           "executable": false
         },
         {
           "path": "scripts/test_route_skill.py",
-          "sha256": "3effb4bbb75bb9b7fb1125cf1865507b01b8b3c7ec1c5260f0c8dc6451f0ceef",
+          "sha256": "0b510b8fbacc1d6a69be4b94e987ef7233a6de863b4c69db1a5f7472f4e02908",
           "executable": false
         }
       ]
     },
     {
       "name": "sherlock",
-      "description": "Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. Use for puzzling bugs, reverse-engineering how a product works from public signals, or \"what actually happened here\". Do NOT use for planning (use karpathy-planning), repo tours (use grok-repo), or diff review.",
+      "description": "Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. Use for puzzling bugs, reverse-engineering how a product works from public signals, or \"what actually happened here\". Do NOT use for planning, repo tours (use grok-repo), or diff review.",
       "compatibility": "",
       "agents": [],
       "path": "skills/sherlock",
@@ -494,7 +697,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "aa61b90c6d5d28082434b248b56ea8c7fc160701b3afee6405ec220f3164b896",
+          "sha256": "5cee07aa4a1e4e9ed6d543b97f1429293fdd5f66cbf778eb259abd4adf094ef7",
           "executable": false
         },
         {
@@ -506,30 +709,38 @@
     },
     {
       "name": "show-me",
-      "description": "Explain code structure, dataflow, or proposed changes with a compact tree, pseudocode, type signature, diff, or diagram. Use when a visual clarifies those relationships; whole-repo briefings belong to grok-repo.",
+      "description": "Explains code structure, dataflow, or a change with a compact diagram, diff, or interactive example. Use when asked to “break it down” for a commit or mechanism, “show me visually”, or draw dependencies. Excludes breaking a project into tasks. Whole-repo briefings belong to grok-repo.",
       "compatibility": "",
       "agents": [],
       "path": "skills/show-me",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d6a152f3226eacca3aa3779dba2e158d9568d58dda8a85a10c9ef66cbd229498",
+          "sha256": "037be2cf8995d5daa134fda0a5844b8a51682bb986674f856453b8d44a4460a9",
           "executable": false
         }
       ]
     },
     {
       "name": "sketch-concept",
-      "description": "Generate a playful hand-drawn illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. Use when asked for an illustration, a hand-drawn or Excalidraw-style visual, or a picture that makes one engineering idea click. Do NOT use for answering in-chat with a text diagram (use show-me) or for charts of real data (use dataviz).",
-      "compatibility": "",
-      "agents": [
-        "codex"
-      ],
+      "description": "Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. Use when asked for an illustration, a hand-drawn or Excalidraw-style visual, or a picture that makes one engineering idea click. Do NOT use for answering in-chat with a text diagram (use show-me), for charts of real data (use dataviz), or for an animated or interactive step-by-step walkthrough of your own system (use mechanism-viz).",
+      "compatibility": "Python 3.10+, stdlib only; Chromium or Chrome for `sketch.py check`.",
+      "agents": [],
       "path": "skills/sketch-concept",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f379412387a102ad1f33e4c9dfe6b135bd319066411c57f04a2f2d521c395ad3",
+          "sha256": "28566e5683c8070049bc09d4ce3d24014f0da7cf266699332d7782d7f5271463",
+          "executable": false
+        },
+        {
+          "path": "scripts/sketch.py",
+          "sha256": "98790d24fef13a6d179d7a11fa99f9f6dae27f7ab20b5823dc78a19e68388920",
+          "executable": false
+        },
+        {
+          "path": "scripts/test_sketch.py",
+          "sha256": "0a8464303b7afa8cdc7b235ee556c77b4fc7bc8b2bec73c838fdded5c5ed5d50",
           "executable": false
         }
       ]
@@ -543,13 +754,51 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0b7ccec7cb107c10617d5521d6e62481cedd1666522e82bae6ed5a5e3aa76c9b",
+          "sha256": "be47090477a6a92be9409a445031c1d6564685d385127ed34781b29f090276ad",
           "executable": false
         },
         {
           "path": "agents/openai.yaml",
           "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
           "executable": false
+        }
+      ]
+    },
+    {
+      "name": "state-prototype",
+      "description": "Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. Use when asked to prototype, sanity-check, or feel out a state machine, lifecycle, or status design before implementing it. Do NOT use to explain an existing mechanism (use mechanism-viz), to check every interleaving (use tla-model), to chart a checked model (use statechart), or for a static diagram (use show-me).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/state-prototype",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "914cf42442ebb8e30bb9d15d0bfba4e1550bc67a73baed66d7941291235b8a93",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "statechart",
+      "description": "Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn diagram (use show-me).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/statechart",
+      "files": [
+        {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "7da760ee2c0534ad004a59d16315134fd88440ca0276927c538203c39704f3b8",
+          "executable": false
+        },
+        {
+          "path": "scripts/statechart",
+          "sha256": "b1c347445136769ae706fc5a4b1f617205a94b43b74eeac4703cf36f6ce018d8",
+          "executable": true
         }
       ]
     },
@@ -562,41 +811,41 @@
       "files": [
         {
           "path": "REFERENCE.md",
-          "sha256": "66c3df743556a204b762757cb160dc63a55f87a45017825a51ababd81522f0af",
+          "sha256": "90a20a69cdb081cec6e2975e4d686e7ddc45b1994e2d9a741163d80c086e7854",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "8d099731b64439c4718a4474e74ab2857d08b20bca501e1f20d055547c7ccbd1",
+          "sha256": "122a32425a6efe70ffceb15e98d48fa8cd42163d3217dd777488b6d00d69c84a",
           "executable": false
         }
       ]
     },
     {
       "name": "tla-model",
-      "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with the TLC model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing) or for Lean, Coq, Dafny, or Verus proofs.",
-      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies); Java 11+ and tla2tools.jar (scripts/tlc.py fetch downloads it).",
+      "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.",
+      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE).",
       "agents": [],
       "path": "skills/tla-model",
       "files": [
         {
           "path": "BRIEF-TEMPLATE.md",
-          "sha256": "38142bae40095df751d040f5d35ee58041261e0b9e0f395495282f14e5f1a596",
+          "sha256": "4430a363bc541011b081038dd864f011d1e85da37d30e3d67673f6b7e8a42a42",
           "executable": false
         },
         {
           "path": "CEX-TEMPLATE.md",
-          "sha256": "83798c7f377a39c3ce5375dc9c47a3f2593670f1b0ca477078499f78fcbff525",
+          "sha256": "f56f6c860cda38043516ceb1bf1ef0aa41c27e4d51ae721cb67592294dcd320c",
           "executable": false
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "1c8e81e9583157cb1ca9eec2f0a619ac2836406e9fad1238f6a972dad5d51be3",
+          "sha256": "ca83f3270aac69331cb751c5e1db53faffd890b8292da9714a3152c551f3af3d",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "ff710f76a2f3940dea3b731cdf3ef0c39e055dba5fa9792873af50e31fe20d19",
+          "sha256": "71a6961ffaba128645fd1eb65fd3eb394b3564e2dad897abea18797cb967be1b",
           "executable": false
         },
         {
@@ -615,34 +864,63 @@
           "executable": false
         },
         {
+          "path": "scripts/drift.py",
+          "sha256": "1e3421fd67fd0618504cae54ae2f783430ab147317b160b068a820729d773f96",
+          "executable": true
+        },
+        {
+          "path": "scripts/test_drift.sh",
+          "sha256": "10e97acef10e6c5a5a0280f6ee1095e02078df512577b701a7fdf63d8f1a5fe9",
+          "executable": true
+        },
+        {
           "path": "scripts/test_tlc.sh",
-          "sha256": "53b05d358a1fb30f9863e4282d407360a2d1f5c9344766cb89e67335df501e5a",
+          "sha256": "a051736e829edb5682f9901d01f0491f4078ea51fe37c6ca643afee2d0e8a714",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "0e00becba66ddf90e8175c87d4aa8c18bbe8099b8d9915b8d586773e71623bc1",
+          "sha256": "b65df23972fdfb0fe314f8cc923d76dce81ff7d4c363f1e8a1d3691e4e45225b",
           "executable": true
         }
       ]
     },
     {
-      "name": "web-recap",
-      "description": "Search browser history for URLs by topic or visit statistics. Use when asked about visited sites, browsing history, or recent online activity. Do NOT use for project/git recaps or agent-session history.",
+      "name": "wait-what",
+      "description": "Re-pitches the agent's last message after it did not land, with context first, every label explained, and plain short sentences. Use when the user types /wait-what or says the last message was unclear.",
       "compatibility": "",
       "agents": [],
-      "path": "skills/web-recap",
+      "path": "skills/wait-what",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fde0968825bd06df399b0d4c8be4115da099804e265bfb530d597faddeb4d79b",
+          "sha256": "e30c0a71b74a9c538bdb38e85606ef75412f6cd6f49783fad0e948e76b5f9ee8",
+          "executable": false
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "what-changed-overnight",
+      "description": "Summarizes what changed upstream in a repository over a time window or between two revisions. Use when asked “what changed overnight?”, “昨晚 upstream 变了啥”, or “what came in since my last pull?”.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/what-changed-overnight",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8805b6ce8ec415edf7751190760c7dfbd70494366fc02cc6f310d95800792cf0",
           "executable": false
         }
       ]
     },
     {
       "name": "write-docs",
-      "description": "Write or critique prose that ships with a codebase — READMEs, developer guides and runbooks, CLI text, code comments, agent guides, and commit or PR descriptions. Use when drafting, improving, or reviewing these artifacts. Do NOT use for design docs or internal wikis.",
+      "description": "Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, and changelog entries. Use when drafting or editing these, including commits and PRs written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).",
       "compatibility": "",
       "agents": [],
       "path": "skills/write-docs",
@@ -659,7 +937,7 @@
         },
         {
           "path": "CLARITY-REFERENCE.md",
-          "sha256": "66cba372af3086fec15819c22b2a61f72cf3dd2bef5f8ed54ca57617096d0e0a",
+          "sha256": "0630b3434484dc5b9ee279382ce1a793a6b538f32037fb358ce74b9891c742e2",
           "executable": false
         },
         {
@@ -679,7 +957,7 @@
         },
         {
           "path": "PR.md",
-          "sha256": "1139ac87f3c266b8671c0122311793ffc91a0ab154b9bb957a02c00f83b5175c",
+          "sha256": "0aafab885e48e8888c221c3f95414a3fe092055e25245ea6e6967fa2408a17a0",
           "executable": false
         },
         {
@@ -689,22 +967,22 @@
         },
         {
           "path": "READMES.md",
-          "sha256": "d7a5890e4aa383bf5f68236b7892b2bc44ac16c1f60e15ef9937dbed246de8c4",
+          "sha256": "743b20901ee3655ab479225843256cd62a2554d738bf91ee64ac89d74e5a8bd1",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "729bd237595836871c91f5d4099169dc0a1f1b6c07ec11824626aadffffa98a0",
+          "sha256": "55809798387219e071f67d53e8df8b5ef36d626029ffa67e5917c8a3c4dc7581",
           "executable": false
         },
         {
           "path": "scripts/prose_lint.py",
-          "sha256": "421d0dac5362388e26b7e8c3e2933b6015e5dd3aa375174f4f68c1749065d0e1",
+          "sha256": "d6b876e563c0b8f0661bf4b29cdae5e85c46b02376bd27468ce3224869a1c8d3",
           "executable": false
         },
         {
           "path": "scripts/test_prose_lint.py",
-          "sha256": "2a864cff49f5ed03811f61145ad2b7cb9c130d082f5d5fbe3ec475934a187ae2",
+          "sha256": "04a5726bcfc9f7002c307372fb8f232ef0a14ccf19ccc0146d677515dbf66a5f",
           "executable": false
         }
       ]
@@ -718,7 +996,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "541ea11dee749e8b3c3942aeaa32118e6b88e68035677d61fd8100a419b809dd",
+          "sha256": "f3623fed55336f1cbe5c91ce83a685acb83d4a53c661ed9e1e67a10125175315",
           "executable": false
         },
         {
