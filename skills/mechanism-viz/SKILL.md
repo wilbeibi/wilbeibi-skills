@@ -35,7 +35,8 @@ a mechanism that is mostly about ordering, the time-axis slot carries the explan
    computes no semantics (offsets, decisions, which branch). Done when a test fails if the viewer and the code
    disagree, and the instrumentation adds no hot-path work, or its cost is measured and reported.
 2. **Write the post skeleton.**
-   - *What can it do?* The payoff with numbers and the charts.
+   - *What can it do?* Open on the cost or failure the reader already hits and the measured payoff (with workload and
+     scale named) before pitching the system's name, followed by the charts.
    - *How it works.* The cost model, then the levers in ranked order. Each lever follows the same order:
      1. A toy thought experiment: the smallest case where the effect is countable, two alternatives side by
         side, one animation step per cost unit.
@@ -46,7 +47,8 @@ a mechanism that is mostly about ordering, the time-axis slot carries the explan
      fuzzing, model checking or deterministic simulation, proofs, and the accountable human.
    - *Reviewers.*
 
-   Done when every lever has a toy figure and a result number, and every number on screen traces to a data file.
+   Done when every lever has a toy figure and a result number, every number on screen traces to a data file, and the
+   headline payoff reads as one self-contained sentence a reader could paste into a team Slack with the link.
 3. **Draw the figures.** Each figure is one self-contained file. Motion either explains a step or enacts the
    measured quantity; nothing else moves. Done when reduced motion shows the complete final frame, and the
    legend defines the cost unit and what one step or turn is.

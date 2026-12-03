@@ -67,12 +67,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "8a5cf0a3fa7c86eca1b551436f3326938de5959b00875b091cec09d6164f2589",
+          "sha256": "60f21c10c622d432633f13b9bde0f2d11503f6c5b062ca51ac2d9c9d68d21ac9",
           "executable": false
         },
         {
           "path": "references/REFERENCE.md",
-          "sha256": "47b683cc6e4c0c42360a985c9fc204b6a4dab062237191fc502f74dd1e08a57d",
+          "sha256": "8b33f95ba58e06cafdeabbe79e71e4a2c222f6a56c106f3c9b4e31e5761321dc",
           "executable": false
         }
       ]
@@ -401,7 +401,7 @@
         },
         {
           "path": "references/authoring.md",
-          "sha256": "1123e31e12591770956986c3cffe6b2cb5f47e847a643662fbd9d8335f8e0dca",
+          "sha256": "6e0e52c78a607e7c53319aab1e7ee825526f97727797c1a2a428e77afdf96f97",
           "executable": false
         },
         {
@@ -474,7 +474,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "638a28a2aa296967d269f3a27372547a210cef0ca10b68faa3a4167701dc5ba6",
+          "sha256": "289a7f9c50cc507c60c28b92d5a3dc0b2df478ca466a1eda61802fe011cf8f89",
           "executable": false
         },
         {
@@ -967,7 +967,7 @@
         },
         {
           "path": "READMES.md",
-          "sha256": "743b20901ee3655ab479225843256cd62a2554d738bf91ee64ac89d74e5a8bd1",
+          "sha256": "0864a3aa58612cd0dd7c8dcae0749951c6ee4554cf3cddb4d87149545e275416",
           "executable": false
         },
         {

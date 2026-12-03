@@ -137,11 +137,11 @@ when it introduces a new layout or interaction risk.
   and shows the chapters' questions.
 - **One scene per complete idea.** Split where the viewer's question changes. A longer calculation may need several
   beats to make each inference visible; do not compress away those steps to meet a beat quota.
-- **Closing scene:** three takeaways, the first answering the opening's question, a restart button, and what to do
-  next. No new material. One `.small` line says the lesson was made by an AI from the source (its citation), that
-  its figures were checked against it, and that the tagged examples are the author's own; a viewer who sees it later
-  in a feed has no other way to know, and content made this way is labelled by law in China (《人工智能生成合成内容
-  标识办法》, in force since 2025-09-01).
+- **Closing scene:** three takeaways — the first answering the opening's question in one self-contained sentence a
+  viewer could repeat to a colleague — a restart button, and what to do next. No new material. One `.small` line says
+  the lesson was made by an AI from the source (its citation), that its figures were checked against it, and that the
+  tagged examples are the author's own; a viewer who sees it later in a feed has no other way to know, and content made
+  this way is labelled by law in China (《人工智能生成合成内容标识办法》, in force since 2025-09-01).
 - 40–110 beats has worked for full lessons (about 6–20 minutes narrated); use the agreed scope, not a minimum quota.
 
 ## Each beat
@@ -150,6 +150,9 @@ when it introduces a new layout or interaction risk.
   Scene headings are questions the scene answers.
 - **Make the missing relation visible.** Use the source's example, a contrast, a diagram, or a worked step that answers
   the viewer's current question. A number or invented case is not required for every abstract claim.
+- **Every spoken beat names a concrete object or change you can picture.** Read the beat with your eyes closed: if two
+  beats in a row stay in abstract nouns without naming what moves, grows, or breaks on screen, rewrite them around the
+  visible object or number.
 - **Every beat changes the screen**: a reveal, a highlight, a new row. `check` warns when one does not.
 - **Do not put the narration on screen twice.** The subtitle carries the sentence; the scene carries the structure
   (the table, the grid, the formula with one part lit).
