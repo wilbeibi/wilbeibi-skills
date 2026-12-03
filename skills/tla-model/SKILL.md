@@ -1,6 +1,6 @@
 ---
 name: tla-model
-description: Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.
+description: Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a lesson teaching TLA+ (use html-lesson), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.
 compatibility: uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE).
 ---
 

@@ -8,7 +8,7 @@ scene is drawn: a sentence costs nothing to reword then and a clip later.
 
 Why this gate exists: a lesson whose picture is right can still teach something the source never said. The picture is
 rendered from code, so every digit on it is the digit that was typed; nothing in that makes the sentence true. The
-`numbers` gate catches a figure the source does not contain and nothing else: a name, a research conclusion, a
+`numbers` gate catches a figure or a code block the source does not contain and nothing else: a name, a research conclusion, a
 mechanism stated more strongly than the paper states it, all pass it. This read covers the sentences and headings
 the pages hold; text that is only on the drawn scene (a chart label, a card) is still checked by nobody but the
 author at the eyes gate. And a lesson is a simplification, so what it drops is a claim too (the `leaves out` cell in

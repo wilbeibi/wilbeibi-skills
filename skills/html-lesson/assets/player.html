@@ -412,6 +412,7 @@ function selfCheck() {
   const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '')) + ' "' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '"';
   let prevSig = null, prevScene = null;
   const numbers = {};   // every numeral a viewer can read, with the first beat it appears on: input to `lesson.py numbers`
+  const quotes = {};    // every code block likewise, text -> first beat
   for (let i = 0; i < B.length; i++) {
     go(i);
     const b = B[i], sc = $(b.scene);
@@ -432,6 +433,12 @@ function selfCheck() {
       const n = m[0].replace(/^[−$-]+/, '').replace(/%$/, '').replace(/,$/, '');
       if (n && !(n in numbers)) numbers[n] = {beat: i + 1, near: shown.slice(Math.max(0, m.index - 24), m.index + 24).replace(/\s+/g, ' ')};
     }
+    // Code a viewer can read, as rendered (a JS escape can change it): `lesson.py numbers` finds each block in source.txt.
+    sc.querySelectorAll('pre, code').forEach(e => {
+      if (hidden(e) || e.closest('[data-own]') || (e.tagName === 'CODE' && e.closest('pre'))) return;
+      const t = e.textContent.replace(/\s+/g, ' ').trim();
+      if (t && !(t in quotes)) quotes[t] = i + 1;
+    });
     const lines = Math.round($('subt').getBoundingClientRect().height / lineH);
     if (lines > 2) add('error', i, 'subtitle wraps to ' + lines + ' lines (max 2)', b.text);
     const out = [];
@@ -469,7 +476,7 @@ function selfCheck() {
   }
   if ($('bar').scrollWidth > $('bar').clientWidth + 1) issues.push({level: 'error', beat: 0, scene: '', what: 'control bar overflows', detail: 'shorten chapter names: ' + CH.map(c => c.name).join(' | ')});
   go(0);
-  return {beats: B.length, chapters: CH.map(c => c.name), waits: B.filter(b => b.wait).length, narrated: NARRATED, seconds: Math.round(TOTAL / 1000), issues, numbers};
+  return {beats: B.length, chapters: CH.map(c => c.name), waits: B.filter(b => b.wait).length, narrated: NARRATED, seconds: Math.round(TOTAL / 1000), issues, numbers, quotes};
 }
 </script>
 <script>

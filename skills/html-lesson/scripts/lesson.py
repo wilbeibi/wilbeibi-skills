@@ -11,7 +11,8 @@
     lesson.py check DIR                           build, then static checks and a headless-browser pass over every beat
     lesson.py thread DIR                          how each scene opens against what came before + DIR/thread/ pages for a cold read
     lesson.py shots DIR [BEATS|waits]             screenshots (default: last beat of every scene) + contact sheets
-    lesson.py numbers DIR                         every numeral shown must be in source.txt or numbers.allow
+    lesson.py numbers DIR                         every numeral shown must be in source.txt or numbers.allow,
+                                                  and every code block shown (not data-own) in source.txt
     lesson.py say DIR [WHICH]                     print what the voice will say and how, and what it will cost; no API call
     lesson.py synth DIR all|changed|1,5,9         per-beat TTS clips into DIR/clips (beat numbers as the player shows them)
     lesson.py mix DIR                             clips -> out/<slug>-narration.mp3, measured timings, rebuild
@@ -732,15 +733,19 @@ def cmd_numbers(args) -> int:
     # What the viewer can read is what gets checked: the built page reports every numeral it renders, beat by beat.
     # Without a browser only the typed text is scanned, and numbers placed by data-v or hooks.js go unseen.
     seen: dict[str, str] = {}
+    quotes: dict[str, int] = {}
+    checked = False
     errors, _ = static_check(lesson)
     if errors:
         die("static checks fail; run `check` first")
     if browser():
         with preview(lesson) as page:
-            for n, at in browser_check(page).get("numbers", {}).items():
-                seen[n] = f"beat {at['beat']} | {at['near']}"
+            report = browser_check(page)
+        for n, at in report.get("numbers", {}).items():
+            seen[n] = f"beat {at['beat']} | {at['near']}"
+        quotes, checked = report.get("quotes", {}), True
     else:
-        print("warn no Chromium/Chrome found: scanning typed text only; numbers rendered from data.js are NOT checked")
+        print("warn no Chromium/Chrome found: scanning typed text only; numbers rendered from data.js and code blocks are NOT checked")
         shown = "\n".join([visible_text(lesson.part("scenes.html")), *(b["t"] for b in lesson.beats)])
         for m in re.finditer(NUM, shown, flags=re.ASCII):   # ASCII: 涨了5% must match, and 了 is a \w otherwise
             n = m.group(0).lstrip("−-$").rstrip("%").rstrip(",")
@@ -765,12 +770,20 @@ def cmd_numbers(args) -> int:
     missing = [n for n in sorted(seen) if not in_source(n) and n not in allow]
     used_allow = sorted(n for n in allow if n in seen and not in_source(n))
     unused = sorted(n for n in allow if n not in seen)
+    # Code as rendered, not as typed: `\A` in a JS template literal reaches the screen as `A`. Whitespace is collapsed on
+    # both sides, and `…` separates the parts of an elided quote, each of which must appear.
+    flat = " ".join(text.split())
+    misquoted = [q for q in quotes if any(p.strip() not in flat for p in q.split("…") if p.strip())]
     print(f"{len(seen)} distinct numerals on screen; {len(used_allow)} allowed by numbers.allow; {len(missing)} not in {source.name}")
+    if checked:
+        print(f"{len(quotes)} code blocks on screen; {len(misquoted)} not in {source.name}")
     for n in missing:
         print(f"NOT IN SOURCE {n} | {seen[n]}")
+    for q in misquoted:
+        print(f"CODE NOT IN SOURCE beat {quotes[q]} | {q[:100]}")
     for n in unused:
         print(f"warn numbers.allow lists {n}, which is no longer on screen")
-    return 1 if missing else 0
+    return 1 if missing or misquoted else 0
 
 
 # ---------- narration ----------

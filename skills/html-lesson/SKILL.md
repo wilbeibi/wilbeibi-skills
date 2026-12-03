@@ -1,6 +1,6 @@
 ---
 name: html-lesson
-description: Turn a paper, notebook, chapter, or design doc into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; the finished lesson can also be filmed into one MP4. Use when asked for a tutorial/teaching video "as HTML", an explainer or lesson for a source, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for an in-chat diagram (use show-me), a chart of real data (use dataviz), a single illustration (use sketch-concept), a post or explorer showing how your own system's mechanism works (use mechanism-viz), or animation-first math video (this is not Manim).
+description: Turn a paper, notebook, chapter, design doc, or code (repos, specs, git history) into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; it can also be filmed into one MP4. Use when asked for a tutorial/teaching video "as HTML", an explainer or lesson for a source, to teach a method such as TLA+ by example, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for an in-chat diagram (use show-me), a chart of real data (use dataviz), a single illustration (use sketch-concept), a post or explorer showing how your own system's mechanism works (use mechanism-viz), or animation-first math video (this is not Manim).
 compatibility: uv (scripts run as uv scripts, Python 3.10+); node for evaluating the lesson script (22 or newer for `video`); Chromium or Chrome for the per-beat check, screenshots and `video`; ffmpeg for narration and `video`; an OpenAI-compatible /audio/speech endpoint for narration (optional); asr.py downloads a Whisper model on first run.
 ---
 
@@ -47,7 +47,7 @@ row in the scene map says what it leaves out.
 3. **Pilot the hardest scene** before expanding the lesson: its beats, data, markup, and hooks. Run `check`, take shots
    of all its beats, and inspect them. Exercise any controls. See the pilot procedure in `references/authoring.md`.
 4. **`data.js`**: numbers come from here, through `V` for fixed text or a pure model for interactive results.
-   Nothing numeric is typed twice.
+   Nothing numeric is typed twice, and no code, state or trace either: quoted code is copied from `source.txt`.
    Claims that depend on a computed or simulated result get a `throw` when they stop holding.
 5. **`script.js`**: chapters → scenes → beats. One beat = one subtitle = one spoken sentence.
    After the pilot, finish the full script and pass the thread and source gates on it before expanding the markup.
@@ -61,7 +61,7 @@ row in the scene map says what it leaves out.
 | source | a source read of the same `DIR/thread/` by a second reader given `source.txt` and the scene map (`references/source-read.md`) | no claim is `invented`; every `stretched` one is reworded to the source's strength or says the gap aloud; what a scene leaves out that would mislead is said in the lesson, the rest is in the scene map's `leaves out` cell |
 | layout | `lesson.py check DIR` | `CHECK OK`: no overflow, overlap, clipped text, 3-line subtitle, dead beat |
 | eyes | `lesson.py shots DIR [BEATS]`, `shots DIR waits`, then **read the contact sheets** | you looked; the checker cannot see a label sitting on a line, or a pause screen that gives its answer away in words or a drawing |
-| numbers | `lesson.py numbers DIR` | every numeral on screen is in `source.txt` or `numbers.allow` (`number<TAB>reason`) |
+| numbers | `lesson.py numbers DIR` | every numeral on screen is in `source.txt` or `numbers.allow` (`number<TAB>reason`); every `<pre>`/`<code>` block, as rendered, is in `source.txt` unless inside `data-own` |
 | script | `lesson.py say DIR` | every beat has its direction, `D('direction', beat)`, written by the rules in `references/authoring.md`; the preview reads right aloud in sequence and no `warn speech` or `warn delivery` line is left; fix pronunciation in `speak.yaml` and delivery in the direction, not by editing subtitles |
 | voice | `lesson.py synth DIR 1-3`, then `synth DIR changed` | clips exist; only changed beats are re-synthesized |
 | ears | `asr.py DIR`, `asr.py DIR --years`, then `say DIR` | you listened to every `LISTEN`, `NUMBER`, `YEAR` and `warn pace` beat; resynthesize what is actually wrong, `--accept` the rest |

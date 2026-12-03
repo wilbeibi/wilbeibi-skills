@@ -319,14 +319,14 @@
     },
     {
       "name": "html-lesson",
-      "description": "Turn a paper, notebook, chapter, or design doc into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; the finished lesson can also be filmed into one MP4. Use when asked for a tutorial/teaching video \"as HTML\", an explainer or lesson for a source, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for an in-chat diagram (use show-me), a chart of real data (use dataviz), a single illustration (use sketch-concept), a post or explorer showing how your own system's mechanism works (use mechanism-viz), or animation-first math video (this is not Manim).",
+      "description": "Turn a paper, notebook, chapter, design doc, or code (repos, specs, git history) into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; it can also be filmed into one MP4. Use when asked for a tutorial/teaching video \"as HTML\", an explainer or lesson for a source, to teach a method such as TLA+ by example, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for an in-chat diagram (use show-me), a chart of real data (use dataviz), a single illustration (use sketch-concept), a post or explorer showing how your own system's mechanism works (use mechanism-viz), or animation-first math video (this is not Manim).",
       "compatibility": "uv (scripts run as uv scripts, Python 3.10+); node for evaluating the lesson script (22 or newer for `video`); Chromium or Chrome for the per-beat check, screenshots and `video`; ffmpeg for narration and `video`; an OpenAI-compatible /audio/speech endpoint for narration (optional); asr.py downloads a Whisper model on first run.",
       "agents": [],
       "path": "skills/html-lesson",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c87e868c2cf84b9ad2d2057a1247b7e9e973338a6f350dce92c157e7a7b06487",
+          "sha256": "82533f5d642937d7fe0437a595febf34092b94d008468f9a9e8c23422b89fd91",
           "executable": false
         },
         {
@@ -356,7 +356,7 @@
         },
         {
           "path": "assets/player.html",
-          "sha256": "7b1d9d9f7dd73e2a2b2622f4b382302e5981a17d0fbdacd3f8f5ea604504900c",
+          "sha256": "fbb8b3f07299b241f0e0fa496ac077c426e104d36c9c666c052f820bb5c72a48",
           "executable": false
         },
         {
@@ -401,7 +401,7 @@
         },
         {
           "path": "references/authoring.md",
-          "sha256": "6e0e52c78a607e7c53319aab1e7ee825526f97727797c1a2a428e77afdf96f97",
+          "sha256": "524c23a7e19b87581d38d1222faacd37f9e28314e94a916b12ea1b0ee1ded23b",
           "executable": false
         },
         {
@@ -416,7 +416,7 @@
         },
         {
           "path": "references/source-read.md",
-          "sha256": "045e8c9f61ec9b70b67ac9dcc0feb5a9b0b8007ff97a4dee005649ef6bc66a6c",
+          "sha256": "19c80bf3951b5c43901636c946635681088e18bb05fd34557496d536870f7186",
           "executable": false
         },
         {
@@ -431,12 +431,12 @@
         },
         {
           "path": "scripts/lesson.py",
-          "sha256": "d35941536f41b81d9569d8cb248445307f1de4514416f5e7ff4391471ef98837",
+          "sha256": "1a4458f24c3127d382dd6c6afd63a059ca44bdb3b5a2dab06bffef92787c99f0",
           "executable": true
         },
         {
           "path": "scripts/test_lesson.py",
-          "sha256": "9304b6633d641f50eaee27b3040a1bb7e6f78495d37d118e5f24350c2ac12659",
+          "sha256": "505bcedf64170264841723e2c3ff59367e48b422a85498eb55ae7c6714e8e719",
           "executable": false
         }
       ]
@@ -823,7 +823,7 @@
     },
     {
       "name": "tla-model",
-      "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.",
+      "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a lesson teaching TLA+ (use html-lesson), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.",
       "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE).",
       "agents": [],
       "path": "skills/tla-model",
@@ -845,7 +845,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "71a6961ffaba128645fd1eb65fd3eb394b3564e2dad897abea18797cb967be1b",
+          "sha256": "a27d48a44ea80396f175706edf2ed418309ff32aba0a831790a95f77cb2c0d6b",
           "executable": false
         },
         {

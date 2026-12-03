@@ -187,6 +187,33 @@ def main() -> int:
         expect("warn outline.md leaves out of its chapter chain: TODO the question, TODO what that leaves, Close\n" in r.stdout,
                "the starter's chapter chain is found and its unwritten chapters are reported", r.stdout + r.stderr)
 
+        # Code on screen is checked as rendered. The case that happened: a TLA+ line typed into a JS template literal with
+        # one backslash, so `/\` reached the learner as `/`.
+        if module("lesson").browser():
+            spec = Path(tmp) / "spec"
+            lesson("init", str(spec), "--title", "Quoting a spec")
+            (spec / "outline.md").unlink(missing_ok=True)
+            (spec / "script.js").write_text("const SCRIPT = [{ch: 'Which line reads?', scenes: [['spec', ['This is the line from the spec.']]]}];\n",
+                                            encoding="utf-8")
+            (spec / "data.js").write_text("const V = {};\n", encoding="utf-8")
+            (spec / "source.txt").write_text('Begin(c) ==\n    /\\ txState[c] = "Reading"\n    /\\ UNCHANGED mxFrame\n', encoding="utf-8")
+            one, raw = '`/\\ txState[c] = "Reading"`', 'String.raw`/\\ txState[c] = "Reading"`'
+            for typed, shown, code, wanted, what in [
+                (one, "", 1, 'CODE NOT IN SOURCE beat 1 | / txState[c] = "Reading"',
+                 "a spec line rendered from a one-backslash template literal is not in the source"),
+                (raw, "<code>Begin(c) == … /\\ UNCHANGED txState</code>", 1, "CODE NOT IN SOURCE beat 1 | Begin(c) ==",
+                 "each part of an elided quote must be in the source"),
+                (raw, "<code>Begin(c) == … /\\ UNCHANGED mxFrame</code><p data-own><code>\\A c \\in S</code></p>", 0,
+                 "2 code blocks on screen; 0 not in source.txt", "a verbatim block and an elided quote pass; data-own code is not compared"),
+            ]:
+                (spec / "scenes.html").write_text(f'<section class="scene" id="spec"><div class="layer" style="top:130px"><pre id="code"></pre>{shown}'
+                                                  "</div></section>\n", encoding="utf-8")
+                (spec / "hooks.js").write_text(f"HOOK.spec = step => {{ $('code').textContent = {typed}; }};\n", encoding="utf-8")
+                r = lesson("numbers", str(spec))
+                expect(r.returncode == code and wanted in r.stdout, what, r.stdout + r.stderr)
+        else:
+            print("skip quoted-code test: Chromium/Chrome not found")
+
         zh = Path(tmp) / "zh"
         r = lesson("init", str(zh), "--title", "烟雾测试", "--slug", "smoke-zh", "--lang", "zh")
         speak = (zh / "speak.yaml").read_text(encoding="utf-8") if r.returncode == 0 else ""

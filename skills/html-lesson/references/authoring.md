@@ -31,6 +31,10 @@ The outline is an authoring aid, not a second copy of the subtitles or a new pla
 opening beats, so it has to exist first: written from finished scenes it records the jumps instead of preventing them.
 (Failure: a 107-beat lesson whose outline was written after its script.)
 
+When the source is code (a repository, a spec, its git history), `source.txt` holds what the lesson quotes and claims:
+each excerpt with its file path, each commit with its hash and message, and the checker or test output behind every
+result the lesson shows. For a TLA+ spec, run the checks and mutants with `tla-model` and paste their output.
+
 ## The viewer's thread
 
 A viewer follows one line of thought. At any moment they hold a few things and are wondering one thing. A detail
@@ -172,6 +176,13 @@ when it introduces a new layout or interaction risk.
   (`${V.key}` in beats, `<span data-v="key">` in scenes), or through a pure model for interactive results.
 - Every numeral on screen must be findable in `source.txt` or listed in `numbers.allow` with where it comes from.
   The gate compares by value (`0.9` matches `.9`, `150,000` matches `150_000` and `150k`).
+- **Type no code, state or trace twice either.** Code shown as the source's is copied from `source.txt`, never retyped,
+  and states and traces come from one data file that every view of them reads. `numbers` also looks for each rendered
+  `<pre>` and `<code>` block in `source.txt`, with whitespace collapsed; `…` joins the parts of an elided quote.
+  Draw line numbers with a CSS counter, which neither check reads. Mark your own code `data-own` and give it a tag.
+  (Failure: a TLA+ guide typed its spec into JS template literals, so `/\` rendered as `/` and `\A c \in S` as
+  `A c in S` on the page the learner studied from.) The check sees each beat as it opens, not a state a control
+  reaches, and a one-character quote such as `/` is in any source: those are yours to see at the eyes gate.
 - **Label what you made.** A simulation rerun in the page, an illustrative calculation, a made-up example: each carries a
   visible `<span class="tag">`. A reader must be able to tell the source's results from yours.
 - **Guard narrated claims.** If a sentence says "Q-learning's path is shorter on every seed", `data.js` throws when that is
