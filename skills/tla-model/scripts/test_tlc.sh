@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Self-test for tlc.py against examples/MiniLock. Parser cases need only uv; the rest need java
-# and tla2tools.jar (see tlc.py) and print SKIP when either is missing. Exits 1 on any FAIL.
+# Self-test for tlc.py against examples/MiniLock. Parser cases need only uv; the rest need everystate
+# (see tlc.py) and print SKIP when it is missing. Exits 1 on any FAIL.
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -9,9 +9,7 @@ ex="$here/../examples"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 export XDG_STATE_HOME="$work/state"  # run records go here, not into the user's log
-# Kept results and the search queue go to a scratch cache too; the jar stays where the user has it.
-jar=${TLA2TOOLS_JAR:-${XDG_CACHE_HOME:-$HOME/.cache}/tla-model/tla2tools.jar}
-[[ -f $jar ]] && export TLA2TOOLS_JAR=$jar
+# Kept results and the search queue go to a scratch cache too.
 export XDG_CACHE_HOME="$work/cache"
 unset TLA_MODEL_BUDGET TLA_MODEL_FRESH TLA_MODEL_NO_QUEUE
 runs="$XDG_STATE_HOME/tla-model/runs.jsonl"
@@ -27,14 +25,10 @@ expect() { # expect <exit> <grep pattern> <label> -- cmd...
   fi
 }
 
-# Parser checks need no java. A zero exit without TLC's verdict (truncated output, a broken java
-# wrapper) is not clean; coverage repeats every minute on long runs, and only the last report counts.
+# Parser checks need no checker. A zero exit without a verdict (truncated output, a broken wrapper) is not clean.
 parse() { uv run -q --no-project --python '>=3.10' python -c \
   "import runpy, sys; p = runpy.run_path(sys.argv[1])['parse']; out = sys.argv[2]; $1" "$tlc" "$2"; }
-cov='@!@!@STARTMSG 2772:0 @!@!@\n<A line 3, col 1 to line 4, col 2 of module M>: %s\n@!@!@ENDMSG 2772 @!@!@\n'
 expect 0 '^incomplete$' 'zero exit without a verdict is incomplete' -- parse "print(p(out, 0)['kind'])" ''
-expect 0 "^\{\('A', 3\): \(5, 9\)\}$" 'repeated coverage keeps the last report' -- \
-  parse "print(p(out, 0)['coverage'])" "$(printf "$cov" 0:0 5:9)"
 
 # Run records: every line one JSON object; print the line count and the given keys of the last one.
 last_run() { python3 -c 'import json, sys
@@ -54,15 +48,15 @@ env TLA_MODEL_SESSION=sess-5c1e "$tlc" step 3 changed
 expect 0 '^lines=2 cmd=step step=3 verdict=changed session=[0-9a-f]{8}$' 'step row' -- last_run cmd step verdict session
 expect 0 absent 'run record holds no raw session id' -- lacks sess-5c1e
 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >/dev/null 2>&1
-expect 0 "^lines=3 example=True cfg=\{'invariants': 3, 'properties': 0, 'deadlock': True, 'constraint': False, 'symmetry': False, 'disabled': 0\}$" \
+expect 0 "^lines=3 example=True cfg=\{'invariants': 3, 'properties': 0, 'deadlock': True, 'constraint': False, 'symmetry': False\}$" \
   'check records the cfg shape and the example flag' -- last_run example cfg
 expect 0 absent 'cfg shape holds no invariant name' -- lacks Mutex
-printf 'SPECIFICATION Spec\nCONSTANTS\n  Clients = {c1, c2}\n  None = None\nPROPERTY StarvationFree\nCONSTRAINT Small\nSYMMETRY Perms\nCHECK_DEADLOCK FALSE\n\\* disabled: Crash, Requeue\n' >"$work/Shape.cfg"
+printf 'SPECIFICATION Spec\nCONSTANTS\n  Clients = {c1, c2}\n  None = None\nPROPERTY StarvationFree\nCONSTRAINT Small\nSYMMETRY Perms\nCHECK_DEADLOCK FALSE\n' >"$work/Shape.cfg"
 "$tlc" check "$ex/MiniLock.tla" -c "$work/Shape.cfg" >/dev/null 2>&1
-expect 0 "^lines=4 cfg=\{'invariants': 0, 'properties': 1, 'deadlock': False, 'constraint': True, 'symmetry': True, 'disabled': 2\}$" \
+expect 0 "^lines=4 cfg=\{'invariants': 0, 'properties': 1, 'deadlock': False, 'constraint': True, 'symmetry': True\}$" \
   'cfg shape records every switch' -- last_run cfg
 
-# A mutant runs with the expected check alone, so it must be a check the baseline ran; refused before TLC.
+# A mutant runs with the expected check alone, so it must be a check the baseline ran; refused before searching.
 guard=$'            /\\ lock = None\n'
 expect 3 'lists no INVARIANT or PROPERTY StarvationFree' 'mutant refuses a property the cfg does not check' -- \
   "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --replace "$guard" '' --expect StarvationFree
@@ -83,19 +77,15 @@ printf 'Next == x\x27 = x\nSpec == Init /\\ [][Next]_x\n' >"$work/lint/B.tla"
 expect 1 'note: .*B.tla: no fairness here' 'lint: a spec no module gives fairness is noted' -- "$tlc" lint "$work/lint"
 
 if ! "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >"$work/out" 2>&1; then
-  if grep -qE 'java not found|tla2tools.jar not found' "$work/out"; then
+  if grep -qE 'everystate not found' "$work/out"; then
     echo "SKIP: $(cat "$work/out")"; exit $fail
   fi
 fi
 
 expect 0 'result: clean' 'clean safety run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
-expect 0 '^tlc: .*rev' 'TLC version reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
-expect 0 '^jar: sha256 [0-9a-f]{16}$' 'jar sha256 reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
-expect 0 ' verdict=clean distinct=[1-9][0-9]* fired=None tlc=.*rev' 'clean check recorded' -- last_run verdict distinct fired tlc
-expect 3 'not TLA2TOOLS_SHA256=0000000000000000' 'a jar that is not the pinned one is refused' -- \
-  env TLA2TOOLS_SHA256=0000000000000000 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
-expect 3 'at least 16 hex digits' 'a short pin is refused' -- \
-  env TLA2TOOLS_SHA256=abc "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+# The output and the run log name the engine, so everystate's results are not read as TLC's.
+expect 0 '^engine: everystate [0-9]+\.[0-9]+\.[0-9]+$' 'engine reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+expect 0 ' verdict=clean distinct=[1-9][0-9]* fired=None engine=everystate [0-9]' 'clean check recorded' -- last_run verdict distinct fired engine
 expect 0 'result: clean' 'clean liveness run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLockLive.cfg"
 expect 0 'KILLED' 'guard mutant kills Mutex' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex
@@ -118,7 +108,7 @@ expect 0 'KILLED' 'mutant ignores non-spec files' -- "$tlc" mutant "$work/junk/M
 n=$(wc -l <"$runs")
 expect 0 'KILLED' 'another invariant does not stop the mutant run' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
   --replace "$guard" '' --expect Consistency
-# Two TLC runs, one record, from the mutant run; the --replace text stays out.
+# Two searches, one record, from the mutant run; the --replace text stays out.
 expect 0 "^lines=$((n + 1)) cmd=mutant exit=0 verdict=killed fired=Consistency$" 'mutant recorded once' -- \
   last_run cmd exit verdict fired
 expect 0 absent 'run record holds no spec text' -- lacks 'lock = None'
@@ -196,29 +186,8 @@ log "$init" "$req1"
 expect 1 'run.jsonl:2 ' 'action outside Next does not conform' -- \
   "$tlc" trace "$work/guard/MiniLock.tla" -c "$work/guard/MiniLock.cfg" "$work/run.jsonl"
 
-# A dead action must be flagged even though every invariant holds.
-cp "$ex"/MiniLock.* "$work/"
-python3 - "$work/MiniLock.tla" <<'PY'
-import sys
-p = sys.argv[1]; s = open(p).read()
-s = s.replace("Next ==", "Steal(c) == /\\ lock = c /\\ lock # c /\\ UNCHANGED vars\n\nNext ==", 1)
-s = s.replace("\\/ Release(c)", "\\/ Release(c) \\/ Steal(c)", 1)
-open(p, "w").write(s)
-PY
-expect 2 'NEVER FIRED' 'dead action flagged as vacuity' -- "$tlc" check "$work/MiniLock.tla" -c "$work/MiniLock.cfg"
-
-# A cfg may declare an action off on purpose; a declared action that fires, or does not exist, is flagged.
-off() { { printf '\\* disabled: %s\n' "$1"; cat "$work/MiniLock.cfg"; } >"$work/Off.cfg"; }
-off 'Steal'
-expect 0 'Steal .*\(disabled in cfg\)' 'declared disabled action accepted' -- "$tlc" check "$work/MiniLock.tla" -c "$work/Off.cfg"
-off 'Steal, Release'
-expect 2 'declares disabled, but these fired: Release' 'declared action that fires is flagged' -- \
-  "$tlc" check "$work/MiniLock.tla" -c "$work/Off.cfg"
-off 'Steal Stael'
-expect 2 'declares disabled, but no such action: Stael' 'misspelled disabled action is flagged' -- \
-  "$tlc" check "$work/MiniLock.tla" -c "$work/Off.cfg"
-
 # Removing Release deadlocks the system.
+cp "$ex"/MiniLock.* "$work/"
 # -i.bak, not bare -i: BSD sed (macOS) takes the next argument as the backup suffix.
 sed -i.bak 's|^Next == .*|Next == \\E c \\in Clients : Request(c) \\/ Grant(c)|' "$work/MiniLock.tla" && rm -f "$work/MiniLock.tla.bak"
 expect 1 'result: deadlock' 'deadlock reported with trace' -- "$tlc" check "$work/MiniLock.tla" -c "$work/MiniLock.cfg"
@@ -233,7 +202,7 @@ keep() { "$tlc" check "$work/keep/MiniLock.tla" -c "$work/keep/MiniLock.cfg" "$@
 edit() { python3 -c 'import sys; p = sys.argv[1]; s = open(p).read(); assert sys.argv[2] in s; open(p, "w").write(s.replace(sys.argv[2], sys.argv[3], 1))' "$work/keep/MiniLock.tla" "$1" "$2"; }
 keep >/dev/null 2>&1
 expect 0 ' cached=False verdict=clean' 'first search is not cached' -- last_run cached verdict
-expect 0 '^cached: identical spec, cfg, and TLC searched at ' 'identical call prints the kept result' -- keep
+expect 0 '^cached: identical spec, cfg, and everystate searched at ' 'identical call prints the kept result' -- keep
 expect 0 ' cached=True verdict=clean distinct=[1-9]' 'kept result recorded as cached' -- last_run cached verdict distinct
 searched() { if "$@" 2>&1 | grep -q -e '^cached:' -e '^queued'; then echo kept-or-queued; else echo searched; fi; }
 expect 0 '^searched$' '--fresh searches again' -- searched keep --fresh
@@ -294,6 +263,9 @@ printf -- '---- MODULE Inf ----\nEXTENDS Naturals\nVARIABLE x\nInit == x = 0\nNe
 printf 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\n' >"$work/inf/Inf.cfg"
 inf() { "$tlc" check "$work/inf/Inf.tla" -c "$work/inf/Inf.cfg" "$@"; }
 expect 3 'result: budget.*' 'budget stops an unfinished search' -- inf --budget 3
+# The npm launcher is a node process that waits on the native binary; stopping only the launcher leaves the search running.
+left() { if pgrep -f -- "$work/inf/Inf.cfg" >/dev/null; then echo "still running"; else echo gone; fi; }
+expect 0 '^gone$' 'a budget stop ends the checker process' -- left
 expect 0 ' exit=3 verdict=budget cached=False' 'budget stop recorded' -- last_run exit verdict cached
 expect 3 'did not finish within the 3s budget' 'a budget stop is not kept as a result' -- inf --budget 3
 expect 3 '^progress: 0m0[1-3]s ' 'progress goes to stderr while a search runs' -- inf --budget 3 --progress 1
@@ -303,7 +275,7 @@ expect 3 'did not finish within the 2s budget' 'TLA_MODEL_BUDGET sets the defaul
 inf --budget 6 >/dev/null 2>&1 &
 holder=$!
 sleep 2
-expect 0 '^queued 0s: another TLC search holds this machine \(pid [0-9]+ since ' 'second search waits in the queue' -- \
+expect 0 '^queued 0s: another search holds this machine \(pid [0-9]+ since ' 'second search waits in the queue' -- \
   "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" --fresh
 expect 0 ' waited=[1-9][0-9.]* verdict=clean' 'queue wait recorded' -- last_run waited verdict
 wait "$holder"
@@ -322,5 +294,6 @@ pkill -TERM -P "$holder" 2>/dev/null || kill -TERM "$holder"
 wait "$holder"
 expect 0 'interrupted by signal 15' 'a signal stops the search and says so' -- cat "$work/sig"
 expect 0 ' exit=3 verdict=interrupted' 'interrupted search recorded' -- last_run exit verdict
+expect 0 '^gone$' 'a signal ends the checker process' -- left
 
 exit $fail

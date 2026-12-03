@@ -16,9 +16,9 @@
 
 | Failure | Symptom | Gate |
 |---|---|---|
-| Parses, means nothing | SANY clean, TLC config/runtime error | run TLC every layer |
+| Parses, means nothing | SANY clean, config/runtime error | run `check` every layer |
 | Tautological property | green whatever you change | step 5 mutants |
-| Dead model | few distinct states, action never fired | `VACUITY` flags |
+| Dead model | few distinct states, action never fired | witness traces and mutants (vacuity is not checked) |
 | Scenario unreachable | green, every action fires, the question's case never arises | `NoX == ~Scenario` witness trace |
 | Safe by refusing work | every invariant green; nothing ever commits | success-path witness |
 | Blind to known bugs | still green with a historical fix reverted | step 5 bug-history mutants |
@@ -45,10 +45,12 @@
 - Split a huge model into an abstract spec and a refined one.
 - `CONSTRAINT` restricts what is explored, so a green result covers only the kept states; report every bound.
 - `--tlc-args -simulate num=N -depth D` finds shallow bugs fast in models too large to exhaust. It is not evidence of absence.
-- Liveness counterexamples are a stem plus a loop, and TLC does not guarantee they are the shortest. Nor the same twice: three fresh searches of one cfg with `--workers 1` gave three different traces to the same stuck state, one of them a state shorter (TLC 2.19, 2026-12-02). Describe the trace of one recorded run and keep its log. `tlc.py` reprints a kept result, and a comment-only edit of a module keeps it, so correct a citation without losing the trace a counterexample file describes. A safety trace from `--workers 1` did repeat.
+- Liveness counterexamples are a stem plus a loop, and the checker does not guarantee they are the shortest. On TLC 2.19 they were not the same twice either: three fresh searches of one cfg with `--workers 1` gave three different traces to the same stuck state, one of them a state shorter (2026-12-02). Describe the trace of one recorded run and keep its log. `tlc.py` reprints a kept result, and a comment-only edit of a module keeps it, so correct a citation without losing the trace a counterexample file describes. A safety trace from `--workers 1` did repeat.
 
-## TLC gotchas
+## Checker gotchas
 
+- Known limit: everystate checks liveness single-threaded with the whole state graph in memory and no cap (its issues #16, #20, #101): about 2.9 GB at 880k states (0.4.6, 2026-12-03). A large liveness cfg is bounded by memory; shrink it before raising `--budget`.
+- everystate reports no action coverage (it accepts and ignores `-coverage`, its issue #92), so `tlc.py` does not check vacuity: an action that never fires goes unflagged. Counterexamples, witness traces, and mutants are the main evidence.
 - The `-deadlock` flag turns deadlock checking **off**. `CHECK_DEADLOCK` in the cfg is the explicit switch.
 - `-simulate` never reports deadlock; use BFS when deadlock matters.
 - `SYMMETRY` takes a named operator (`Sym == Permutations(Nodes)`), not an inline expression.
@@ -56,13 +58,11 @@
 - Action substitution (`A <- MCA`) needs matching arity; otherwise define `MCNext`/`MCSpec` in a wrapper module.
 - Without fairness, `P ~> Q` fails by stuttering; it does not pass vacuously (checked on TLC 2.19).
 - `UNCHANGED B!vars`, with `B == INSTANCE M`, fails when TLC evaluates it: "the identifier x is either undefined or not an operator", reported at the `INSTANCE` line. Write the tuple out in the instantiating module (`bvars == <<x, y>>`). Other uses of `B!Op`, a `LET`-bound argument included, are fine (four-line reproduction on TLC 2.19, 2026-12-02).
-- Coverage and trace lines name a step after the definition that holds its conjunction. A helper such as `Step(A) == A /\ UNCHANGED fc` makes every action report as `Step`, and the "every action fired" check then says nothing. Give each action its own one-line wrapper (`MClaim(s) == Claim(s) /\ UNCHANGED fc`).
-- `ALIAS` in a cfg needs tla2tools v1.8.0. The last stable release, v1.7.4 (TLC 2.19, 2024-08), rejects it: "It was expecting a keyword". `tlc.py fetch` downloads the v1.8.0 pre-release, which upstream rebuilds in place. On 2026-11-26, rev 1138302 passed `scripts/test_tlc.sh` and ran a neon `ALIAS` cfg clean. Record the `tlc:` line `check` prints, because the jar changes.
 
-## Beyond TLC
+## Beyond explicit-state checking
 
 - **Apalache** checks symbolically with SMT. It suits unbounded integers, larger parameter spaces, and checking that an inductive invariant `Inv` satisfies `Init => Inv` and `Inv /\ Next => Inv'`, which gives a result for all reachable states rather than a bounded search. It needs type annotations.
-- **TLAPS** is for a claim that must hold for every N. Write the inductive invariant first, then check it with TLC or Apalache on small N before proving it.
+- **TLAPS** is for a claim that must hold for every N. Write the inductive invariant first, then check it with everystate or Apalache on small N before proving it.
 
 ## Linking spec to code
 
@@ -83,7 +83,7 @@ Steps that exist only in the detailed spec must stutter on the abstract variable
 **Trace validation.**
 1. At each point where a spec action takes effect (inside the lock, after the durable write), log one JSON line: the action, its parameters, and the values of the variables that code can see. One `observe(action, params, state)` helper, off unless an environment variable names the log file, keeps the hooks small. The brief's "Observable from logs?" column says which variables to log.
 2. Merge per-process logs into one causally ordered trace.
-3. Check it: `scripts/tlc.py trace Spec.tla -c Trace.cfg run.jsonl`. Exit 0 conforms, 1 names the first line that no behavior matches and prints one that reaches the line before it, 2 no step constrains state, 3 bad log or TLC error.
+3. Check it: `scripts/tlc.py trace Spec.tla -c Trace.cfg run.jsonl`. Exit 0 conforms, 1 names the first line that no behavior matches and prints one that reaches the line before it, 2 no step constrains state, 3 bad log or checker error.
 
 ```json
 {"state": {"lock": "None", "status": {"c1": "idle", "c2": "idle"}}}
@@ -117,18 +117,18 @@ Give the reviewer the brief, the spec, the cfgs, and the report, with no authori
 
 ## Prior art and deliberate differences
 
-- **tlaplus/AgentSkills** [12] (read 2026-09-23; rechecked 2026-11-26, no commits since 2026-02-04): `from-source`, `add-variable`, `split-action`. Useful edit recipes: a new variable must reach `Init`, `vars`, `TypeOK`, and every `UNCHANGED`; a split action adds a `pc` state and keeps the original destination. It proposes properties but has no mutation, vacuity, or counterexample-classification gate.
+- **tlaplus/AgentSkills** [12] (read 2026-09-23; rechecked 2026-11-26, no commits since 2026-02-04): `from-source`, `add-variable`, `split-action`. Useful edit recipes: a new variable must reach `Init`, `vars`, `TypeOK`, and every `UNCHANGED`; a split action adds a `pc` state and keeps the original destination. It proposes properties but has no mutation or counterexample-classification gate.
 - **Specula** [13] (read 2026-09-23): the model for bug archaeology, counter-bounded faults, one hunting cfg per scenario, and mandatory executed repros. It revises invariants autonomously; this skill requires sign-off for property changes instead, because an agent weakening a property is the failure it most needs to prevent. Its gotcha that `~>` passes without fairness is wrong; see above.
-- **everystate** [27] (0.4.1, run against TLC 1138302 on 2026-11-28): a Rust reimplementation of TLC with a `conform` command. Adopted for `tlc.py trace`: the JSON Lines shape and the partial state. Not adopted as the checker: it reported no error on specs where TLC finds a violation (its issue #18; its PR #11, open on that date, fixes it), and it accepts but ignores `-coverage`, which the vacuity flags need. Not adopted from `conform`: `-hidden` steps, which can be any action, including faults.
+- **everystate** [27] (0.4.6, run against TLC on 2026-12-03): a Rust reimplementation of TLC with a `conform` command. The checker `tlc.py` runs, because it needs no Java: on 41 cfgs (MiniLock, turso, Skipper, neon, cellule) its verdicts and generated/distinct counts matched TLC's. 0.4.1 missed invariant violations (its issue #18, fixed in 0.4.2), hence the pinned version. Adopted for `tlc.py trace`: the JSON Lines shape and the partial state. Not adopted from `conform`: `-hidden` steps, which can be any action, including faults.
 - **celld** [28] (`docs/testing.md` at 10cb130, read 2026-12-01; specs not public, not run): model checking against v0.1.0 found four bugs and a split-brain that lost an acknowledged write, none caught by review or tests. The model grants a linearizable store and perfect clocks, so each counterexample needs no anomaly. Most cfgs pin a failing verdict; code guards cite the spec and failing cfg they answer (`ltx_repl.rs:1704`). One verdict showed a seal defended no promise, and the seal was removed. Specs stay out of CI with a delta ledger, because a silently stale gate is worse than none. Adopted: the best-case environment, guard comments, removal candidates, and the ledger.
 
 ## Worked examples
 
-Read a real distributed-infra spec before writing one. Copy what each is cited for here, not everything in it. Skipper, kv9, and neon are also where step 3's `disabled` line, step 5's mutants, and `tlc.py`'s baseline and completion checks come from.
+Read a real distributed-infra spec before writing one. Copy what each is cited for here, not everything in it. Skipper, kv9, and neon are also where step 5's mutants and `tlc.py`'s baseline and completion checks come from.
 
-- **Skipper** [25] (DB-lease workflow engine): [`formal/tla/`](https://github.com/airbnb/skipper/tree/151991859ee27dae78bd3b1639c729f3cb452a59/formal/tla). Each cfg in `models/` opens with `\* expect: ok` or the property it must violate, and `check.sh` fails CI on any mismatch; all 13 matched through `tlc.py check` on 2026-11-26. Two must-fail cfgs switch a shipped fix off with a constant: `pr12_regression.cfg` (skipper#12, `RunningIsDriven`) and `start_race_unguarded.cfg` (`NoOverlappingRuns`). Three keep open bugs failing, so a fix must flip their `expect:` line in the same change. Clean cfgs switch features off with constants, leaving 12–14 actions unfired in each of the four checked. `trace/` checks logs from real test runs against the spec; a canary branch that removed the #12 fix and its unit test went red only there. Liveness is never checked in CI.
-- **kv9** [24] (Raft KV store): [`proofs/tla/`](https://github.com/c4pt0r/kv9/tree/95a126c9bc21d7b082f86f2d47c93f5b9b81434d/proofs/tla), run by [`scripts/check-tla.py`](https://github.com/c4pt0r/kv9/blob/95a126c9bc21d7b082f86f2d47c93f5b9b81434d/scripts/check-tla.py), which fails closed: a clean result needs TLC's completion message, an empty queue, and every action covered. Each negative control has a baseline, one isolated change, and the counterexample it must produce, checked against the bad-outcome property alone; its four `MetadataDistinct.cfg` controls, run through `tlc.py mutant`, are each `KILLED` by the property kv9 expects (2026-12-01). Controls replace a fix with the weaker design a reasonable engineer would pick (an ordered barrier becomes a ReadIndex-style read), not only a deleted guard; see `docs/METADATA-PLANNING.md` and `proofs/tla/ready/README.md`. Witnesses read history-only variables that no action reads.
-- **Neon safekeeper** [26] (Paxos-style WAL replication): [`safekeeper/spec/`](https://github.com/neondatabase/neon/tree/fa504217c61bbcaf5c512d75830564541f917f8f/safekeeper/spec). Copy the MC wrapper per spec (`tlc.py mutant` edits the base module through it), the bounds in each cfg name (`p2_a3_t2_l2`: proposers, acceptors, terms, log length), and `ElectionSafetyFull`, which counts leaders over a history variable because a second leader can hide a log divergence. Swapping the shipped `FormsBadQuorum` into `BecomeLeader` is a mutant that `ElectionSafetyFull` kills (checked here 2026-11-26). Do not copy the rest: it is safety-only and hand-run, its `tlc-results/` predate the current spec, and every cfg sets `CHECK_DEADLOCK FALSE` without a reason.
+- **Skipper** [25] (DB-lease workflow engine): [`formal/tla/`](https://github.com/airbnb/skipper/tree/151991859ee27dae78bd3b1639c729f3cb452a59/formal/tla). Each cfg in `models/` opens with `\* expect: ok` or the property it must violate, and `check.sh` fails CI on any mismatch; all 13 matched through `tlc.py check` on TLC on 2026-11-26. Two must-fail cfgs switch a shipped fix off with a constant: `pr12_regression.cfg` (skipper#12, `RunningIsDriven`) and `start_race_unguarded.cfg` (`NoOverlappingRuns`). Three keep open bugs failing, so a fix must flip their `expect:` line in the same change. Clean cfgs switch features off with constants, leaving 12–14 actions unfired in each of the four checked. `trace/` checks logs from real test runs against the spec; a canary branch that removed the #12 fix and its unit test went red only there. Liveness is never checked in CI.
+- **kv9** [24] (Raft KV store): [`proofs/tla/`](https://github.com/c4pt0r/kv9/tree/95a126c9bc21d7b082f86f2d47c93f5b9b81434d/proofs/tla), run by [`scripts/check-tla.py`](https://github.com/c4pt0r/kv9/blob/95a126c9bc21d7b082f86f2d47c93f5b9b81434d/scripts/check-tla.py), which fails closed: a clean result needs TLC's completion message, an empty queue, and every action covered. Each negative control has a baseline, one isolated change, and the counterexample it must produce, checked against the bad-outcome property alone; its four `MetadataDistinct.cfg` controls, run through `tlc.py mutant`, are each `KILLED` by the property kv9 expects (on TLC, 2026-12-01). Controls replace a fix with the weaker design a reasonable engineer would pick (an ordered barrier becomes a ReadIndex-style read), not only a deleted guard; see `docs/METADATA-PLANNING.md` and `proofs/tla/ready/README.md`. Witnesses read history-only variables that no action reads.
+- **Neon safekeeper** [26] (Paxos-style WAL replication): [`safekeeper/spec/`](https://github.com/neondatabase/neon/tree/fa504217c61bbcaf5c512d75830564541f917f8f/safekeeper/spec). Copy the MC wrapper per spec (`tlc.py mutant` edits the base module through it), the bounds in each cfg name (`p2_a3_t2_l2`: proposers, acceptors, terms, log length), and `ElectionSafetyFull`, which counts leaders over a history variable because a second leader can hide a log divergence. Swapping the shipped `FormsBadQuorum` into `BecomeLeader` is a mutant that `ElectionSafetyFull` kills (checked here on TLC, 2026-11-26). Do not copy the rest: it is safety-only and hand-run, its `tlc-results/` predate the current spec, and every cfg sets `CHECK_DEADLOCK FALSE` without a reason.
 
 `examples/MiniLock.tla` has comments mapping actions to events, properties to requirements, and fairness to mechanisms. It comes with separate safety (`MiniLock.cfg`) and liveness (`MiniLockLive.cfg`) configs.
 
