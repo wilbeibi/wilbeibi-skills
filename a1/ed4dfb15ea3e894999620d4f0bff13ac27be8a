@@ -1,0 +1,26 @@
+skills/tla-model/scripts/tlc.py
+  s_57a640ab87e0df::t_90a4649ebd9009 27-30
+  s_57a640ab87e0df::t_c25d871628ce70 289-296,299-301,306-319,322-327,332-335
+skills/tla-model/scripts/test_tlc.sh
+  s_57a640ab87e0df::t_cc66b8691520b0 289-307
+skills/tla-model/SKILL.md
+  s_57a640ab87e0df::t_5a84a297a4f07b 21
+catalog.json
+  s_57a640ab87e0df::t_ec163f8f10cd86 867,897,902
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a1ed4dfb15ea3e894999620d4f0bff13ac27be8a",
+  "prompts": {},
+  "sessions": {
+    "s_57a640ab87e0df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97cbe2d7-e83a-4bd8-8578-954f9c48e20c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
