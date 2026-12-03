@@ -326,7 +326,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "19f72d8931ddfa1538c8ade8b320292b0c8dbcf5d87dab89d0f2675875826099",
+          "sha256": "c87e868c2cf84b9ad2d2057a1247b7e9e973338a6f350dce92c157e7a7b06487",
           "executable": false
         },
         {
@@ -381,7 +381,7 @@
         },
         {
           "path": "assets/starter/outline.md",
-          "sha256": "25b8dd6d2f8861e6cf475265f0f71d2eb849d13f7489712d7dcf4de4a260811b",
+          "sha256": "0b2c9d6c329988ee3952cee96fafe4703bd9bb0c39a2fd4d76c0833cc1b510a6",
           "executable": false
         },
         {
@@ -401,12 +401,12 @@
         },
         {
           "path": "references/authoring.md",
-          "sha256": "e32f2d38c442dfd7d9871d4581db2e11c0151b82852504be94fa960099ed36e3",
+          "sha256": "6e0e52c78a607e7c53319aab1e7ee825526f97727797c1a2a428e77afdf96f97",
           "executable": false
         },
         {
           "path": "references/cold-read.md",
-          "sha256": "5c408c275d64392dfeb3ab2e7d97bbb11ec70159c765a17c1222accb20e9529b",
+          "sha256": "e33fc9ee7ff4e9ded60cf6103f9cac29d2fb3c7f1d8d2e3dc7fbc4d272af4242",
           "executable": false
         },
         {
