@@ -824,28 +824,28 @@
     {
       "name": "tla-model",
       "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with the TLC model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.",
-      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies); Java 11+ and tla2tools.jar (scripts/tlc.py fetch downloads it).",
+      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); Java 11+ and tla2tools.jar (scripts/tlc.py fetch downloads it).",
       "agents": [],
       "path": "skills/tla-model",
       "files": [
         {
           "path": "BRIEF-TEMPLATE.md",
-          "sha256": "4b694515bed09a6a3661a4c771cd303efb3384e56309bc6b00cd501483dccd1a",
+          "sha256": "599f05a1c2db6ce459012feaefeb7a8c849d17eb9a7ffd64fd5b3d27cbf61c8a",
           "executable": false
         },
         {
           "path": "CEX-TEMPLATE.md",
-          "sha256": "39a6c2162a6f144cc5ab0926ab1fd28b61d898ce1a9a310d1a883cad4edeaf4a",
+          "sha256": "f56f6c860cda38043516ceb1bf1ef0aa41c27e4d51ae721cb67592294dcd320c",
           "executable": false
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "d316d3a257095506c342a2275a190aec2b003a654a620359b644b73d09f3ed32",
+          "sha256": "26d04970b6aae96662b798e661a21e95943b9d1ee78ea3e5a88f49189be13fd1",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "cebad707b3074e8fb113357332b3d63721b5e7a8825a2a7df8f6afb54b25efcd",
+          "sha256": "b0829a060373dd961b13bd54de84c397e2fbe3a30320e4639970d71871b5d2b9",
           "executable": false
         },
         {
@@ -864,13 +864,23 @@
           "executable": false
         },
         {
+          "path": "scripts/drift.py",
+          "sha256": "1e3421fd67fd0618504cae54ae2f783430ab147317b160b068a820729d773f96",
+          "executable": true
+        },
+        {
+          "path": "scripts/test_drift.sh",
+          "sha256": "10e97acef10e6c5a5a0280f6ee1095e02078df512577b701a7fdf63d8f1a5fe9",
+          "executable": true
+        },
+        {
           "path": "scripts/test_tlc.sh",
-          "sha256": "6d4cc73d3d31b0b4ad977a73b3ef55d19815ef1fc170f3e2cc87ed2b36a8b6c4",
+          "sha256": "8bbd1e23a486c1a2ee1aa21236f8b43ddc7dfbf81c535c43df24e804dc9a69a2",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "22def18532ae82cc7894746be5ec05325b21f6746af0594cb0df92abdf490e50",
+          "sha256": "40af4e87bcdb5f7d1efef0dc18c7ee29d531b3860e9e5dbc9c2bc500b8600e0d",
           "executable": true
         }
       ]

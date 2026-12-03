@@ -7,11 +7,11 @@ The one design question this model answers, e.g. "Can two writers both believe t
 The component, protocol phase, or concurrency structure in scope.
 
 ## Bug history (REQUIRED)
-| Mechanism | Evidence (commit, issue, file:line) | Modeled by |
-|---|---|---|
-| Non-atomic persist then ack: crash window | abc123, #412 | Persist split into Write + Fsync |
+| # | Mechanism | Evidence (commit, issue, symbol) | Modeled by | Outcome (step 5) |
+|---|---|---|---|---|
+| 1 | Non-atomic persist then ack: crash window | abc123, #412 | Persist split into Write + Fsync | mutant `NoFsync` KILLED by `Durable` |
 
-Group by mechanism, not by file. Also list deviations from the reference algorithm. "None found" needs the search you ran.
+Group by mechanism, not by file. Also list deviations from the reference algorithm. "None found" needs the search you ran. Step 5 fills the outcome of every row: the mutant or switch that reproduces it, or `not expressible:` the abstraction that hides it (also a delta-ledger row), or `not design-level:` why. The report's "caught N of M" counts these rows.
 
 ## Bad outcomes (REQUIRED, 3–7)
 | id | Must never / must eventually happen | Why it matters |
@@ -36,12 +36,21 @@ Where the question does not hinge on an anomaly, grant the environment its best 
 
 Sleeps, backoff delays, and random choices become nondeterminism (an action that may fire, an `\E` choice), not clock variables; counters that bound faults are still fine. Model time explicitly only when the question depends on it, such as lease expiry under clock skew.
 
-## Events → actions (REQUIRED, from the code, cite file:line)
-| Implementation event | file:line | TLA+ action | Atomic in code? What can interleave inside it? |
+## Events → actions (REQUIRED, from the code, cite by symbol)
+| Implementation event | Symbol (`path::Function`; line optional) | TLA+ action | Atomic in code? What can interleave inside it? |
 |---|---|---|---|
 
 Split an action wherever another process can observe or act between its read and its write.
 Merge steps only when nothing can observe the intermediate state.
+
+## Atomicity audit (REQUIRED for each action that is a database transaction)
+Isolation level, and where it is set: ...
+
+| Action | Transaction (symbol) | Read that decides it | Protection | Every writer of that fact (`rg`) | If U: split, or why harmless |
+|---|---|---|---|---|---|
+| Commit | `log.go::Log.Commit` | the leader's current term | L: the term row lock, which every term writer takes | `Log.Commit`, `Election.Vote` | |
+
+Protection: **L** a lock every writer of that fact also takes (name them), **C** the write re-checks it in its own condition, **U** nothing. Under READ COMMITTED a plain read locks nothing, a row lock covers only rows that already exist, and statements outside one transaction are separate steps. A guard sound for the writer in hand can be bypassed by a second writer of the same fact.
 
 ## Properties (REQUIRED)
 | Req | Property name | Kind (invariant / action property / liveness) | Violating behavior in plain words |
@@ -51,7 +60,7 @@ Merge steps only when nothing can observe the intermediate state.
 For each liveness property, name the fairness it needs and the mechanism that provides it.
 
 ## Out of scope (REQUIRED)
-What is deliberately not modeled. For each exclusion, cite the code check that rejects the excluded behavior (`file:line`), or say why it cannot matter for this question; an exclusion with neither assumes the bug away.
+What is deliberately not modeled. For each exclusion, cite the code check that rejects the excluded behavior (by symbol), or say why it cannot matter for this question; an exclusion with neither assumes the bug away.
 
 ## Bounds matrix
 | cfg | Constants | Faults on | Covers which edge case |

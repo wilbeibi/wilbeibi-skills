@@ -5,7 +5,11 @@
 # ///
 """Run TLC and report results, coverage, and vacuity signals; check mutants and implementation traces.
 
-  tlc.py fetch                              download tla2tools.jar into the cache
+  tlc.py fetch [--replace]                  download tla2tools.jar into the cache; a download that
+      differs from the cached jar is refused without --replace. TLA2TOOLS_SHA256 pins the jar
+      results were produced with: any other jar is refused. check prints the jar's sha256.
+  tlc.py lint [DIR|FILE ...]                fairness terms with no mechanism comment, strong fairness,
+      a directory with no liveness cfg, SYMMETRY in a liveness cfg; exit 1 on a finding
   tlc.py translate Spec.tla                 translate PlusCal in place (pcal.trans)
   tlc.py check Spec.tla [-c Model.cfg]      model-check; print summary, trace, dead actions
   tlc.py mutant Spec.tla -c Model.cfg --replace OLD NEW --expect Mutex|deadlock|<Property>
@@ -74,6 +78,7 @@ import time
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import NoReturn
 
 try:
     import fcntl
@@ -104,7 +109,7 @@ LIVE = {"proc": None, "distinct": None}  # the running TLC and its last progress
 EXIT_KIND = {10: "assumption", 11: "deadlock", 12: "safety", 13: "liveness", 150: "parse"}
 
 
-def die(msg):
+def die(msg) -> NoReturn:
     RUN.setdefault("verdict", "setup")
     print(msg, file=sys.stderr)
     sys.exit(3)
@@ -122,25 +127,56 @@ def java_bin():
         "which is keg-only, so also set JAVA=/opt/homebrew/opt/openjdk/bin/java) or set JAVA / JAVA_HOME")
 
 
+def jar_pin():
+    """TLA2TOOLS_SHA256: the jar a set of results was produced with (at least 16 hex digits), or ''."""
+    pin = os.environ.get("TLA2TOOLS_SHA256", "").strip().lower()
+    if pin and not re.fullmatch(r"[0-9a-f]{16,64}", pin):
+        die(f"TLA2TOOLS_SHA256={pin}: give at least 16 hex digits of the jar's sha256")
+    return pin
+
+
+@functools.cache
 def jar_path():
     env = os.environ.get("TLA2TOOLS_JAR")
     if env:
         if not Path(env).is_file():
             die(f"TLA2TOOLS_JAR={env} does not exist")
-        return env
-    cached = CACHE / "tla2tools.jar"
-    if cached.is_file():
-        return str(cached)
-    die(f"tla2tools.jar not found: run `{sys.argv[0]} fetch` or set TLA2TOOLS_JAR")
+        path = env
+    elif (CACHE / "tla2tools.jar").is_file():
+        path = str(CACHE / "tla2tools.jar")
+    else:
+        die(f"tla2tools.jar not found: run `{sys.argv[0]} fetch` or set TLA2TOOLS_JAR")
+    pin = jar_pin()
+    if pin and not file_sha(path).startswith(pin):
+        die(f"{path} has sha256 {file_sha(path)[:16]}, not TLA2TOOLS_SHA256={pin[:16]}: results from different "
+            "jars are not comparable; copy the pinned jar here or unset the pin")
+    return path
 
 
-def fetch():
+@functools.cache
+def jar_sha():
+    return file_sha(jar_path())
+
+
+def fetch(replace):
+    """Download the jar. Upstream rebuilds v1.8.0 in place, so a download that differs from the cached jar
+    is refused unless --replace: results searched with different jars are not comparable."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    tmp = CACHE / "tla2tools.jar.part"
+    dest, tmp = CACHE / "tla2tools.jar", CACHE / "tla2tools.jar.part"
     with urllib.request.urlopen(JAR_URL, timeout=60) as r, open(tmp, "wb") as f:
         shutil.copyfileobj(r, f)
-    tmp.replace(CACHE / "tla2tools.jar")
-    print(CACHE / "tla2tools.jar")
+    new, pin = file_sha(tmp), jar_pin()
+    if pin and not new.startswith(pin):
+        tmp.unlink()
+        die(f"the download has sha256 {new[:16]}, not TLA2TOOLS_SHA256={pin[:16]}: upstream rebuilt the jar; "
+            "copy the pinned jar from a machine that has it")
+    if dest.is_file() and file_sha(dest) != new and not replace:
+        tmp.unlink()
+        die(f"the download (sha256 {new[:16]}) differs from the cached jar ({file_sha(dest)[:16]}): upstream "
+            "rebuilt it in place. The cached jar is kept so results stay comparable; --replace switches")
+    tmp.replace(dest)
+    print(dest)
+    print(f"jar: sha256 {new[:16]}")
 
 
 def translate(spec):
@@ -505,6 +541,7 @@ def summarize(r, cfg, min_distinct):
             print("cached: comments changed since that search; line numbers below are those of the text it read")
     if r["version"]:
         print(f"tlc: {r['version']}")
+    print(f"jar: sha256 {jar_sha()[:16]}")
     if r["distinct"] is not None:
         print(f"states: {r['generated']} generated, {r['distinct']} distinct, {r['left']} left on queue"
               + (f", depth {r['depth']}" if r["depth"] is not None else ""))
@@ -545,7 +582,7 @@ def summarize(r, cfg, min_distinct):
 
 
 def note(r, verdict):
-    RUN.update(verdict=verdict, tlc=r["version"], distinct=r["distinct"], fired=r["violated"])
+    RUN.update(verdict=verdict, tlc=r["version"], jar=jar_sha()[:16], distinct=r["distinct"], fired=r["violated"])
 
 
 def check(a):
@@ -744,10 +781,73 @@ def trace(a):
     sys.exit(1)
 
 
+FAIR = re.compile(r"\b([WS])F_")
+
+
+def lint(paths):
+    """Loop rules a search does not check (step 4): a fairness term with no comment naming its mechanism,
+    strong fairness, a directory whose cfgs check no temporal property, and SYMMETRY in a liveness cfg.
+    A comment above a run of fairness lines covers the run. Exit 1 on any finding."""
+    tlas, cfgs = [], []
+    for root in [Path(p) for p in (paths or ["."])]:
+        found = [root] if root.is_file() else sorted(root.rglob("*"))
+        for f in found:
+            # Skip hidden directories below the root only: the root itself may sit under one (~/.claude).
+            inside = f.relative_to(root).parts if f != root else ()
+            if f.is_file() and not any(part.startswith(".") for part in inside):
+                {".tla": tlas, ".cfg": cfgs}.get(f.suffix, []).append(f)
+    findings, notes = [], []
+    for t in tlas:
+        raw = t.read_text().splitlines()
+        # Blank out block comments, keeping the lines, so a fairness term quoted in one is not code.
+        body = re.sub(r"\(\*.*?\*\)", lambda m: re.sub(r"[^\n]", " ", m.group(0)), "\n".join(raw), flags=re.S)
+        code = [line.split("\\*", 1)[0] for line in body.split("\n")]
+        for i, line in enumerate(code):
+            m = FAIR.search(line)
+            if not m:
+                continue
+            j = i - 1
+            while j >= 0 and (not raw[j].strip() or (FAIR.search(code[j]) and "\\*" not in raw[j])):
+                j -= 1
+            above = raw[j].strip() if j >= 0 else ""
+            if not ("\\*" in raw[i] or above.startswith("\\*") or above.endswith("*)")):
+                findings.append(f"{t}:{i + 1}: fairness term names no mechanism: {raw[i].strip()[:90]}")
+            elif re.search(r"\bSF_", line):
+                notes.append(f"{t}:{i + 1}: strong fairness: if weak fairness failed because the action is only "
+                             "sometimes enabled, first check that the model is not looser than the code")
+    # A top-level spec with no fairness, which no module beside it adds fairness to, can check no liveness.
+    codes = {t: re.sub(r"\\\*.*", "", re.sub(r"\(\*.*?\*\)", "", t.read_text(), flags=re.S)) for t in tlas}
+    for t, text in codes.items():
+        if FAIR.search(text) or not re.search(r"^\s*Next\s*==", text, re.M):
+            continue
+        if not any(o.parent == t.parent and re.search(rf"\b{re.escape(t.stem)}\b", c) and FAIR.search(c)
+                   for o, c in codes.items() if o != t):
+            notes.append(f"{t}: no fairness here or in a module beside it that uses it: liveness is unchecked "
+                         "for every requirement of this spec; say why in the report")
+    by_dir = {}
+    for c in cfgs:
+        by_dir.setdefault(c.parent.parent if c.parent.name == "models" else c.parent, []).append(c)
+    for d, group in sorted(by_dir.items()):
+        live = [c for c in group if cfg_section(c, "PROPERTY", "PROPERTIES")]
+        if not live:
+            findings.append(f"{d}: no cfg checks a temporal property; give each 'must eventually' requirement a "
+                            "liveness cfg, or say in the report why there is none")
+        findings += [f"{c}: SYMMETRY in a liveness cfg" for c in live if cfg_section(c, "SYMMETRY")]
+    for line in findings + ["note: " + n for n in notes]:
+        print(line)
+    print(f"lint: {len(findings)} finding(s), {len(tlas)} spec(s), {len(cfgs)} cfg(s)")
+    RUN.update(verdict="findings" if findings else "clean")
+    if findings:
+        sys.exit(1)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("fetch", help="download tla2tools.jar into $XDG_CACHE_HOME/tla-model")
+    sub.add_parser("fetch", help="download tla2tools.jar into $XDG_CACHE_HOME/tla-model").add_argument(
+        "--replace", action="store_true", help="replace a cached jar the download differs from")
+    sub.add_parser("lint", help="check fairness comments and liveness coverage without searching").add_argument(
+        "paths", nargs="*", help="spec directories or files (default .)")
     sub.add_parser("translate", help="translate a PlusCal algorithm to TLA+ in place").add_argument("spec")
     for name in ("check", "mutant"):
         s = sub.add_parser(name)
@@ -793,7 +893,8 @@ def main():
         RUN["effort"] = hashlib.sha256(str(where).encode()).hexdigest()[:8]
     if a.cmd == "mutant":
         a.old, a.new = a.replace
-    run = {"fetch": fetch, "translate": lambda: translate(a.spec), "mutant": lambda: mutant(a),
+    run = {"fetch": lambda: fetch(a.replace), "lint": lambda: lint(a.paths),
+           "translate": lambda: translate(a.spec), "mutant": lambda: mutant(a),
            "trace": lambda: trace(a), "check": lambda: check(a),
            "step": lambda: RUN.update(step=a.n, verdict=a.effect)}[a.cmd]
     start, code = time.monotonic(), 1  # an uncaught exception exits 1

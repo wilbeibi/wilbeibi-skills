@@ -70,6 +70,18 @@ printf 'SPECIFICATION Spec\nCONSTANTS\n  Clients = {c1, c2}\n  None = None\nCHEC
 expect 3 'sets CHECK_DEADLOCK FALSE' 'mutant refuses deadlock when the cfg does not check it' -- \
   "$tlc" mutant "$ex/MiniLock.tla" -c "$work/NoDeadlock.cfg" --replace "$guard" '' --expect deadlock
 
+# lint reads files only. The example names a mechanism for each fairness term; its SF is a note.
+expect 0 'note: .*MiniLock.tla:43: strong fairness' 'lint: commented SF is a note, not a finding' -- "$tlc" lint "$ex"
+mkdir -p "$work/lint/models" "$work/lint/.git"
+printf 'Next == x\x27 = x\nSpec == Init /\\ [][Next]_x /\\ WF_x(Next)\n' >"$work/lint/A.tla"
+printf 'INVARIANT TypeOK\n' >"$work/lint/models/a.cfg"
+printf 'Next == TRUE\nSpec == Init /\\ WF_x(Next)\n' >"$work/lint/.git/H.tla"
+expect 1 'A.tla:2: fairness term names no mechanism' 'lint: bare fairness term is a finding' -- "$tlc" lint "$work/lint"
+expect 1 'no cfg checks a temporal property' 'lint: a directory with no liveness cfg' -- "$tlc" lint "$work/lint"
+expect 1 '1 spec\(s\)' 'lint: hidden directories below the root are skipped' -- "$tlc" lint "$work/lint"
+printf 'Next == x\x27 = x\nSpec == Init /\\ [][Next]_x\n' >"$work/lint/B.tla"
+expect 1 'note: .*B.tla: no fairness here' 'lint: a spec no module gives fairness is noted' -- "$tlc" lint "$work/lint"
+
 if ! "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >"$work/out" 2>&1; then
   if grep -qE 'java not found|tla2tools.jar not found' "$work/out"; then
     echo "SKIP: $(cat "$work/out")"; exit $fail
@@ -78,7 +90,12 @@ fi
 
 expect 0 'result: clean' 'clean safety run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
 expect 0 '^tlc: .*rev' 'TLC version reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+expect 0 '^jar: sha256 [0-9a-f]{16}$' 'jar sha256 reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
 expect 0 ' verdict=clean distinct=[1-9][0-9]* fired=None tlc=.*rev' 'clean check recorded' -- last_run verdict distinct fired tlc
+expect 3 'not TLA2TOOLS_SHA256=0000000000000000' 'a jar that is not the pinned one is refused' -- \
+  env TLA2TOOLS_SHA256=0000000000000000 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+expect 3 'at least 16 hex digits' 'a short pin is refused' -- \
+  env TLA2TOOLS_SHA256=abc "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
 expect 0 'result: clean' 'clean liveness run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLockLive.cfg"
 expect 0 'KILLED' 'guard mutant kills Mutex' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex

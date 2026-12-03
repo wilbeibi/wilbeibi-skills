@@ -22,9 +22,9 @@
 | Scenario unreachable | green, every action fires, the question's case never arises | `NoX == ~Scenario` witness trace |
 | Safe by refusing work | every invariant green; nothing ever commits | success-path witness |
 | Blind to known bugs | still green with a historical fix reverted | step 5 bug-history mutants |
-| Textbook protocol instead of the code | trace validation fails; reviewers can't map actions | event→action table with file:line |
+| Textbook protocol instead of the code | trace validation fails; reviewers can't map actions | event→action table citing code by symbol |
 | Atomicity too coarse | race never appears; a PlusCal label is missing | split read/write where others can interleave |
-| Bug assumed away | new guard with no code check behind it | guard cites file:line, or user sign-off |
+| Bug assumed away | new guard with no code check behind it | guard cites its code check by symbol, or user sign-off |
 | Timing modeled literally | clock or sleep counters; state space explodes | sleeps, backoff, randomness as nondeterminism |
 | Fairness hides a bug | adding `SF` turns it green | mechanism comment per fairness term |
 | `CONSTRAINT` hides a bug | green only under bounds | list constraints as assumptions; widen the matrix |
@@ -66,6 +66,10 @@
 
 ## Linking spec to code
 
+**Citations that survive edits.** Of seven open-source projects that keep TLA+, FizzBee, or P specs (neon, cockroach, mongo, cellule, turso, slatedb, 3FS), none cites a line number; they name symbols and link the design doc, and cellule keeps a table from each code symbol to its model element, abstraction, and safety consequence. A line moves with every edit above it, so a whole-file diff flags everything and a line citation silently points elsewhere. `scripts/drift.py check` compares each cited function, constant, or type by its syntax tree, comments and layout ignored. Its `suggest` marks a bare `:N` for review: in one suite, 7 of 15 items reached only through bare citations belonged to another file named earlier in the sentence.
+
+**Atomicity audit.** "One transaction is one step" holds only when every read that decides the transaction is under a lock every writer of that fact takes, or is re-checked by the write itself. In one suite, a read-by-read audit of the steps modeled that way found four that were not: three statements outside any transaction, a second writer of a guarded fact that skipped the guard's checks, a status that a late write restores by design, and a release spread over three transactions. Each was a place the model was more atomic than the code.
+
 **Refinement.** Keep an abstract spec with only externally observable behavior. Map its variables from the detailed spec, then check the mapping as a temporal property:
 
 ```tla
@@ -103,7 +107,7 @@ Run it on a deliberately broken build or an edited log too; a check that has nev
 
 Give the reviewer the brief, the spec, the cfgs, and the report, with no authoring context. They answer each item with evidence:
 
-1. Does every action match an event at the cited file:line? Can anything interleave inside an action? Does any guard read state the acting process cannot see at that step?
+1. Does every action match an event at the cited symbol? Can anything interleave inside an action? Does any guard read state the acting process cannot see at that step?
 2. Can the code do something that no action allows?
 3. Does every requirement have a property, and would each property fail on the plain-words violation in the brief?
 4. Is every fairness term backed by a real mechanism? What breaks if it is removed?
