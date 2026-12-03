@@ -15,7 +15,7 @@ Work in a scratch folder outside the repo, unless the spec already lives in the 
 <skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-The wrapper fetches pstack's statechart at a pinned commit into `~/.cache/statechart/` on first use, which needs the network. It runs with `bun`, or `node` 22.18 or later. It takes TLC from `TLA2TOOLS` and Java from `JAVA`. The defaults are tla-model's cached `tla2tools.jar` and the `java` on `PATH`. It never installs a toolchain. If either is missing, it exits 3 and says which.
+The wrapper fetches pstack's statechart at a pinned commit into `~/.cache/statechart/` on first use, which needs the network. It runs with `bun`, or `node` 22.18 or later. It takes TLC from `TLA2TOOLS` and Java from `JAVA`. The default Java is the `java` on `PATH`; `TLA2TOOLS` defaults to `~/.cache/tla-model/tla2tools.jar` if present, but tla-model no longer fetches it. It never installs a toolchain. If either is missing, it exits 3 and says which.
 
 ## Write the spec
 

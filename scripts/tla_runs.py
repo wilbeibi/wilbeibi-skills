@@ -79,7 +79,7 @@ def main():
                 continue
             s = r["session"] or r.get("effort") or "none"
             seen.add(s)
-            if r.get("tlc"):
+            if r.get("engine"):
                 sessions.add(s)
             if r.get("cmd") == "step":
                 steps[r["step"]][r["verdict"]].add(s)

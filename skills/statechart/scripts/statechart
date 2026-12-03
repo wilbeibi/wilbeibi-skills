@@ -21,7 +21,7 @@ if [ -z "${TLA2TOOLS:-}" ] && [ -f "$HOME/.cache/tla-model/tla2tools.jar" ]; the
   export TLA2TOOLS="$HOME/.cache/tla-model/tla2tools.jar"
 fi
 if [ -z "${TLA2TOOLS:-}" ]; then
-  echo "statechart: set TLA2TOOLS to tla2tools.jar (tla-model: scripts/tlc.py fetch)" >&2
+  echo "statechart: set TLA2TOOLS to a tla2tools.jar (statechart still needs TLC and Java; tla-model no longer fetches it)" >&2
   exit 3
 fi
 export JAVA="${JAVA:-$(command -v java || true)}"
