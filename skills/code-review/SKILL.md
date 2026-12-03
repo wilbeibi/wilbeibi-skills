@@ -96,22 +96,16 @@ Findings land when they carry the analysis, not the verdict. Applies under every
 
 ## Commenting on a colleague's PR
 
-The output contract above is for the user. A comment posted on someone else's PR is read by its author, who must decide what to change. Write it for that decision.
+The output contract above is for the user. On a colleague's PR, write for the author and the agent helping them decide what to change.
 
-- **Post only what changes the author's next action.** Cut every point that does not, including true ones. A clean change gets a bare approval.
-- **Rank by impact, and let the structure show it.** The one thing to change goes first, in its own bullet. Group small items under "Smaller". Drop nits.
-- **Make the important point concrete.** Name the scenario as numbered steps with real numbers and names (the inputs, the timing), then what breaks and what it blocks, so the author can judge severity without rereading the code.
-- **Give a direction, not the code.** Sketch the change in a clause, and add one sentence on why it is safe or cheap. Say what it costs, and say so when it can be deferred.
-- **Praise and "what I checked" earn a line only when they change what the author does.** Name a specific decision only if the author might otherwise undo it. Mention a check only if it saves the author running it. Cite heavy evidence (a model check, a live test) in one clause as the source; do not make it the frame.
+- **Their agent can read the diff.** Anchor the comment to the relevant lines in the review or with a permalink at the reviewed SHA (`?plain=1` for Markdown lines). Spend the comment on what the diff leaves implicit, such as the invariant at stake, the production condition that triggers a failure, or the tradeoff the author needs to decide.
+- **Post only what changes the author's next action.** Praise earns a line when it helps preserve a deliberate choice. A clean change gets a bare approval.
+- **Lead with the consequence.** Give the input, timing, or assumption that makes the problem possible and explain what breaks. Name the evidence or remaining uncertainty when it affects the next step. A model check or live test can be cited in a clause. Use numbered steps when the order matters and prose would be harder to follow.
+- **Make the next action clear.** Say whether the point needs a fix before merge, a check to resolve uncertainty, or a follow-up. Give the desired behavior or a short direction, with the tradeoff if it affects the choice.
 - **Put each point where it can be acted on.** A finding about code that lands in a later PR waits for that PR. A design question on an implementation PR goes to the plan, framed as a question, not a demand.
 
-Form, so the author gets the point from the first sentence:
+Write the way you'd leave a note for a colleague. One finding can be a short paragraph. For several, use bullets in order of impact. Use labels when they help the reader scan, and give unfamiliar references a few words of context.
 
-- Open with one line written for this PR, not a formula: a thanks in your own words, agreement with the direction ("The direction looks right; two nitpicks."), or a heads-up when the author may not know the context, such as a PR that supersedes theirs. No "Hi".
-- Give each point a bold lead that names what kind of statement it is and states the problem and its impact, then one bold direction. Pick the word that fits the point (Finding, Conflict, Still needed, Context; Suggestion, or Idea when the point was not asked for). The same label on every point reads like an audit.
-- Write plain short sentences with no hedges or adjectives. Short comments get no tables or `##` headers.
-- Explain every label inline: an issue number, a decision id, or an acronym gets a few words on what it is.
-- Link only the key lines, as permalinks at a SHA (`?plain=1` for Markdown lines). Do not put line numbers in prose.
-- Address the work, not the person: "this plan", not "your plan"; "I suspect", not "I don't think"; "How about" or "Could we", not "you should".
+> If the worker exits after it acks the job but before the upload finishes, the queue won't retry and we'll lose the output. Can we wait to ack until the upload succeeds? I'd fix this before merging.
 
 For substantial or contested PR comments, give the draft to a subagent with no context from the review and ask what the author would take away and what would irritate them. Fix what it reports.
