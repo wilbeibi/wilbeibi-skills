@@ -780,7 +780,7 @@
     },
     {
       "name": "statechart",
-      "description": "Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a TLC counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn diagram (use show-me).",
+      "description": "Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn diagram (use show-me).",
       "compatibility": "",
       "agents": [],
       "path": "skills/statechart",
@@ -792,12 +792,12 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "795077e2eaeb5bb2bf8328c07d7e2e9061aa693c4fa6cc89985eb5836b7347f0",
+          "sha256": "7da760ee2c0534ad004a59d16315134fd88440ca0276927c538203c39704f3b8",
           "executable": false
         },
         {
           "path": "scripts/statechart",
-          "sha256": "09c441a6cb5456521a476cb874cacad03ecd2625031564be1d4f97e9cabf4c41",
+          "sha256": "b1c347445136769ae706fc5a4b1f617205a94b43b74eeac4703cf36f6ce018d8",
           "executable": true
         }
       ]
@@ -823,8 +823,8 @@
     },
     {
       "name": "tla-model",
-      "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with the TLC model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.",
-      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); Java 11+ and tla2tools.jar (scripts/tlc.py fetch downloads it).",
+      "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.",
+      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE).",
       "agents": [],
       "path": "skills/tla-model",
       "files": [
@@ -840,12 +840,12 @@
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "26d04970b6aae96662b798e661a21e95943b9d1ee78ea3e5a88f49189be13fd1",
+          "sha256": "ca83f3270aac69331cb751c5e1db53faffd890b8292da9714a3152c551f3af3d",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "b0829a060373dd961b13bd54de84c397e2fbe3a30320e4639970d71871b5d2b9",
+          "sha256": "7607feee66599600188732fcd7de671aceefcf8d18e41cc291240ff6f2fee3a2",
           "executable": false
         },
         {
@@ -875,12 +875,12 @@
         },
         {
           "path": "scripts/test_tlc.sh",
-          "sha256": "8bbd1e23a486c1a2ee1aa21236f8b43ddc7dfbf81c535c43df24e804dc9a69a2",
+          "sha256": "a051736e829edb5682f9901d01f0491f4078ea51fe37c6ca643afee2d0e8a714",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "40af4e87bcdb5f7d1efef0dc18c7ee29d531b3860e9e5dbc9c2bc500b8600e0d",
+          "sha256": "b65df23972fdfb0fe314f8cc923d76dce81ff7d4c363f1e8a1d3691e4e45225b",
           "executable": true
         }
       ]
