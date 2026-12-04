@@ -1,0 +1,51 @@
+skills/tla-model/scripts/test_tlc.sh
+  s_e6f7a8ffd7a984::t_2f28cec0c33f7e 98-104
+skills/tla-model/scripts/test_drift.sh
+  s_e6f7a8ffd7a984::t_3589f0572dbfce 79-97
+skills/tla-model/REFERENCE.md
+  s_e6f7a8ffd7a984::t_7cd0841be2056f 51-63
+  s_e6f7a8ffd7a984::t_cc864ef60a5b6a 24,84,148
+catalog.json
+  s_e6f7a8ffd7a984::t_7ba6806053084d 862,867,885-914,917,922,927
+skills/tla-model/examples/SymToyDrop.cfg
+  s_e6f7a8ffd7a984::t_c9b1a0be5c66fb 1-7
+skills/tla-model/examples/SymToySymDrop.cfg
+  s_e6f7a8ffd7a984::t_f637ea50ffc06c 1-8
+skills/tla-model/scripts/drift.py
+  s_57a640ab87e0df::t_f71e2ac8d2e0c4 23
+  s_e6f7a8ffd7a984::t_6a316295ba71f2 14-16,19-22,24-26,68-69,221-240,260-261,281-285,287,292,294-295,321,323-330,365-366,368-372,413-414
+skills/tla-model/examples/SymToyView.cfg
+  s_e6f7a8ffd7a984::t_e999ee0ae58410 1-7
+skills/tla-model/examples/SymToySym.cfg
+  s_e6f7a8ffd7a984::t_9fbddc85ca38fc 1-7
+skills/tla-model/examples/SymToy.tla
+  s_e6f7a8ffd7a984::t_74aaad4dca6436 1-58
+skills/tla-model/examples/SymToy.cfg
+  s_e6f7a8ffd7a984::t_aef8d18247b09f 1-6
+skills/tla-model/SKILL.md
+  s_e6f7a8ffd7a984::t_6bbfd40f90f2c9 21,29,45,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6dea0cb72a4376bf3842f59de46beba76ee58bc6",
+  "prompts": {},
+  "sessions": {
+    "s_57a640ab87e0df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97cbe2d7-e83a-4bd8-8578-954f9c48e20c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    },
+    "s_e6f7a8ffd7a984": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4c14293b-e397-4a52-ba18-4d35fbfdab72",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
