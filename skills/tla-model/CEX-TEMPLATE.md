@@ -12,6 +12,7 @@ Step <i>, action `<Action>(<args>)`. Variables that changed and why that is wron
 Map every step to a code event (by symbol: `path::Function`) and a fault the brief allows.
 If any step needs a behavior the code or environment cannot produce, the model is too permissive: the class is spec or assumption, not design.
 First search this path, and the git history of its files, for a lock, CAS, version or etag check, or lease that the model lacks. Specs derived from code often leave these out, and a missing one makes the class spec.
+Then list, for each fact the first bad step reads or its guard trusts, every code path that writes or contributes to it, found by searching the type or field, not the function in hand. A writer or source the model lacks makes the class mapping; until the list is filled, pick no class.
 
 ## Class (pick one)
 - [ ] design: the real system can do this; the code or protocol must change
@@ -26,6 +27,6 @@ Target: model | property | cfg. The edit, and why it removes the cause rather th
 
 ## Regression
 - [ ] This trace replayed and no longer reproduces
-- [ ] Whole bounds matrix rerun
+- [ ] Fast tier rerun (the deep tier reruns before the report)
 - [ ] Mutants for the affected property still KILLED
 - [ ] Design class: test, fault injection, or issue created → <link>

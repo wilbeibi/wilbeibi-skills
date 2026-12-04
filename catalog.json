@@ -849,22 +849,22 @@
       "files": [
         {
           "path": "BRIEF-TEMPLATE.md",
-          "sha256": "4430a363bc541011b081038dd864f011d1e85da37d30e3d67673f6b7e8a42a42",
+          "sha256": "429ab8abaa0f018880cd6177a2a22d5b692122cc2454a4587fcd20b7c04aa5f5",
           "executable": false
         },
         {
           "path": "CEX-TEMPLATE.md",
-          "sha256": "f56f6c860cda38043516ceb1bf1ef0aa41c27e4d51ae721cb67592294dcd320c",
+          "sha256": "450ab420606389d6da637921b46ecfdfff3bb884052effb1baeda0564c68013b",
           "executable": false
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "ca83f3270aac69331cb751c5e1db53faffd890b8292da9714a3152c551f3af3d",
+          "sha256": "7bd02ce5f394272da9ff6a21214364953db935ea24cd28aee1cfb95858809492",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "011ca6a43832940127e5f6b561382db64746c9421ccb6cb6b37093d3ad042cfc",
+          "sha256": "a3ea73637f5b8ff5c453159695f45f6f2a4d5458224a718d16bb322d881f34c4",
           "executable": false
         },
         {
@@ -894,12 +894,12 @@
         },
         {
           "path": "scripts/test_tlc.sh",
-          "sha256": "ed5fda0e5a124f10b95dcae93849cbe1493d3e1b6567ca807e12f53da1a7161b",
+          "sha256": "d38ae878b6bf3e6c316bfa26f689e8e12107ec4e61d13c4c50128d4cba96adca",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "d3bad1381a26b846172204ff1c0885db596631ecf04b1db2a5b624312b6155c1",
+          "sha256": "061137c4450583cb2e177b346029d1fd439e57d9d7e275f89f0df9e105ef957b",
           "executable": true
         }
       ]

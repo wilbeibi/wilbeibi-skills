@@ -50,7 +50,8 @@
 ## Checker gotchas
 
 - Known limit: everystate checks liveness single-threaded with the whole state graph in memory and no cap (its issues #16, #20, #101): about 2.9 GB at 880k states (0.4.6, 2026-12-03). A large liveness cfg is bounded by memory; shrink it before raising `--budget`.
-- everystate reports no action coverage (it accepts and ignores `-coverage`, its issue #92), so `tlc.py check` does not check vacuity: an action that never fires goes unflagged. Counterexamples, witness traces, and mutants are the main evidence.
+- Safety searches hold their states in memory too, and memory per state is not constant: one everystate 0.4.6 search finished 44.5M distinct states in about 4.3 GB, while another needed 18.9 GB at 54.7M with 16.4M queued, and rose from 3.6 to 19.9 GB in 77 seconds (2026-12-04). Keep `--mem-budget` on; start the next search only after the last one's memory is back.
+- everystate reports no action coverage (it accepts and ignores `-coverage`, its issue #92), so `tlc.py check` does not check vacuity: an action that never fires goes unflagged. Counterexamples, witness traces, and mutants are the main evidence. `tlc.py fired Spec.tla -c <cfgs>` lists the actions the kept traces of those cfgs fire. An action no trace fires is not shown dead: replace its body with `FALSE` on a clean cfg; a smaller generated-state count shows it fired there.
 - The `-deadlock` flag turns deadlock checking **off**. `CHECK_DEADLOCK` in the cfg is the explicit switch.
 - `-simulate` never reports deadlock; use BFS when deadlock matters.
 - `SYMMETRY` takes a named operator (`Sym == Permutations(Nodes)`), not an inline expression.

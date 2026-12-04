@@ -43,7 +43,7 @@ Sleeps, backoff delays, and random choices become nondeterminism (an action that
 Split an action wherever another process can observe or act between its read and its write.
 Merge steps only when nothing can observe the intermediate state.
 
-## Atomicity audit (REQUIRED for each action that is a database transaction)
+## Atomicity audit (REQUIRED for each action that is a database transaction, and for each guard that reads a fact another process writes)
 Isolation level, and where it is set: ...
 
 | Action | Transaction (symbol) | Read that decides it | Protection | Every writer of that fact (`rg`) | If U: split, or why harmless |
@@ -64,10 +64,12 @@ When modeling a register, replica, or storage API, check linearizability of this
 What is deliberately not modeled. For each exclusion, cite the code check that rejects the excluded behavior (by symbol), or say why it cannot matter for this question; an exclusion with neither assumes the bug away.
 
 ## Bounds matrix
-| cfg | Constants | Faults on | Covers which edge case |
-|---|---|---|---|
-| small | 2 nodes, 2 values, queue ≤ 1 | crash ×1 | basic handoff |
-| wide | 3 nodes, 2 values, queue ≤ 2 | crash ×1, dup | quorum overlap |
+| cfg | Tier | Constants | Faults on | Covers which edge case | Last distinct states | Last seconds |
+|---|---|---|---|---|---|---|
+| small | fast | 2 nodes, 2 values, queue ≤ 1 | crash ×1 | basic handoff | | |
+| wide | deep | 3 nodes, 2 values, queue ≤ 2 | crash ×1, dup | quorum overlap | | |
+
+Fast: every property and every must-fail cfg at the smallest bounds, under five minutes in total, rerun every round. Deep: the rest, rerun before the report. Fill the last two columns from each run, so a row that grows is seen.
 
 ## Open questions for the user
 List every case the code leaves undefined that the spec must decide, such as an event arriving in an unexpected state or an error with no handler. Each one is a finding, so ask the user instead of choosing a behavior.

@@ -14,8 +14,10 @@ are never candidates: a gate that never fires may still be the reason nothing we
 often enforces its rule, so SKILL.md prose that only repeats it can go. Rows written before a
 field existed count as unknown, not as unused. Step rows are self-reported: a missing row means skipped
 or forgotten, so treat step counts as weak evidence; step rows written within a minute of each other
-were filled in afterwards, not after each step, and are counted as `together`. Copy logs from sandboxes
-and other hosts first.
+were filled in afterwards, not after each step, and are counted as `together`. Steps 3-5 also show in
+the calls themselves (`seen`: lint, or a check whose cfg has a temporal property, is 4; any other check 3;
+mutant 5), so for those a missing step row is not a skipped step. Copy logs from sandboxes and other
+hosts first.
 
 The time table shows where the seconds went: searches, results served from the cache, searches longer
 than a minute, searches the budget or a signal stopped, seconds spent queued behind another search, and
@@ -56,6 +58,16 @@ def features(r):
     return out
 
 
+def derived_step(r):
+    """The loop step a call shows, or None: tlc.py records no step on these rows."""
+    cmd = r.get("cmd")
+    if cmd == "lint":
+        return 4
+    if cmd == "check":
+        return 4 if (r.get("cfg") or {}).get("properties") else 3
+    return 5 if cmd == "mutant" else None
+
+
 def main():
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -66,6 +78,7 @@ def main():
 
     used, steps, sessions, unknown = defaultdict(set), defaultdict(lambda: defaultdict(set)), set(), 0
     seen, clock, keys, step_at, together = set(), defaultdict(lambda: defaultdict(float)), set(), defaultdict(list), 0
+    shown = defaultdict(set)  # step -> sessions whose calls show it
     for log in a.logs:
         for line in Path(log).read_text().splitlines():
             try:
@@ -85,6 +98,8 @@ def main():
                 steps[r["step"]][r["verdict"]].add(s)
                 step_at[s].append(r.get("ts", ""))
                 continue
+            if (i := derived_step(r)) is not None:
+                shown[i].add(s)
             if r.get("cmd") in ("check", "mutant", "trace"):
                 t, secs = clock[s], r.get("secs") or 0
                 t["cached" if r.get("cached") else "searches"] += 1
@@ -111,13 +126,13 @@ def main():
              "gate:vacuity", "gate:survived", "gate:inconclusive", "gate:replace-count", "gate:baseline-not-clean"]
     for f in known + sorted(set(used) - set(known)):
         print(f"{f:<28}{len(used.get(f, ()))}/{n}")
-    print("\nstep  changed  none  skipped")
+    print("\nstep  changed  none  skipped  seen")
     for i in range(1, 9):
-        c = steps.get(i, {})
+        c, calls = steps.get(i, {}), (f"{len(shown[i] & sessions)}" if i in (3, 4, 5) else "")
         if not any(c.values()):
-            print(f"{i:<6}unreported")
+            print(f"{i:<6}{'unreported':<24}{calls}")
             continue
-        print(f"{i:<6}{len(c.get('changed', ())):<9}{len(c.get('none', ())):<6}{len(c.get('skipped', ()))}")
+        print(f"{i:<6}{len(c.get('changed', ())):<9}{len(c.get('none', ())):<6}{len(c.get('skipped', ())):<9}{calls}")
     for ts in step_at.values():  # ISO timestamps to the second: same minute prefix or adjacent seconds
         ts.sort()
         together += sum(b[:16] == a[:16] for a, b in zip(ts, ts[1:]))

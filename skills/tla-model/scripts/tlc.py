@@ -8,14 +8,19 @@ mutants and implementation traces. everystate is found on PATH or at $EVERYSTATE
 coverage, so check does not test vacuity: counterexamples and mutants are the evidence.
 
   tlc.py lint [DIR|FILE ...]                fairness terms with no mechanism comment, strong fairness,
-      a directory with no liveness cfg, SYMMETRY in a liveness cfg; exit 1 on a finding
+      a directory with no liveness cfg, SYMMETRY in a liveness cfg, a cfg constant that no module
+      beside the cfg declares; exit 1 on a finding
   tlc.py translate Spec.tla                 translate PlusCal in place (everystate pcal)
   tlc.py check Spec.tla [-c Model.cfg]      model-check; print summary and trace
   tlc.py mutant Spec.tla -c Model.cfg --replace OLD NEW --expect Mutex|deadlock|<Property>
       OLD must occur once across the modules Spec.tla loads, so an MC wrapper can mutate its
       base module. The unmutated copy must be clean on the cfg first; the mutant then runs with the
       expected check alone, so the cfg must check it (deadlock: no CHECK_DEADLOCK FALSE).
-  tlc.py step 3 changed|none|skipped        record what a loop step of SKILL.md did
+  tlc.py fired Spec.tla -c A.cfg [-c B.cfg ...]
+      The actions of each cfg's next-state relation and how many kept traces of those cfgs fire
+      each; names the actions no trace fires. Reads kept results only (run check first, with the
+      same --workers and --tlc-args); exit 3 when a cfg has none for the current code.
+  tlc.py step 1 changed|none|skipped        record what a loop step of SKILL.md did (steps 1, 6, 7, 8)
   tlc.py trace Spec.tla -c Model.cfg run.jsonl
       Check that a logged run is a behavior of the spec. One JSON object per line: the first has
       `state` (the initial state), each later one `action`, optional `params` (a list), and
@@ -28,9 +33,13 @@ holds its states in memory, so both finish later than one after the other. TLA_M
 call take any of N slots, so up to N such calls run at once: worth it for small searches and
 single-threaded liveness, not for large safety searches, which already use every core. Slot 0 is the
 default queue's. TLA_MODEL_NO_QUEUE=1 runs beside every holder. Once a search has run --progress seconds (default 60) it prints a `progress:` line
-on stderr for each of the checker's progress reports, with the trend of the state queue; a queue that keeps growing will not finish at these bounds. --budget SECS
-(default $TLA_MODEL_BUDGET, else 900; 0 = no limit) stops a search that has not finished and reports
-`result: budget`, exit 3. A finished exhaustive result is kept in the cache directory under the cfg
+on stderr for each of the checker's progress reports: distinct states, the queue, the depth, and the
+memory the checker holds (the resident size of its process group). The queue's direction does not
+tell whether a search will finish; memory decides whether it can. --budget SECS (default
+$TLA_MODEL_BUDGET, else 900; 0 = no limit) stops a search that has not finished and reports
+`result: budget (time)`; --mem-budget GB (default $TLA_MODEL_MEM_BUDGET, else 80% of physical memory
+divided by TLA_MODEL_SLOTS; 0 = no limit) stops one whose checker holds more and reports
+`result: budget (memory)`; both exit 3. A finished exhaustive result is kept in the cache directory under the cfg
 text, the code of every module the search loaded, the everystate version, the workers, and the args; an
 identical call prints it again with a `cached:` line instead of searching. A mutant reuses its baseline,
 and a repeated mutant its own search; the baseline runs with the default workers whatever --workers says,
@@ -49,10 +58,13 @@ the bundled example; the workers, the seconds spent queued, whether the result c
 an 8-hex hash of the first search's inputs (for `check`, the same hash twice, neither cached, is one
 search run twice; a mutant row carries its baseline's hash); an
 8-hex hash of $TLA_MODEL_SESSION or $CLAUDE_CODE_SESSION_ID that groups one session's runs, and one of
-the spec's directory that groups an effort across sessions and agents. A search stopped by its budget or
-by a signal is recorded as `budget` or `interrupted` with the distinct states it had reached. That
+the spec's directory that groups an effort across sessions and agents; the most memory the checker
+held, in GB (`rss`). A search stopped by its budget or by a signal is recorded as `budget` (with
+`stopped`: time or memory) or `interrupted`, with the distinct states it had reached. That
 property name is the only spec text; no paths, messages, or --replace strings. The file grows until
-deleted.
+deleted. Steps 3-5 of SKILL.md's loop are read from these rows (lint, or a check whose cfg has a
+temporal property: 4; any other check: 3; mutant: 5), so `step` rows are written by hand for steps 1,
+6, 7 and 8; `check` and `mutant` remind once per 50 calls of a session with no `step` row since.
 
 Exit: 0 clean (check), killed (mutant), or conforms (trace); 1 violation, survived, or does not conform;
 2 inconclusive mutant or a trace that constrains no state; 3 setup, parse, or checker error, a failing
@@ -73,7 +85,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from typing import NoReturn
+from typing import Any, NoReturn
 
 try:
     import fcntl
@@ -94,8 +106,9 @@ CFG_KEYWORDS = r"\b(?:SPECIFICATION|INIT|NEXT|CONSTANTS?|INVARIANTS?|PROPERTY|PR
 # The run record main() appends; subcommands fill it from closed values only, never spec text or paths.
 RUN = {}
 # Set once in main(). budget and progress are seconds, 0 = off; fresh searches even when a result is kept.
-OPT = {"budget": 0, "progress": 60, "fresh": False}
-LIVE = {"proc": None, "distinct": None}  # the running checker and its last progress, for the signal handler
+# mem is GB, 0 = off; None until the first search computes the default (it needs TLA_MODEL_SLOTS).
+OPT: dict[str, Any] = {"budget": 0, "progress": 60, "fresh": False, "mem": None}
+LIVE: dict[str, Any] = {"proc": None, "distinct": None}  # the running checker and its last progress, for the signal handler
 # everystate speaks TLC's -tool message codes and exit codes. Messages are parsed first; exit codes are the fallback.
 EXIT_KIND = {10: "assumption", 11: "deadlock", 12: "safety", 13: "liveness", 150: "parse"}
 
@@ -160,6 +173,32 @@ def only_check(cfg, exp):
         die(f"--expect {exp}: {cfg.name} lists no INVARIANT or PROPERTY {exp}, so the baseline never checked it")
     checks = rf"\b(?:INVARIANTS?|PROPERTY|PROPERTIES|CHECK_DEADLOCK|POSTCONDITION)\b.*?(?={CFG_KEYWORDS}|\Z)"
     return re.sub(checks, "", cfg_text(cfg), flags=re.S).strip() + "\n" + check + "\n"
+
+
+def cfg_constants(cfg):
+    """A cfg's CONSTANTS section with string values emptied, and the names it assigns (`=`) or
+    substitutes (`<-`). Keep the quotes: an empty value would pair `=` with the next name."""
+    bare = re.sub(r'"[^"]*"', '""', " ".join(cfg_section(cfg, "CONSTANT", "CONSTANTS")))
+    return bare, set(re.findall(r"(\w+)\s*(?:=|<-)", bare))
+
+
+NAME = r"[A-Za-z_]\w*(?:\s*\([^)]*\))?"  # a name, or an operator constant with its arity: F(_, _)
+CONST_DECL = re.compile(rf"\bCONSTANTS?\s+((?:{NAME}\s*,\s*)*{NAME})")
+DEFINED = re.compile(r"^\s*([A-Za-z_]\w*)\s*(?:\([^)]*\)|\[[^\]]*\])?\s*==", re.M)
+
+
+def module_names(path):
+    """The constants a module declares and the operators it defines: what a cfg may assign or substitute."""
+    code = code_text(Path(path).read_text())
+    consts = {n for m in CONST_DECL.finditer(code) for n in re.findall(r"([A-Za-z_]\w*)(?:\s*\([^)]*\))?", m[1])}
+    return consts | set(DEFINED.findall(code))
+
+
+def undeclared(cfg, modules):
+    """Names the cfg assigns that none of the modules declares or defines. The checker ignores them, so a
+    cfg written for an older spec still runs."""
+    known: set[str] = set().union(*(module_names(m) for m in modules if Path(m).is_file()))
+    return sorted(cfg_constants(cfg)[1] - known)
 
 
 def cfg_shape(cfg):
@@ -294,6 +333,37 @@ def slot_count():
     return int(raw)
 
 
+def mem_budget():
+    """GB a search's checker may hold: $TLA_MODEL_MEM_BUDGET, else 80% of physical memory shared among the
+    TLA_MODEL_SLOTS searches that may run at once. 0 (also where physical memory is unknown) is no limit."""
+    if OPT["mem"] is None:
+        env = os.environ.get("TLA_MODEL_MEM_BUDGET")
+        if env is not None:
+            try:
+                OPT["mem"] = float(env)
+            except ValueError:
+                die(f"TLA_MODEL_MEM_BUDGET={env}: not a number of GB")
+        else:
+            try:
+                phys = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+            except (ValueError, OSError, AttributeError):
+                phys = 0.0
+            OPT["mem"] = round(0.8 * phys / slot_count(), 1)
+    return OPT["mem"]
+
+
+def group_gb(pgid):
+    """Resident memory of a process group in GB, or None: the checker is the npm launcher (node) and the
+    native binary it waits on, which holds the states."""
+    try:
+        out = subprocess.run(["ps", "-A", "-o", "pgid=", "-o", "rss="], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    kb = sum(int(rss) for g, rss in (ln.split() for ln in out.splitlines() if len(ln.split()) == 2)
+             if g == str(pgid) and rss.isdigit())
+    return kb / 2**20 if kb else None
+
+
 @contextlib.contextmanager
 def machine_slot():
     """Hold one of the machine's search slots. flock frees it when this process ends, however it ends.
@@ -345,8 +415,9 @@ def stop(proc):
 
 
 def pump(proc):
-    """Collect the checker's output while it runs, print progress, and stop it at the budget.
-    Returns the output, whether the budget stopped it, and the last progress report or None."""
+    """Collect the checker's output while it runs, print progress, and stop it at the time or memory budget.
+    Returns the output, which budget stopped it (None, "time", "memory"), the last progress report or
+    None, and the most memory the checker held in GB (0 if never measured)."""
     lines, seen, seen_at = [], [], []  # seen: (depth, generated, distinct, left) per progress report, and when
 
     def read():
@@ -360,7 +431,8 @@ def pump(proc):
 
     reader = threading.Thread(target=read, daemon=True)
     reader.start()
-    start, due, shown, printed, stopped = time.monotonic(), OPT["progress"], None, 0, False
+    start, due, printed, stopped = time.monotonic(), OPT["progress"], 0, None
+    measure_at, rss, peak = 0.0, None, 0.0
     while True:
         try:
             proc.wait(timeout=0.5)
@@ -368,8 +440,18 @@ def pump(proc):
         except subprocess.TimeoutExpired:
             pass
         ran = time.monotonic() - start
+        if ran >= measure_at:  # memory can rise by gigabytes within a minute, so measure every two seconds
+            measure_at, rss = ran + 2, group_gb(proc.pid)
+            peak = max(peak, rss or 0.0)
+            if OPT["mem"] and rss is None and not peak and ran >= 4:
+                print("memory: cannot measure the checker's memory here (ps), so --mem-budget is not enforced",
+                      file=sys.stderr, flush=True)
+                measure_at = float("inf")
         if OPT["budget"] and ran > OPT["budget"]:
-            stopped = True
+            stopped = "time"
+        elif OPT["mem"] and rss and rss > OPT["mem"]:
+            stopped = "memory"
+        if stopped:
             stop(proc)
             try:
                 proc.wait(timeout=10)
@@ -383,17 +465,16 @@ def pump(proc):
         if OPT["progress"] and ran >= OPT["progress"] and (len(seen) > printed or ran >= due):
             due = ran + 1.5 * OPT["progress"]
             took = f"{int(ran) // 60}m{int(ran) % 60:02d}s"
+            held = f", rss {rss:.1f} GB" if rss else ""
             if seen:
-                fresh, printed, (depth, _, distinct, left) = len(seen) > printed, len(seen), seen[-1]
-                trend = "" if shown is None or not fresh else \
-                    " (growing)" if left > shown else " (shrinking)" if left < shown else " (flat)"
-                shown, age = left, int(time.monotonic() - seen_at[-1])
-                print(f"progress: {took}  {distinct:,} distinct, {left:,} on queue{trend}, depth {depth}"
+                printed, (depth, _, distinct, left) = len(seen), seen[-1]
+                age = int(time.monotonic() - seen_at[-1])
+                print(f"progress: {took}  {distinct:,} distinct, {left:,} on queue, depth {depth}{held}"
                       + (f" (count from {age}s ago)" if age >= 5 else ""), file=sys.stderr, flush=True)
             else:
-                print(f"progress: {took}  no state count yet", file=sys.stderr, flush=True)
+                print(f"progress: {took}  no state count yet{held}", file=sys.stderr, flush=True)
     reader.join(timeout=5)
-    return "".join(lines), stopped, seen[-1] if seen else None
+    return "".join(lines), stopped, seen[-1] if seen else None, peak
 
 
 def run_checker(spec, cfg, workers, extra, salt=""):
@@ -409,6 +490,7 @@ def run_checker(spec, cfg, workers, extra, salt=""):
         RUN.setdefault("cached", True)
     else:
         RUN["cached"] = False  # one real search makes the whole call a search
+        mem_budget()  # before the checker starts: a bad TLA_MODEL_MEM_BUDGET must not leave it running
         with machine_slot():
             cmd = [checker()[0], "-tool", "-workers", workers, "-config", str(cfg), *extra, spec.name]
             start = time.monotonic()
@@ -416,20 +498,29 @@ def run_checker(spec, cfg, workers, extra, salt=""):
                                     start_new_session=True)
             LIVE.update(proc=proc, distinct=None)
             try:
-                out, stopped, last = pump(proc)
+                out, stopped, last, peak = pump(proc)
             finally:
                 LIVE["proc"] = None
             secs = time.monotonic() - start
+        if peak:
+            RUN["rss"] = max(RUN.get("rss", 0), round(peak, 1))
         r = parse(out, proc.returncode)
         r["own"], r["elsewhere"] = own_modules(spec, r)
         if stopped:
-            r["kind"], r["violated"], r["trace"] = "budget", None, []
+            r["kind"], r["violated"], r["trace"], r["stopped"] = "budget", None, [], stopped
+            RUN["stopped"] = stopped
             if last:
                 r["depth"], r["generated"], r["distinct"], r["left"] = last
-            reached = f"{r['distinct']:,} distinct states, {r['left']:,} on queue" if last else "no state count yet"
-            r["errors"] = [f"the search did not finish within the {OPT['budget']}s budget ({reached}); nothing was "
-                           "verified. Shrink a bound or add SYMMETRY, or rerun in the background with a larger "
-                           "--budget (0 = no limit)"]
+            reached = f"{r['distinct']:,} distinct states, {r['left']:,} on queue, depth {r['depth']}" \
+                if last else "no state count yet"
+            if stopped == "time":
+                r["errors"] = [f"the search did not finish within the {OPT['budget']}s budget ({reached}); nothing "
+                               "was verified. Shrink a bound or add SYMMETRY, or rerun in the background with a "
+                               "larger --budget (0 = no limit)"]
+            else:
+                r["errors"] = [f"the checker held {peak:.1f} GB, over its {OPT['mem']:g} GB memory budget ({reached}); "
+                               "nothing was verified. Shrink a bound or split the faults across cfgs; raise "
+                               "--mem-budget (0 = no limit) only if that memory is free"]
         keep_result(spec, kept_at, r, secs)
     shas = "".join(code_sha(spec.parent / m) for m in r["own"])
     RUN.setdefault("key", hashlib.sha256((kept_at.stem + shas).encode()).hexdigest()[:8])
@@ -478,6 +569,8 @@ def parse(out, code):
 
 def summarize(r, cfg):
     status = r["kind"] or ("clean (simulation, not exhaustive)" if r["simulated"] else "clean")
+    if r["kind"] == "budget":
+        status = f"budget ({r['stopped']})"
     target = f" ({r['violated']})" if r["violated"] else ""
     print(f"result: {status}{target}   cfg: {cfg.name}   exit: {r['exit']}")
     if r.get("cached"):
@@ -505,6 +598,11 @@ def note(r, verdict):
 def check(a):
     r, cfg = run_checker(a.spec, a.config, a.workers, a.tlc_args)
     summarize(r, cfg)
+    loaded = {Path(a.spec).resolve().parent / n for n in r["modules"]} | {Path(p) for p in r["parsed"]}
+    if loaded and r["kind"] not in ("parse", "error"):
+        if stray := undeclared(cfg, loaded):
+            print(f"warning: {cfg.name} assigns {', '.join(stray)}, which no module this search loaded declares or "
+                  "defines; the checker ignored it (a cfg written for an older spec?)")
     note(r, r["kind"] or ("simulated" if r["simulated"] else "clean"))
     if r["kind"] in ("safety", "deadlock", "liveness", "assumption"):
         sys.exit(1)
@@ -639,8 +737,7 @@ def trace(a):
     if not src.is_file() or not cfg.is_file():
         die(f"not found: {src if not src.is_file() else cfg}")
     constants = " ".join(cfg_section(cfg, "CONSTANT", "CONSTANTS"))
-    bare = re.sub(r'"[^"]*"', '""', constants)  # keep the quotes: an empty value would pair `=` with the next name
-    declared = set(re.findall(r"(\w+)\s*(?:=|<-)", bare))
+    bare, declared = cfg_constants(cfg)
     # Model values are the names assigned with `=`. The spec knows only its own constants, so declare the rest.
     assigned = " ".join(re.findall(r"=\s*(\w+|\{[^=]*\})", bare))
     models = set(re.findall(r"\b[A-Za-z_]\w*", assigned)) - {"TRUE", "FALSE"}
@@ -748,12 +845,161 @@ def lint(paths):
             findings.append(f"{d}: no cfg checks a temporal property; give each 'must eventually' requirement a "
                             "liveness cfg, or say in the report why there is none")
         findings += [f"{c}: SYMMETRY in a liveness cfg" for c in live if cfg_section(c, "SYMMETRY")]
+        beside = sorted({*d.glob("*.tla"), *(g for c in group for g in c.parent.glob("*.tla"))})
+        for c in group:
+            if beside and (stray := undeclared(c, beside)):
+                findings.append(f"{c}: assigns {', '.join(stray)}, which no module beside it declares or defines; "
+                                "the checker ignores it (a cfg written for an older spec?)")
     for line in findings + ["note: " + n for n in notes]:
         print(line)
     print(f"lint: {len(findings)} finding(s), {len(tlas)} spec(s), {len(cfgs)} cfg(s)")
     RUN.update(verdict="findings" if findings else "clean")
     if findings:
         sys.exit(1)
+
+
+TLA_KEYWORDS = {"TRUE", "FALSE", "UNCHANGED", "ENABLED", "SUBSET", "UNION", "DOMAIN", "EXCEPT", "CHOOSE", "IF",
+                "THEN", "ELSE", "CASE", "OTHER", "LET", "IN", "LAMBDA", "BOOLEAN", "STRING", "INSTANCE", "WITH"}
+IDENT = re.compile(r"\b([A-Za-z_]\w*)\b")
+
+
+def spec_modules(spec):
+    """The spec's module, then the modules beside it that it EXTENDS or INSTANCEs, breadth first."""
+    out: list[Path] = []
+    todo = [Path(spec).resolve()]
+    while todo:
+        f = todo.pop(0)
+        if f in out or not f.is_file():
+            continue
+        out.append(f)
+        code = code_text(f.read_text())
+        names = [n for m in re.finditer(r"^EXTENDS\s+(.*)$", code, re.M) for n in re.split(r"[\s,]+", m[1]) if n]
+        todo += [f.parent / f"{n}.tla" for n in names + re.findall(r"\bINSTANCE\s+(\w+)", code)]
+    return out
+
+
+def top_defs(spec):
+    """Top-level operator definitions, name -> body; the first module in load order wins a clash."""
+    out: dict[str, str] = {}
+    for f in spec_modules(spec):
+        cur, body = None, []
+        for line in code_text(f.read_text()).splitlines() + ["===="]:
+            m = re.match(r"^([A-Za-z_]\w*)(\([^)]*\))?\s*==(.*)$", line)
+            if m or (line and not line[0].isspace()):
+                if cur:
+                    out.setdefault(cur, "\n".join(body))
+                cur, body = (m[1], [m[3]]) if m else (None, [])
+            elif cur:
+                body.append(line)
+    return out
+
+
+def next_relation(cfg, d):
+    """The cfg's NEXT, or the N of the [][N]_vars its SPECIFICATION reaches through other definitions."""
+    if named := cfg_section(cfg, "NEXT"):
+        return named[0]
+    todo, seen = (cfg_section(cfg, "SPECIFICATION") or ["Spec"])[:1], set()
+    while todo:
+        name = todo.pop(0)
+        seen.add(name)
+        if m := re.search(r"\[\]\[\s*(\w+)\s*\]_", d.get(name, "")):
+            return m[1]
+        todo += [n for n in IDENT.findall(d.get(name, "")) if n in d and n not in seen]
+    die(f"{Path(cfg).name}: no NEXT, and no [][Next]_vars under its SPECIFICATION")
+
+
+def leaves(name, d, seen=frozenset()):
+    """The actions a next-state relation chooses among: the operators it names, followed through operators
+    that only choose among others (no prime, no conjunction, no UNCHANGED)."""
+    body, names = d[name], []
+    for m in IDENT.finditer(body):
+        n = m[1]
+        if n in TLA_KEYWORDS or n not in d or n in seen or body[:m.start()].rstrip().endswith("\\in") or n in names:
+            continue
+        names.append(n)
+    out: list[str] = []
+    for n in names:
+        dispatch = "'" not in d[n] and "/\\" not in d[n] and "UNCHANGED" not in d[n]
+        if dispatch and any(k in d and k != n for k in IDENT.findall(d[n])):
+            out += leaves(n, d, seen | {name})
+        else:
+            out.append(n)
+    return list(dict.fromkeys(out))
+
+
+def fired(a):
+    """Which actions the kept traces of the given cfgs fire: everystate reports no action coverage."""
+    spec = Path(a.spec).resolve()
+    d = top_defs(spec)
+    listed: list[str] = []
+    counts: dict[str, int] = {}
+    traces, missing = 0, []
+    for c in a.config:
+        cfg = Path(c).resolve()
+        if not cfg.is_file():
+            die(f"config not found: {cfg}")
+        nxt = next_relation(cfg, d)
+        if nxt not in d:
+            die(f"{cfg.name}: its next-state relation {nxt} is not defined in {spec.name} or the modules beside it")
+        listed += [n for n in leaves(nxt, d) if n not in listed]
+        r = cached_result(spec, result_file(spec, cfg, a.workers, a.tlc_args))
+        if r is None:
+            missing.append(cfg.name)
+            continue
+        steps = {m[1] for e in r["trace"] if (m := re.match(r"\d+: <(\w+)", e)) and m[1] != "Initial"}
+        traces += bool(steps)
+        for n in steps:
+            counts[n] = counts.get(n, 0) + 1
+    unwitnessed = [n for n in listed if not counts.get(n)]
+    print(f"fired: {spec.name}: {len(listed) - len(unwitnessed)} of {len(listed)} actions in {traces} trace(s) "
+          f"of {len(a.config) - len(missing)} kept result(s)")
+    for n in listed:
+        print(f"  {n:<{max(map(len, listed))}}  {counts.get(n, 0)}")
+    print("unwitnessed: " + (", ".join(unwitnessed) or "none"))
+    RUN.update(verdict="unwitnessed" if unwitnessed else "all")
+    if other := sorted(set(counts) - set(listed)):  # the list missed an action, so "unwitnessed" cannot be trusted
+        RUN["verdict"] = "list-error"
+        print(f"error: traces fire {', '.join(other)}, missing from the next-state list read from the spec")
+        sys.exit(1)
+    if missing:
+        RUN["verdict"] = "not-searched"
+        print(f"not searched: {', '.join(missing)}: no kept result for the current code; run check on it with the "
+              "same --workers and --tlc-args")
+        sys.exit(3)
+
+
+def runs_path():
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "tla-model" / "runs.jsonl"
+
+
+def session_hash():
+    sid = os.environ.get("TLA_MODEL_SESSION") or os.environ.get("CLAUDE_CODE_SESSION_ID")
+    return hashlib.sha256(sid.encode()).hexdigest()[:8] if sid else None
+
+
+def step_reminder():
+    """Once per 50 calls of a session with no `step` row since: the steps tlc.py cannot see go unrecorded."""
+    sid = session_hash()
+    if not sid:
+        return
+    try:
+        with open(runs_path(), "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 262144))
+            tail = f.read().decode("utf-8", "replace").splitlines()[1 if f.tell() > 262144 else 0:]
+    except OSError:
+        return
+    calls = 0
+    for line in reversed(tail):
+        with contextlib.suppress(ValueError, AttributeError):
+            row = json.loads(line)
+            if row.get("session") == sid:
+                if row.get("cmd") == "step":
+                    break
+                calls += 1
+    if calls and calls % 50 == 0:
+        print(f"step log: {calls} calls since this session's last `tlc.py step` row. Steps 3-5 are read from these "
+              "calls; record steps 1, 6, 7 and 8 with `tlc.py step N changed|none|skipped` as each ends", file=sys.stderr)
 
 
 def main():
@@ -771,6 +1017,9 @@ def main():
                        help="stop a search that has not finished (default $TLA_MODEL_BUDGET, else 900; 0 = no limit)")
         s.add_argument("--progress", type=int, default=60, metavar="SECS",
                        help="print a progress line on stderr this often (default 60; 0 = never)")
+        s.add_argument("--mem-budget", type=float, metavar="GB",
+                       help="stop a search whose checker holds more (default $TLA_MODEL_MEM_BUDGET, else 80%% of "
+                            "physical memory / TLA_MODEL_SLOTS; 0 = no limit)")
         s.add_argument("--fresh", action="store_true", help="search even when an identical run's result is kept")
         s.add_argument("--tlc-args", nargs=argparse.REMAINDER, default=[],
                        help="remaining args go to everystate verbatim (TLC's flags), e.g. --tlc-args -simulate num=1000 -depth 50")
@@ -784,6 +1033,11 @@ def main():
     t.add_argument("log", help="JSON Lines, one object per step")
     t.add_argument("--init", default="Init", help="the spec's initial predicate (default Init)")
     t.add_argument("--next", default="Next", help="the spec's next-state relation (default Next)")
+    f = sub.add_parser("fired", help="list each action and how many kept traces of the cfgs fire it")
+    f.add_argument("spec")
+    f.add_argument("-c", "--config", action="append", required=True, help="a cfg whose kept result to read; repeat")
+    f.add_argument("--workers", default="auto", help="as given to check (default auto)")
+    f.add_argument("--tlc-args", nargs=argparse.REMAINDER, default=[], help="as given to check")
     st = sub.add_parser("step", help="record what a loop step did: changed, none, or skipped")
     st.add_argument("n", type=int, choices=range(1, 9), metavar="N", help="loop step, 1-8")
     st.add_argument("effect", choices=("changed", "none", "skipped"))
@@ -794,7 +1048,7 @@ def main():
         if not env.isdigit():
             p.error(f"TLA_MODEL_BUDGET={env}: not a number of seconds")
         budget = int(env)
-    OPT.update(budget=budget, progress=getattr(a, "progress", 60),
+    OPT.update(budget=budget, progress=getattr(a, "progress", 60), mem=getattr(a, "mem_budget", None),
                fresh=getattr(a, "fresh", False) or bool(os.environ.get("TLA_MODEL_FRESH")))
     for sig in (signal.SIGTERM, signal.SIGINT, getattr(signal, "SIGHUP", signal.SIGTERM)):
         signal.signal(sig, interrupted)
@@ -804,9 +1058,11 @@ def main():
         RUN["effort"] = hashlib.sha256(str(where).encode()).hexdigest()[:8]
     if a.cmd == "mutant":
         a.old, a.new = a.replace
+    if a.cmd in ("check", "mutant"):
+        step_reminder()
     run = {"lint": lambda: lint(a.paths),
            "translate": lambda: translate(a.spec), "mutant": lambda: mutant(a),
-           "trace": lambda: trace(a), "check": lambda: check(a),
+           "trace": lambda: trace(a), "check": lambda: check(a), "fired": lambda: fired(a),
            "step": lambda: RUN.update(step=a.n, verdict=a.effect)}[a.cmd]
     start, code = time.monotonic(), 1  # an uncaught exception exits 1
     try:
@@ -816,7 +1072,11 @@ def main():
         code = e.code if isinstance(e.code, int) else 1
         raise
     finally:
-        record(a.cmd, code, time.monotonic() - start)
+        kept = record(a.cmd, code, time.monotonic() - start)
+        if a.cmd == "step":  # the only output of the call: say whether the row was written
+            print(f"step {a.n}: {a.effect}, " + (f"recorded in {runs_path()}" if kept else
+                  f"NOT recorded: cannot write {runs_path()}") + ("" if session_hash() else
+                  "; no session id (set TLA_MODEL_SESSION), so this row joins no session"))
 
 
 def interrupted(signum, _frame):
@@ -829,19 +1089,19 @@ def interrupted(signum, _frame):
     sys.exit(3)
 
 
-def record(cmd, code, secs):
-    """Append this run to the local log. Logging never changes the output or the exit code."""
-    sid = os.environ.get("TLA_MODEL_SESSION") or os.environ.get("CLAUDE_CODE_SESSION_ID")
+def record(cmd, code, secs) -> bool:
+    """Append this run to the local log; False if it could not. Logging never changes the exit code."""
     row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": cmd, "exit": code,
-           "session": hashlib.sha256(sid.encode()).hexdigest()[:8] if sid else None,
+           "session": session_hash(),
            "verdict": None, "everystate": None, "distinct": None, "fired": None, **RUN, "secs": round(secs, 1)}
-    path = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "tla-model" / "runs.jsonl"
+    path = runs_path()
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as f:  # one short line, one append write
             f.write(json.dumps(row) + "\n")
     except OSError:
-        pass
+        return False
+    return True
 
 
 if __name__ == "__main__":

@@ -44,7 +44,7 @@ expect 3 'No such file' 'unwritable run log changes neither output nor exit' -- 
 
 # Tracer fields decide what the skill keeps: a step's effect, the cfg's shape (MiniLock.cfg: three
 # invariants, deadlock on), the bundled-example flag, and a session hash that never holds the raw id.
-env TLA_MODEL_SESSION=sess-5c1e "$tlc" step 3 changed
+expect 0 '^step 3: changed, recorded in ' 'step says the row was written' -- env TLA_MODEL_SESSION=sess-5c1e "$tlc" step 3 changed
 expect 0 '^lines=2 cmd=step step=3 verdict=changed session=[0-9a-f]{8}$' 'step row' -- last_run cmd step verdict session
 expect 0 absent 'run record holds no raw session id' -- lacks sess-5c1e
 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >/dev/null 2>&1
@@ -75,6 +75,14 @@ expect 1 'no cfg checks a temporal property' 'lint: a directory with no liveness
 expect 1 '1 spec\(s\)' 'lint: hidden directories below the root are skipped' -- "$tlc" lint "$work/lint"
 printf 'Next == x\x27 = x\nSpec == Init /\\ [][Next]_x\n' >"$work/lint/B.tla"
 expect 1 'note: .*B.tla: no fairness here' 'lint: a spec no module gives fairness is noted' -- "$tlc" lint "$work/lint"
+# A cfg written for an older spec assigns a constant the spec no longer declares; the checker ignores it.
+mkdir "$work/stray"; cp "$ex"/MiniLock.* "$work/stray/"
+printf 'CONSTANTS\n  Clients = {c1, c2}\n  None = None\n  Consistency <- TypeOK\nINVARIANT Mutex\n' >"$work/stray/Sub.cfg"
+printf 'CONSTANTS\n  Clients = {c1, c2}\n  None = None\n  MaxRetries = 3\nINVARIANT Mutex\n' >"$work/stray/Old.cfg"
+expect 1 'Old.cfg: assigns MaxRetries, which no module beside it declares' 'lint: a cfg constant no module declares' -- \
+  "$tlc" lint "$work/stray"
+expect 0 '^absent$' 'lint: substituting a defined operator is not a stray constant' -- \
+  bash -c '"$1" lint "$2" | grep -q "Sub.cfg: assigns" && echo present || echo absent' _ "$tlc" "$work/stray"
 
 if ! "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >"$work/out" 2>&1; then
   if grep -qE 'everystate not found' "$work/out"; then
@@ -257,6 +265,40 @@ keep_dead >/dev/null 2>&1
 expect 1 '^cached: ' 'kept violation keeps its exit code' -- keep_dead
 expect 1 '^trace \([0-9]+ states\):' 'kept violation keeps its trace' -- keep_dead
 
+# check names a cfg constant that no loaded module declares; the result itself is unchanged.
+expect 0 'warning: Old.cfg assigns MaxRetries, which no module this search loaded declares' \
+  'check warns about a stray cfg constant' -- "$tlc" check "$work/stray/MiniLock.tla" -c "$work/stray/Old.cfg"
+
+# fired reads kept results. The deadlocking copy's kept trace fires both of its actions.
+expect 0 'fired: MiniLock.tla: 2 of 2 actions in 1 trace\(s\) of 1 kept result' 'fired counts a kept trace' -- \
+  "$tlc" fired "$work/MiniLock.tla" -c "$work/MiniLock.cfg"
+# A trace action the list lacks means the list is wrong, so "unwitnessed" cannot be trusted.
+python3 -c 'import glob, json, sys
+for f in glob.glob(sys.argv[1] + "/tla-model/results/*.json"):
+    k = json.load(open(f))
+    if any("<Grant(" in s for s in k["result"]["trace"]):
+        k["result"]["trace"] = [s.replace("<Grant(", "<Bogus(") for s in k["result"]["trace"]]
+        json.dump(k, open(f, "w"))' "$XDG_CACHE_HOME"
+expect 1 'traces fire Bogus, missing from the next-state list' 'fired fails when a trace action is not listed' -- \
+  "$tlc" fired "$work/MiniLock.tla" -c "$work/MiniLock.cfg"
+# A clean run keeps no trace, so all three of the example's actions are unwitnessed. One result is kept
+# per spec name and cfg text, and the copies above share the example's, so search it again first.
+"$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >/dev/null 2>&1
+expect 0 '^unwitnessed: Request, Grant, Release$' 'fired names actions no trace fires' -- \
+  "$tlc" fired "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+printf 'CONSTANTS\n  Clients = {c1, c2}\n  None = None\nINVARIANT TypeOK\n' >"$work/stray/Fresh.cfg"
+expect 3 'not searched: Fresh.cfg' 'fired refuses a cfg with no kept result' -- \
+  "$tlc" fired "$work/stray/MiniLock.tla" -c "$work/stray/Fresh.cfg"
+
+# Steps 3-5 are read from the calls; after 50 calls of a session with no step row, check reminds once.
+sess=remind-5e7a
+hash=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest()[:8])' "$sess")
+for _ in $(seq 50); do printf '{"cmd": "check", "session": "%s"}\n' "$hash" >>"$runs"; done
+expect 0 '^step log: 50 calls since' 'the 51st call of a session with no step row reminds' -- \
+  env TLA_MODEL_SESSION=$sess "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
+expect 0 '^absent$' 'and only once' -- bash -c 'env TLA_MODEL_SESSION="$1" "$2" check "$3" -c "$4" 2>&1 | grep -q "^step log:" && echo present || echo absent' \
+  _ "$sess" "$tlc" "$ex/MiniLock.tla" "$ex/MiniLock.cfg"
+
 # A search with no end: the budget stops it, says nothing was verified, and records how far it got.
 mkdir "$work/inf"
 printf -- '---- MODULE Inf ----\nEXTENDS Naturals\nVARIABLE x\nInit == x = 0\nNext == x%s = x + 1\n====\n' "'" >"$work/inf/Inf.tla"
@@ -269,7 +311,14 @@ expect 0 '^gone$' 'a budget stop ends the checker process' -- left
 expect 0 ' exit=3 verdict=budget cached=False' 'budget stop recorded' -- last_run exit verdict cached
 expect 3 'did not finish within the 3s budget' 'a budget stop is not kept as a result' -- inf --budget 3
 expect 3 '^progress: 0m0[1-3]s ' 'progress goes to stderr while a search runs' -- inf --budget 3 --progress 1
+expect 3 '^progress: .*rss [0-9]+\.[0-9] GB' 'a progress line shows the memory the checker holds' -- inf --budget 3 --progress 1
 expect 3 'did not finish within the 2s budget' 'TLA_MODEL_BUDGET sets the default budget' -- env TLA_MODEL_BUDGET=2 "$tlc" check "$work/inf/Inf.tla" -c "$work/inf/Inf.cfg"
+# A memory budget below what the checker holds at start stops it at the first measurement.
+expect 3 'result: budget \(memory\)' 'the memory budget stops a search' -- inf --mem-budget 0.01 --budget 20
+expect 0 ' exit=3 verdict=budget stopped=memory rss=[0-9.]+' 'a memory stop is recorded' -- last_run exit verdict stopped rss
+expect 0 '^gone$' 'a memory stop ends the checker process' -- left
+expect 3 'result: budget \(memory\)' 'TLA_MODEL_MEM_BUDGET sets the default memory budget' -- \
+  env TLA_MODEL_MEM_BUDGET=0.01 "$tlc" check "$work/inf/Inf.tla" -c "$work/inf/Inf.cfg" --budget 20
 
 # One search at a time: a second call waits for the first and says so; TLA_MODEL_NO_QUEUE runs beside it.
 inf --budget 6 >/dev/null 2>&1 &
