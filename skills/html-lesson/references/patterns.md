@@ -38,6 +38,13 @@ Copy the model, script, markup, and hook together. Try both slider endpoints and
 leave and return to the scene. The number gate only sees the default: check interactive values against the model too.
 Use this pattern when the learner benefits from a counterfactual, not merely to add a control.
 
+`fmodel` is the method shape: the live sentence updates, the subtitle does not, and the narration stays true at every
+setting. When the brief says `Kind: argument`, copy that shape and add what the gallery scene leaves out. The controls
+are only the assumptions, each labeled measured or assumed. The conclusion sentence is that function's text, the way `capitalModel` feeds `#capital-result`, so it
+changes with the drag, while the subtitle stays on the baseline. Put the function in a disclosure: inputs, which are
+measured, which are assumed, and where the baseline claim stops. Crossing the cost-of-capital line is the boundary the
+sentence has to name. See **Reactive argument** in `references/authoring.md`.
+
 ## By domain
 
 **Finance.** Start from a reported figure and derive down a table to the ratio. Put the hurdle (cost of capital, the

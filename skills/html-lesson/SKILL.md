@@ -37,6 +37,13 @@ author. Whether the lesson says what the source says is judged by a second reade
 and that proves nothing about the sentence. A lesson that drops a condition teaches the wrong rule, so every scene's
 row in the scene map says what it leaves out.
 
+## When the source argues a number
+
+Decide this while filling the brief, and write it as `Kind:` in `outline.md`. The source is an **argument** when its
+conclusion changes if an assumption changes: a fee, a rate, a share, a threshold. Follow **Reactive argument** in
+`references/authoring.md`. A source that teaches a method stays on fixed subtitles and the `fmodel` pattern. Narration
+and `video` speak the author's baseline in either case.
+
 ## Order of work
 
 1. **Read, then ask**, as above. Extract source text in scratch space if needed; retain page or section locators.
@@ -45,7 +52,8 @@ row in the scene map says what it leaves out.
    writing any beat. Follow the source's argument, not its table of contents; examples illustrate it, never replace it.
    `init DIR --gallery` gives the working pattern gallery (finance, RL, distributed systems) to copy from.
 3. **Pilot the hardest scene** before expanding the lesson: its beats, data, markup, and hooks. Run `check`, take shots
-   of all its beats, and inspect them. Exercise any controls. See the pilot procedure in `references/authoring.md`.
+   of all its beats, and inspect them. Exercise any controls, and for an argument each endpoint and each stated
+   boundary. See the pilot procedure in `references/authoring.md`.
 4. **`data.js`**: numbers come from here, through `V` for fixed text or a pure model for interactive results.
    Nothing numeric is typed twice, and no code, state or trace either: quoted code is copied from `source.txt`.
    Claims that depend on a computed or simulated result get a `throw` when they stop holding.

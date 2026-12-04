@@ -190,6 +190,16 @@ actions nominalized and passive (*failure*, *is left unengaged*) while reassurin
 first person? "Our choice of subjects determines not just whether our writing is clear but also
 whether it is honest or deceptive." Do not flag kindness in bad news.
 
+### Argument models
+
+Not from the three sources above. Bret Victor, "Explorable Explanations" (worrydream.com, 2011;
+postscript 2024): an argument's assertions sit on a model the reader can see, and the reader
+rebuts by changing the assumptions. The skill's check is narrower. On an argument draft only,
+flag a conclusion that depends on a number the reader can neither move nor see stated as an
+assumption, and an interactive figure that changes no sentence. A stated assumption beside the
+number satisfies the check. Do not ask a how-to or a bug hunt to grow a model, and do not treat
+a measured trace the reader cannot edit as a missing widget.
+
 ## Voice
 
 - AI-sounding text (10 posts). "The mean of all opinions. Uncontrasting." Survey of 668

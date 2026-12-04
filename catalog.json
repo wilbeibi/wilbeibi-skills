@@ -67,12 +67,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "60f21c10c622d432633f13b9bde0f2d11503f6c5b062ca51ac2d9c9d68d21ac9",
+          "sha256": "a6f4daa7a38fc22830a1a37a7721dc06b57e66e2944735dd68cbaaebd75ca0f3",
           "executable": false
         },
         {
           "path": "references/REFERENCE.md",
-          "sha256": "8b33f95ba58e06cafdeabbe79e71e4a2c222f6a56c106f3c9b4e31e5761321dc",
+          "sha256": "d3adf547ea7e7158c360bce95d1528d81a46cb4533221a11141949fabcb778f8",
           "executable": false
         }
       ]
@@ -326,7 +326,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "359ae0ee34e763fe2c0b20f22e1a1b94e5355b6ee62577d51acf329decfe3835",
+          "sha256": "fa1aae71ae4a2df84d8b5f72aa0d7cbc4920cd6c0f5ffc72d5fff3b3e9f07246",
           "executable": false
         },
         {
@@ -381,7 +381,7 @@
         },
         {
           "path": "assets/starter/outline.md",
-          "sha256": "0b2c9d6c329988ee3952cee96fafe4703bd9bb0c39a2fd4d76c0833cc1b510a6",
+          "sha256": "fbad5fecff85f73901c8347bc61fc6e7ada72b919f6efda370fd1319e8ebf0e3",
           "executable": false
         },
         {
@@ -401,7 +401,7 @@
         },
         {
           "path": "references/authoring.md",
-          "sha256": "c24939f1abec8819870f5971d676e78c699d4ac34a7963880f076d9bbc2362da",
+          "sha256": "ba9ca9e7ee5abb6b5f939e3fa68f30c5df89afdc98a9357a8298feca07deba0c",
           "executable": false
         },
         {
@@ -411,7 +411,7 @@
         },
         {
           "path": "references/patterns.md",
-          "sha256": "b5509971378385edcd280025ba9ae5dd87d6f50e5d9a3ff7b20a8b773f0f3481",
+          "sha256": "0b0c6db99386440d1211e671c2f77af79f69d35e7667922ede4d428fc4f081f0",
           "executable": false
         },
         {
@@ -474,17 +474,17 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "289a7f9c50cc507c60c28b92d5a3dc0b2df478ca466a1eda61802fe011cf8f89",
+          "sha256": "0b6c9534d7a89c2fd1d04202abf88c7091804282091c37fbd955ed38f54db238",
           "executable": false
         },
         {
           "path": "references/bbtree-case.md",
-          "sha256": "66e4d4699932964851ffd03c85316ce393984aa090fa5500e9a45c1d6567c717",
+          "sha256": "078a8d2e853510cf3154a3396d1ef49402aba6bd558b238cec2bb45191a1ae1e",
           "executable": false
         },
         {
           "path": "references/implementation.md",
-          "sha256": "abfd8aec6e188a81184b206996019e071d470dd225a015b8a70e548af8bd2c07",
+          "sha256": "4d037ab8d475e52aae2039e2549bd913fa222b143d9ed288a7bf9cfff715a54c",
           "executable": false
         }
       ]
@@ -716,7 +716,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "037be2cf8995d5daa134fda0a5844b8a51682bb986674f856453b8d44a4460a9",
+          "sha256": "16a101be3a91d294bdbc2d840caa6a06deb619be3889ff13641420faa0026fef",
           "executable": false
         }
       ]
@@ -773,7 +773,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "914cf42442ebb8e30bb9d15d0bfba4e1550bc67a73baed66d7941291235b8a93",
+          "sha256": "c55b50b2ab02750fcda8b35737ba6d49facb99b6e940021755c292edca329678",
           "executable": false
         }
       ]
