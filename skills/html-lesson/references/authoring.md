@@ -13,6 +13,9 @@ skeleton) before writing any beat:
 - **The viewer:** who they are, what they can already explain or use, and the evidence for that starting point.
   Separate confirmed knowledge, mere familiarity with a term, and assumptions about their background.
   Reuse the user's context; ask only when an uncertain prerequisite would change the explanation.
+- **Kind:** `method` or `argument`, written in the brief. An argument is a conclusion that changes if an assumption
+  changes (a fee, a rate, a share, a threshold). A method teaches a procedure. `argument` follows **Reactive argument**
+  below; `method` keeps fixed subtitles.
 - **The opening problem**, and **the point in one line**: the answer the lesson arrives at.
 - What they can do afterward; focus, exclusions, length/depth, language and narration when established.
 - **The scene map**, one row per scene:
@@ -225,6 +228,26 @@ when it introduces a new layout or interaction risk.
 - Check interactive outcomes separately: `check` and `numbers` visit scripted defaults, not every control setting.
   Test boundaries and any threshold in the model; verify the displayed result agrees. Keep fixed narration valid
   across choices, and reset exploratory inputs on beat entry so seeking remains reproducible.
+
+## Reactive argument
+
+For `Kind: argument` only. A method lesson does not grow this. The page still reads if nobody touches a control: it
+opens on the author's baseline, and the subtitle states that baseline.
+
+- The controls are the assumptions the conclusion depends on, and no others. Label each measured or assumed. One pure
+  function in `data.js` returns the picture and the conclusion sentence together.
+- That sentence is the function's text at every setting, including the baseline, so a drag changes the claim. The
+  subtitle does not change: narration, `say`, and `video` speak only the baseline. A reset returns the controls there.
+- The same function is on the page, in a disclosure the reader can open: the inputs, which are measured, which are
+  assumed, and the condition where the baseline claim stops holding. A `throw` in `data.js` guards that condition for
+  the narrated claim.
+- When a drag crosses a boundary the author stated, the conclusion sentence says so at that setting.
+- At the eyes gate, set every control to each endpoint and each stated boundary. The sentence and the picture come
+  from the same return value. `numbers` still sees only the scripted baseline; an endpoint numeral needs a
+  `numbers.allow` row, or a value already in `source.txt`.
+
+A control that moves a picture while the conclusion sentence stays put is a teaching widget. On an argument, delete
+the control or render the sentence from the model.
 
 ## Revisions
 

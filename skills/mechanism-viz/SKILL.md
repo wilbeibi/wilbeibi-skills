@@ -37,7 +37,11 @@ a mechanism that is mostly about ordering, the time-axis slot carries the explan
 2. **Write the post skeleton.**
    - *What can it do?* Open on the cost or failure the reader already hits and the measured payoff (with workload and
      scale named) before pitching the system's name, followed by the charts.
-   - *How it works.* The cost model, then the levers in ranked order. Each lever follows the same order:
+   - *How it works.* The cost model, then the levers in ranked order. The cost model is one pure function: unit prices
+     and the workload mix in, the lever ranking and the "worth it" sentence out, computed at the measured prices.
+     When a reader would challenge a price, that price is a control. Their sentence sits beside the measured one and
+     is labeled as theirs. The trace is not an input, and the figures do not re-time or grow events from the new
+     prices. Skip the controls when the post has no cost model. Each lever follows the same order:
      1. A toy thought experiment: the smallest case where the effect is countable, two alternatives side by
         side, one animation step per cost unit.
      2. How the lever applies to the real system.
@@ -48,13 +52,15 @@ a mechanism that is mostly about ordering, the time-axis slot carries the explan
    - *Reviewers.*
 
    Done when every lever has a toy figure and a result number, every number on screen traces to a data file, and the
-   headline payoff reads as one self-contained sentence a reader could paste into a team Slack with the link.
+   headline payoff reads as one self-contained sentence a reader could paste into a team Slack with the link. When
+   prices are editable, both sentences are return values of the cost function.
 3. **Draw the figures.** Each figure is one self-contained file. Motion either explains a step or enacts the
    measured quantity; nothing else moves. Done when reduced motion shows the complete final frame, and the
    legend defines the cost unit and what one step or turn is.
 4. **Build the explorer** when readers gain from choosing their own instance. Give it one screen at a stated
    viewport, the URL as full state with a deterministic seed, curated scenarios, and step and play controls.
-   Done when a copied link reproduces the same picture.
+   When the cost model is on the page, the URL includes the reader's prices, so a copied link opens that scenario.
+   Done when a copied link reproduces the same picture and, if prices are editable, the same two sentences.
 5. **Present the evidence.** Run `benchmark-checklist` on every claim. Highlight your own implementation in one
    color and keep the competitors in muted grey. Demote reference-only rows that have different semantics.
    Name the cells you lose. Compute the headline sentence from the data, not by hand. Done when the charts read
@@ -67,7 +73,9 @@ a mechanism that is mostly about ordering, the time-axis slot carries the explan
 
 - One instance at a time; never the whole system rendered at once.
 - Nothing drawn that the instrument cannot observe. A simulated duration, an inferred wait, or a modeled speedup
-  is out, or it is labeled illustrative.
+  is out, or it is labeled illustrative. A control never writes the trace, an offset, or a decision the system made.
+- The measured "worth it" sentence and the reader's sentence are both on screen when prices are editable, and only
+  the measured one is the post's claim.
 - Order is shown, not time, unless the time was measured.
 - Every animation passes the motion test in step 3; decorative transitions fail.
 - Text is at least 11 px, secondary text keeps 4.5:1 contrast, and touch targets on mobile are 44 px.

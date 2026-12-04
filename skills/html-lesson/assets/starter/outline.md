@@ -10,6 +10,7 @@ question beside the beat that opens its scene.
 - **Viewer:** TODO who they are and what they want this for.
 - **Already holds:** TODO what they can explain or use; evidence from their context. Mark assumed knowledge separately.
 - **Needs a bridge:** TODO unfamiliar ideas, and familiar terms whose meaning or connection is not yet established here.
+- **Kind:** TODO `method` or `argument`. Argument when the conclusion changes if an assumption changes (a fee, a rate, a share, a threshold); then references/authoring.md, Reactive argument. A method teaches a procedure and keeps fixed subtitles.
 - **Opening problem:** TODO the concrete situation, and why the obvious approach is not enough.
 - **The point in one line:** TODO the answer the lesson arrives at. The first scene says it.
 - **Chapter chain:** one line per chapter: its name in `script.js`, the question it answers, the answer it reaches.

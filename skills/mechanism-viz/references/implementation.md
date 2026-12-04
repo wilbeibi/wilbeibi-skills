@@ -55,6 +55,16 @@ index changes. bbtree measured about 2.6 ms per frame at full speed.
 - Keyboard: `/` search, `R` random, Space play, `,` and `.` single-step.
 - The post and the explorer share components; a panel in the post is the explorer's panel.
 
+## A cost model the reader can move
+
+When the post ranks levers by unit prices, those prices are inputs to one pure function. The ranking and both
+"worth it" sentences are its return value. The measured prices are the default; the reader's prices are the other
+call. Label the two sentences. Put the reader's prices in the URL with the rest of the explorer state.
+
+The trace playback does not read those prices. Order, offsets, and which branch was taken stay the recorded events.
+A price change that redraws a duration, inserts a wait, or reorders the instance is a simulated trace, which the
+gates reject.
+
 ## Chart motion that enacts the measurement
 
 Bars grow at one speed, so the faster implementation's bar lands first:

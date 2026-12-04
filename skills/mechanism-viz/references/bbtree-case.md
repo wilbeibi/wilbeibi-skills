@@ -21,7 +21,8 @@ minified bundle.
 |---|---|---|
 | One key's lookup | One instance: a request, message, transaction, job | |
 | 64-byte cache line, dots for lines read | The countable cost unit | |
-| Miss 100 ns, instruction 0.5 ns, coherence >100 ns | Unit prices that rank the levers | |
+| Miss 100 ns, instruction 0.5 ns, coherence >100 ns | Unit prices that rank the levers. Stated, not editable, in bbtree | |
+| — | Reader moves a unit price; the ranking and both sentences recompute; the trace stays recorded | |
 | Path cards / memory map / slot table | Structure / resource / state views, one shared hover | |
 | Fences and inline keys beside the node | Invariants, shown in place | |
 | `inspect` + `trace_many` with a no-op watch | Read-only trace from the real code, zero-cost | |

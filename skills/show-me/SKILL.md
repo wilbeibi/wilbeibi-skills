@@ -32,9 +32,10 @@ One view per question; two if a second genuinely adds an axis. Never all of them
 
 **Break down a commit.** Trace one input from its diff or tests through the parent and the new revision.
 Show where the outcomes first diverge. For a question about dependencies, connect the steps and label what
-each one enables. If changing an input or the order changes the result, let the reader try it and see
-both outcomes. In the save example below, toggle whether the content changed and show which version
-writes the content and invalidates the cache. On a follow-up, update the same explainer.
+each one enables. If one input or one ordering changes the result, give the reader that one control.
+The picture and one sentence both come from it, and the page still reads at the setting the author chose.
+In the save example below, toggle whether the content changed and show which version writes the content
+and invalidates the cache. On a follow-up, update the same explainer.
 
 Call tree — runtime order:
 
@@ -80,6 +81,10 @@ the above takes `diff` markers. Here, pseudocode:
 
 - Include only the calls, files, props, states, and boundaries this question needs. Elide the
   rest with `…`. Do not pad a view toward completeness.
+- An interactive example has one control, left at the author's setting so the page reads untouched.
+  The control rewrites one sentence and the picture from the same function. A second control is a
+  second question, which is a second view. A picture that moves while its sentence stays put is
+  unfinished: write the sentence, or drop the control.
 - Real paths, real names, real data. A tidy diagram with invented labels is worse than prose.
 - Show the whole block instead of a diff when most of it is new, when the omitted context
   hides ownership or order, or when the user needs something copyable.
