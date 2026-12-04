@@ -1,0 +1,67 @@
+skills/tla-model/BRIEF-TEMPLATE.md
+  s_57a640ab87e0df::t_b8aba68427424e 46
+  s_57a640ab87e0df::t_d61968166900a4 67-72
+skills/tla-model/REFERENCE.md
+  s_57a640ab87e0df::t_5850fafde026cd 53-54
+skills/tla-model/SKILL.md
+  s_57a640ab87e0df::t_c8872bfe7f40d0 55
+  s_57a640ab87e0df::t_99484a6016d278 47
+  s_57a640ab87e0df::t_59c30da31164f8 39
+  s_57a640ab87e0df::t_b4c22903c3d07a 21
+  s_57a640ab87e0df::t_5b3781c6fc94e0 27
+  s_57a640ab87e0df::t_f9386dbbcad5ab 50
+  s_57a640ab87e0df::t_f9d70f1a1b3aca 29
+  s_57a640ab87e0df::t_18214facced5e4 35
+  s_57a640ab87e0df::t_582c27deb9b15f 30
+skills/tla-model/scripts/test_tlc.sh
+  s_57a640ab87e0df::t_b95d9d9e55ccd7 268-294
+  s_57a640ab87e0df::t_f6e1cf8d7a52ed 78-85
+  s_57a640ab87e0df::t_dae42ec1d3f7ca 314
+  s_57a640ab87e0df::t_15dc0c25f7c97c 47,295-301,316-321
+skills/tla-model/scripts/tlc.py
+  s_57a640ab87e0df::t_f3bc4410af0ce3 448
+  s_57a640ab87e0df::t_cb08144f9d7347 36-42
+  s_57a640ab87e0df::t_f3e7177a9262cb 1013-1015
+  s_57a640ab87e0df::t_9b254b682604cd 109-110
+  s_57a640ab87e0df::t_1164ed61c384e2 65-67
+  s_57a640ab87e0df::t_122242f103716c 178-203
+  s_57a640ab87e0df::t_5a461d1f42da32 597-601
+  s_57a640ab87e0df::t_55dffae6e17b70 11-12,19-23
+  s_57a640ab87e0df::t_50a4dbd3f55d4b 336-366
+  s_57a640ab87e0df::t_b090f2458d8971 736
+  s_57a640ab87e0df::t_833cdad44fc5b8 844-848
+  s_57a640ab87e0df::t_86584d6924d602 994-995
+  s_57a640ab87e0df::t_72b9f84aa5bafd 857-993,996-997
+  s_57a640ab87e0df::t_897e866aa2c8a8 61-63
+  s_57a640ab87e0df::t_273dcf69088656 568-569
+  s_57a640ab87e0df::t_9842fa6ddee05b 489,497,501-502,506-507,510-519
+  s_57a640ab87e0df::t_a0f05b6be56197 1054-1055,1058
+  s_57a640ab87e0df::t_4b0de93562d760 1088,1090
+  s_57a640ab87e0df::t_d3c60e201d1e52 1029-1033
+  s_57a640ab87e0df::t_b13da235b93ddf 418-420,434-435,443-445,447,449-450,464,466-468,471,473
+  s_57a640ab87e0df::t_9d9b0380521684 1044
+  s_57a640ab87e0df::t_9c7d9e3227e9f2 88,111,1068-1072,1085-1086,1096-1097
+skills/tla-model/CEX-TEMPLATE.md
+  s_57a640ab87e0df::t_b938d36652b4ec 30
+  s_57a640ab87e0df::t_783175734a50af 15
+catalog.json
+  s_57a640ab87e0df::t_961558edf377d7 852,857,862,867,897,902
+scripts/tla_runs.py
+  s_57a640ab87e0df::t_f29b2570b1bcd0 17-20,61-70,81,101-102,129,131,133,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3085f3d88b2233c9d0cef2a522da4c05b0cb9749",
+  "prompts": {},
+  "sessions": {
+    "s_57a640ab87e0df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97cbe2d7-e83a-4bd8-8578-954f9c48e20c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
