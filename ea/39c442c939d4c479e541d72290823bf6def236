@@ -1,0 +1,23 @@
+catalog.json
+  s_57a640ab87e0df::t_3ea8eed1211b53 917,922
+skills/tla-model/scripts/drift.py
+  s_57a640ab87e0df::t_21b00328f97976 226-230,232,237-238,347
+skills/tla-model/scripts/test_drift.sh
+  s_57a640ab87e0df::t_4a950d25ffb329 93-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea39c442c939d4c479e541d72290823bf6def236",
+  "prompts": {},
+  "sessions": {
+    "s_57a640ab87e0df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97cbe2d7-e83a-4bd8-8578-954f9c48e20c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
