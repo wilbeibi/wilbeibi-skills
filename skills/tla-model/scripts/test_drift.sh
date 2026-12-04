@@ -90,6 +90,13 @@ if "$drift" check "$repo/cited" 2>&1 | grep -qE 'uncited +(a\.go::Keep|p/b\.rs::
 else
   echo "ok   a citation that SYMBOLS lists under its full path is not uncited"
 fi
+printf '%s\n' '| plan: PR `c.go::Next`; PR: `d.go::Later` |' >"$repo/cited/delta.md"
+if "$drift" check "$repo/cited" 2>&1 | grep -qE 'uncited +(c\.go::Next|d\.go::Later)'; then
+  echo "FAIL a path::Name citation of a PR head is reported uncited"; fail=1
+else
+  echo "ok   a path::Name citation of a PR head is not uncited"
+fi
+rm "$repo/cited/delta.md"
 expect 0 'p/a\.go::Keep   # named at report\.md:1' 'suggest: a path::Name citation names its item' -- \
   "$drift" suggest "$repo/cited"
 expect 0 'no single item F in p/a\.go at rev: a\.go::F at modeling-brief\.md:1' 'suggest: a cited name missing at rev is reported' -- \

@@ -914,12 +914,12 @@
         },
         {
           "path": "scripts/drift.py",
-          "sha256": "c90867fe6ae0ae899fb83b62d25f72871a01a7166c4689977490d2ae133d355b",
+          "sha256": "fe6db453594024389ad41d1091e264e4ec38eac4f1c375609bf7c3737be254f2",
           "executable": true
         },
         {
           "path": "scripts/test_drift.sh",
-          "sha256": "927f36f34e1faba01d1061e909bec3c7b8403113b3aa455e5feff02f5d4c4b08",
+          "sha256": "b5dbf9f3f8f67a58090fdca2a6f8e228c4e81086fa272f97ed9ebcba5887d674",
           "executable": true
         },
         {

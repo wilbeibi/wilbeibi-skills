@@ -223,13 +223,19 @@ def spec_docs(spec_dir: Path) -> list[Path]:
     return sorted(d for d in [*spec_dir.glob("*.md"), *spec_dir.glob("*.tla")] if d.is_file())
 
 
+def cites_pr(line: str, start: int) -> bool:
+    """A citation preceded by "PR" (or "PR:") cites a pull request's head, not `rev`."""
+    return line[max(0, start - 5) : start].rstrip("`: ").endswith("PR")
+
+
 def symbol_citations(docs: list[Path]) -> dict[tuple[str, str], list[str]]:
-    """Each `path::Name` the documents cite, as written, with where: `doc:line`."""
+    """Each `path::Name` the documents cite at `rev`, as written, with where: `doc:line`."""
     found: dict[tuple[str, str], list[str]] = {}
     for doc in docs:
         for lineno, line in enumerate(doc.read_text().splitlines(), 1):
             for m in SYMBOL_CITATION.finditer(line):
-                found.setdefault((m.group("path"), m.group("name")), []).append(f"{doc.name}:{lineno}")
+                if not cites_pr(line, m.start()):
+                    found.setdefault((m.group("path"), m.group("name")), []).append(f"{doc.name}:{lineno}")
     return found
 
 
@@ -338,7 +344,7 @@ def suggest(repo: Repo, component: Path, docs: list[Path]) -> int:
                     current = None
                     continue
                 if not bare:
-                    if line[max(0, m.start() - 4) : m.start()].rstrip("` ").endswith("PR"):
+                    if cites_pr(line, m.start()):
                         problems.append(f"skipped (cites a PR head): {m.group(0)} at {where}")
                         current = None
                         continue
