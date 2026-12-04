@@ -95,6 +95,13 @@ expect 0 'result: clean' 'clean safety run' -- "$tlc" check "$ex/MiniLock.tla" -
 expect 0 '^everystate [0-9]+\.[0-9]+\.[0-9]+$' 'version reported' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
 expect 0 ' verdict=clean distinct=[1-9][0-9]* fired=None everystate=everystate [0-9]' 'clean check recorded' -- last_run verdict distinct fired everystate
 expect 0 'result: clean' 'clean liveness run' -- "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLockLive.cfg"
+# SYMMETRY and VIEW change what a count means: each SymToy cfg pins its distinct states in its first line.
+# A count that moves means the checker reduces differently, so a factor measured before no longer holds.
+for cfg in "$ex"/SymToy*.cfg; do
+  pin=$(sed -nE '1s/^\\\* pinned: ([0-9]+) distinct.*/\1/p' "$cfg")
+  expect 0 "^states: [0-9]+ generated, ${pin:-unpinned} distinct, 0 left" "$(basename "$cfg") keeps ${pin:-no pinned} distinct states" -- \
+    "$tlc" check "$ex/SymToy.tla" -c "$cfg"
+done
 expect 0 'KILLED' 'guard mutant kills Mutex' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" \
   --replace $'            /\\ lock = None\n' '' --expect Mutex
 expect 0 'KILLED' 'fairness mutant kills StarvationFree' -- "$tlc" mutant "$ex/MiniLock.tla" -c "$ex/MiniLockLive.cfg" \

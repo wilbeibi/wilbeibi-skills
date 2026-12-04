@@ -21,6 +21,7 @@
 | Dead model | few distinct states, action never fired | witness traces and mutants (vacuity is not checked) |
 | Scenario unreachable | green, every action fires, the question's case never arises | `NoX == ~Scenario` witness trace |
 | Safe by refusing work | every invariant green; nothing ever commits | success-path witness |
+| Safe by never finishing | `done => P` green while a mutant keeps `done` false | liveness property that `done` is reached |
 | Blind to known bugs | still green with a historical fix reverted | step 5 bug-history mutants |
 | Textbook protocol instead of the code | trace validation fails; reviewers can't map actions | event→action table citing code by symbol |
 | Atomicity too coarse | race never appears; a PlusCal label is missing | split read/write where others can interleave |
@@ -47,6 +48,19 @@
 - `--tlc-args -simulate num=N -depth D` finds shallow bugs fast in models too large to exhaust. It is not evidence of absence.
 - Liveness counterexamples are a stem plus a loop, and the checker does not guarantee they are the shortest. On TLC 2.19 they were not the same twice either: three fresh searches of one cfg with `--workers 1` gave three different traces to the same stuck state, one of them a state shorter (2026-12-02). Describe the trace of one recorded run and keep its log. `tlc.py` reprints a kept result, and a comment-only edit of a module keeps it, so correct a citation without losing the trace a counterexample file describes. A safety trace from `--workers 1` did repeat.
 
+## Reductions
+
+`SYMMETRY` merges states that differ only by a permutation of model values; `VIEW Expr` merges states with the same value of `Expr`. Both change what a distinct-state count means, and either can hide a behaviour, so treat each as a model change of its own.
+
+- Try `SYMMETRY` first: it merges only states that are equal up to renaming. Keep it out of liveness cfgs (step 4).
+- Write a view as the full variable tuple with only the changed entries replaced (`<<queue, held, last[1] # NoOne>>`). A view that leaves a variable out merges states that differ in it, silently.
+- Before trusting a view, check that a view of every variable (`AllVars == vars`, then `VIEW AllVars`) gives the count without a view on a small cfg.
+- Before trusting a new checker version, rerun the pinned counts of `examples/SymToy*.cfg`; `scripts/test_tlc.sh` does. On everystate 0.4.6 (2026-12-04) the toy, with process ids nested in a sequence, a set, and a tuple, has 208 distinct states; `SYMMETRY` gives 39 and a view dropping one variable 54, each equal to a brute-force count, so this version permutes nested model values. Both together give 26, not the 14 orbits of the 54 view values: combined, they merge less than the two would if they composed.
+- Measure each reduction on the smallest cfg with the instance count that matters. Yields reported in one suite: key symmetry 1.8-2.0x on two instances; a view of dead data 36-44% on one instance and 1.5% on two; a view of a value 18% on one and about 1% on two, at more memory per state. Three rounds of these took 65 minutes for a combined factor of about 2 on two instances, and the search still did not finish; splitting the fault budget three ways let two of the three searches finish.
+- A reduction that relies on an invariant (a view that drops data only a broken state would read) makes a mutant that breaks that invariant meaningless: run such a mutant on a cfg without the reduction.
+- A trace found under a reduction may not be one behaviour of the spec. Replay every counterexample on a cfg without `SYMMETRY` or `VIEW` before classing it.
+- Not run here: whether an action property is checked against the real successor or the merged one. Check it on a toy before relying on one under a view.
+
 ## Checker gotchas
 
 - Known limit: everystate checks liveness single-threaded with the whole state graph in memory and no cap (its issues #16, #20, #101): about 2.9 GB at 880k states (0.4.6, 2026-12-03). A large liveness cfg is bounded by memory; shrink it before raising `--budget`.
@@ -67,7 +81,7 @@
 
 ## Linking spec to code
 
-**Citations that survive edits.** Of seven open-source projects that keep TLA+, FizzBee, or P specs (neon, cockroach, mongo, cellule, turso, slatedb, 3FS), none cites a line number; they name symbols and link the design doc, and cellule keeps a table from each code symbol to its model element, abstraction, and safety consequence. A line moves with every edit above it, so a whole-file diff flags everything and a line citation silently points elsewhere. `scripts/drift.py check` compares each cited function, constant, or type by its syntax tree, comments and layout ignored. Its `suggest` marks a bare `:N` for review: in one suite, 7 of 15 items reached only through bare citations belonged to another file named earlier in the sentence.
+**Citations that survive edits.** Of seven open-source projects that keep TLA+, FizzBee, or P specs (neon, cockroach, mongo, cellule, turso, slatedb, 3FS), none cites a line number; they name symbols and link the design doc, and cellule keeps a table from each code symbol to its model element, abstraction, and safety consequence. A line moves with every edit above it, so a whole-file diff flags everything and a line citation silently points elsewhere. `scripts/drift.py check` compares each cited function, constant, or type by its syntax tree, comments and layout ignored. It checks only what `SYMBOLS` lists, so it also reports `uncited` each `path::Name` the spec directory's `.md` and `.tla` files cite that `SYMBOLS` lacks: an assumption whose code changes unflagged is where a model drifts silently. Its `suggest` marks a bare `:N` for review: in one suite, 7 of 15 items reached only through bare citations belonged to another file named earlier in the sentence.
 
 **Atomicity audit.** "One transaction is one step" holds only when every read that decides the transaction is under a lock every writer of that fact takes, or is re-checked by the write itself. In one suite, a read-by-read audit of the steps modeled that way found four that were not: three statements outside any transaction, a second writer of a guarded fact that skipped the guard's checks, a status that a late write restores by design, and a release spread over three transactions. Each was a place the model was more atomic than the code.
 
@@ -131,7 +145,7 @@ Read a real distributed-infra spec before writing one. Copy what each is cited f
 - **kv9** [24] (Raft KV store): [`proofs/tla/`](https://github.com/c4pt0r/kv9/tree/95a126c9bc21d7b082f86f2d47c93f5b9b81434d/proofs/tla), run by [`scripts/check-tla.py`](https://github.com/c4pt0r/kv9/blob/95a126c9bc21d7b082f86f2d47c93f5b9b81434d/scripts/check-tla.py), which fails closed: a clean result needs TLC's completion message, an empty queue, and every action covered. Each negative control has a baseline, one isolated change, and the counterexample it must produce, checked against the bad-outcome property alone; its four `MetadataDistinct.cfg` controls, run through `tlc.py mutant`, are each `KILLED` by the property kv9 expects (on TLC, 2026-12-01). Controls replace a fix with the weaker design a reasonable engineer would pick (an ordered barrier becomes a ReadIndex-style read), not only a deleted guard; see `docs/METADATA-PLANNING.md` and `proofs/tla/ready/README.md`. Witnesses read history-only variables that no action reads.
 - **Neon safekeeper** [26] (Paxos-style WAL replication): [`safekeeper/spec/`](https://github.com/neondatabase/neon/tree/fa504217c61bbcaf5c512d75830564541f917f8f/safekeeper/spec). Copy the MC wrapper per spec (`tlc.py mutant` edits the base module through it), the bounds in each cfg name (`p2_a3_t2_l2`: proposers, acceptors, terms, log length), and `ElectionSafetyFull`, which counts leaders over a history variable because a second leader can hide a log divergence. Swapping the shipped `FormsBadQuorum` into `BecomeLeader` is a mutant that `ElectionSafetyFull` kills (checked here on TLC, 2026-11-26). Do not copy the rest: it is safety-only and hand-run, its `tlc-results/` predate the current spec, and every cfg sets `CHECK_DEADLOCK FALSE` without a reason.
 
-`examples/MiniLock.tla` has comments mapping actions to events, properties to requirements, and fairness to mechanisms. It comes with separate safety (`MiniLock.cfg`) and liveness (`MiniLockLive.cfg`) configs.
+`examples/MiniLock.tla` has comments mapping actions to events, properties to requirements, and fairness to mechanisms. It comes with separate safety (`MiniLock.cfg`) and liveness (`MiniLockLive.cfg`) configs. `examples/SymToy.tla` is not a protocol: its cfgs pin the distinct-state counts with and without `SYMMETRY` and `VIEW` ([Reductions](#reductions)).
 
 ## Sources
 

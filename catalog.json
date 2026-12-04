@@ -859,12 +859,12 @@
         },
         {
           "path": "REFERENCE.md",
-          "sha256": "7bd02ce5f394272da9ff6a21214364953db935ea24cd28aee1cfb95858809492",
+          "sha256": "66a21161a55a3fa9c40e7c3025cdbb173a5b0e6a259cb9d29b0571880fb5dbc1",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "a3ea73637f5b8ff5c453159695f45f6f2a4d5458224a718d16bb322d881f34c4",
+          "sha256": "d32c3beca79d1a4293d833c0c55ed4efe7ec70243ece20fbf791f904921feeeb",
           "executable": false
         },
         {
@@ -883,18 +883,48 @@
           "executable": false
         },
         {
+          "path": "examples/SymToy.cfg",
+          "sha256": "60199f855758053f38553342031dbce6f78cd98479f32ab706ad3ef1331c60bc",
+          "executable": false
+        },
+        {
+          "path": "examples/SymToy.tla",
+          "sha256": "ac5f4e24d07151aef491f94ac5c1d3fc2b5567b60adb87f55ca46d34aee754ac",
+          "executable": false
+        },
+        {
+          "path": "examples/SymToyDrop.cfg",
+          "sha256": "0e09f5c88210df7475ec7ff3bab3d6f735f87a37fc89fe05a7b092030f3e299a",
+          "executable": false
+        },
+        {
+          "path": "examples/SymToySym.cfg",
+          "sha256": "a1ab0c18bdef5ff548f80b77980d1d3287382b51ee5efb20bdb8be52ce5ea189",
+          "executable": false
+        },
+        {
+          "path": "examples/SymToySymDrop.cfg",
+          "sha256": "bb471802c8dd17708b19d543128f02efcd2ba46d08d1f6bed1c79b1d90b378ca",
+          "executable": false
+        },
+        {
+          "path": "examples/SymToyView.cfg",
+          "sha256": "fdc39dbed6e151ecf381d4a4ace7777d762bd2a79a2345cde792ceb1451c5398",
+          "executable": false
+        },
+        {
           "path": "scripts/drift.py",
-          "sha256": "1e3421fd67fd0618504cae54ae2f783430ab147317b160b068a820729d773f96",
+          "sha256": "c90867fe6ae0ae899fb83b62d25f72871a01a7166c4689977490d2ae133d355b",
           "executable": true
         },
         {
           "path": "scripts/test_drift.sh",
-          "sha256": "10e97acef10e6c5a5a0280f6ee1095e02078df512577b701a7fdf63d8f1a5fe9",
+          "sha256": "927f36f34e1faba01d1061e909bec3c7b8403113b3aa455e5feff02f5d4c4b08",
           "executable": true
         },
         {
           "path": "scripts/test_tlc.sh",
-          "sha256": "d38ae878b6bf3e6c316bfa26f689e8e12107ec4e61d13c4c50128d4cba96adca",
+          "sha256": "5e74adaec8579fcc7b3cd268decefcef99017dc90973c45b24fa96d2cfebb79b",
           "executable": true
         },
         {

@@ -11,13 +11,19 @@
 SPEC_DIR holds MODELED (`rev=<commit or PR head the model read>`, then one code path per line, `#`
 comments) and SYMBOLS. --repo is the code's git checkout (default: the one SPEC_DIR is in).
 
+The spec's documents are the .md and .tla files directly in SPEC_DIR: the brief, the report or a
+separate delta ledger, an atomicity audit.
+
 check: compare each SYMBOLS item's syntax tree at MODELED's `rev` and at --target (default HEAD),
 ignoring comments and layout: a moved or re-commented function is `same`, a changed body or string
-literal is `changed`, a renamed or deleted one is `gone`. Exit 1 when anything is not `same`.
+literal is `changed`, a renamed or deleted one is `gone`. A `path::Name` the documents cite that
+SYMBOLS lacks is `uncited`: no check covers it. A cited item absent at `rev` (code added since, or a
+path that names no file there) is `not at rev` once listed: re-read the model against the newer code
+and move `rev`, or correct the path. Exit 1 when anything is not `same`.
 
-suggest: map the `path:line` citations in the spec's documents (default: modeling-brief.md and the
-.tla files) to the named items enclosing them at `rev`, and print SYMBOLS lines to review. A citation
-of the comments directly above an item counts as that item. A bare `:N` is taken to cite the last
+suggest: map the citations in the spec's documents (or --doc files) to the named items at `rev`, and
+print SYMBOLS lines to review. A `path::Name` citation names its item. A `path:line` citation maps
+to the items enclosing it; a citation of the comments directly above an item counts as that item. A bare `:N` is taken to cite the last
 file named on its line, and an item only bare citations reach is printed with CONFIRM: prose
 alternates files within a line, so read each against its sentence. A citation preceded by "PR" cites
 a pull request's head, not `rev`, and is skipped.
@@ -59,6 +65,8 @@ PREFIX_NODES = COMMENT_NODES | {"attribute_item"}  # attached above an item
 # Any `file.ext:N`: a citation of a non-code file (a plan, a migration, a spec) ends the
 # run of bare `:N` citations that follow a code file, so they are not misattributed to it.
 CITATION = re.compile(r"(?P<path>[A-Za-z0-9_./-]+\.[A-Za-z]{1,5})?:(?P<a>\d+)(?:-(?P<b>\d+))?")
+# `path.go::Name`, `path.go::Recv.Method`, `path.rs::Type::fn`: the form SKILL.md asks authors to cite.
+SYMBOL_CITATION = re.compile(r"(?P<path>[A-Za-z0-9_./-]+\.(?:go|rs))::(?P<name>[A-Za-z_]\w*(?:(?:\.|::)[A-Za-z_]\w*)*)")
 
 
 @dataclass(frozen=True)
@@ -210,6 +218,26 @@ def read_symbols(component: Path) -> list[tuple[str, str]]:
     return out
 
 
+def spec_docs(spec_dir: Path) -> list[Path]:
+    """The documents that cite code: every .md and .tla file directly in spec_dir, wherever the ledger is kept."""
+    return sorted(d for d in [*spec_dir.glob("*.md"), *spec_dir.glob("*.tla")] if d.is_file())
+
+
+def symbol_citations(docs: list[Path]) -> dict[tuple[str, str], list[str]]:
+    """Each `path::Name` the documents cite, as written, with where: `doc:line`."""
+    found: dict[tuple[str, str], list[str]] = {}
+    for doc in docs:
+        for lineno, line in enumerate(doc.read_text().splitlines(), 1):
+            for m in SYMBOL_CITATION.finditer(line):
+                found.setdefault((m.group("path"), m.group("name")), []).append(f"{doc.name}:{lineno}")
+    return found
+
+
+def listed(path: str, name: str, symbols: list[tuple[str, str]]) -> bool:
+    """A citation may shorten the path (`a.go::F` for `p/a.go::F`); SYMBOLS holds the full one."""
+    return any(n == name and (p == path or p.endswith("/" + path)) for p, n in symbols)
+
+
 def lines(fns: list[Function]) -> str:
     return ",".join(f"{f.start}-{f.end}" for f in fns)
 
@@ -229,7 +257,8 @@ def check(repo: Repo, target: str, components: list[Path]) -> int:
             continue
         counts: dict[str, int] = {}
         rows: list[str] = []
-        for path, name in read_symbols(component):
+        symbols = read_symbols(component)
+        for path, name in symbols:
             before = repo.functions(rev, path)
             after = repo.functions(target, path)
             old = (before or {}).get(name, [])
@@ -249,13 +278,21 @@ def check(repo: Repo, target: str, components: list[Path]) -> int:
             counts[verdict] = counts.get(verdict, 0) + 1
             if verdict != "same":
                 rows.append(f"    {verdict:<16} {path}::{name}   {lines(old) or '-'} -> {lines(new) or '-'}")
+        drifted = bool(rows)
+        for (path, name), where in sorted(symbol_citations(spec_docs(component)).items()):
+            if not listed(path, name, symbols):
+                counts["uncited"] = counts.get("uncited", 0) + 1
+                rows.append(f"    {'uncited':<16} {path}::{name}   cited at {', '.join(where)}; not in SYMBOLS")
         summary = ", ".join(f"{n} {v}" for v, n in sorted(counts.items()))
-        print(f"{component.name}: rev {rev[:10]}: {summary}")
+        print(f"{component.name}: rev {rev[:10]}: {summary or 'no SYMBOLS'}")
         for row in rows:
             print(row)
         if rows:
             status = 1
+        if drifted:
             print(f"    re-read with: git -C {repo.path} diff {rev[:10]} {target_commit[:10]} -- <path>")
+        if counts.get("uncited"):
+            print(f"    list each uncited item in {component / 'SYMBOLS'}: drift.py suggest prints the full path")
     return status
 
 
@@ -281,7 +318,16 @@ def suggest(repo: Repo, component: Path, docs: list[Path]) -> int:
         if line.strip() and not line.startswith(("#", "rev="))
     }
     found: dict[tuple[str, str], list[str]] = {}
+    by_name: dict[tuple[str, str], list[str]] = {}
     problems: list[str] = []
+    for (cited, name), where in symbol_citations(docs).items():
+        hits = resolve(cited, tree, preferred)
+        if len(hits) != 1:
+            problems.append(f"{'ambiguous' if hits else 'not at rev'}: {cited}::{name} at {', '.join(where)}")
+        elif len((repo.functions(rev, hits[0]) or {}).get(name, [])) != 1:
+            problems.append(f"no single item {name} in {hits[0]} at rev: {cited}::{name} at {', '.join(where)}")
+        else:
+            by_name.setdefault((hits[0], name), []).extend(where)
     for doc in docs:
         for lineno, line in enumerate(doc.read_text().splitlines(), 1):
             current: str | None = None
@@ -316,10 +362,14 @@ def suggest(repo: Repo, component: Path, docs: list[Path]) -> int:
                 for f in enclosing:
                     found.setdefault((current, f.name), []).append(cite)
     print(f"# SYMBOLS suggested for {component.name} from {', '.join(d.name for d in docs)} at rev {rev}")
-    for (path, name), cites in sorted(found.items()):
+    for path, name in sorted(found.keys() | by_name.keys()):
+        cites = found.get((path, name), [])
         named = sorted({c for c in cites if "bare" not in c}, key=lambda c: int(c.split("-")[0]))
-        if named:
-            print(f"{path}::{name}   # cited at {', '.join(named)}")
+        notes = [f"cited at {', '.join(named)}"] if named else []
+        if (path, name) in by_name:
+            notes.append(f"named at {', '.join(sorted(set(by_name[path, name])))}")
+        if notes:
+            print(f"{path}::{name}   # {'; '.join(notes)}")
         else:
             print(f"{path}::{name}   # CONFIRM: only bare citations: {'; '.join(sorted(set(cites)))}")
     for p in problems:
@@ -360,8 +410,8 @@ def main() -> int:
     if not (spec_dir / "MODELED").is_file():
         print(f"no MODELED in {spec_dir}: write `rev=<commit>` and the code paths first", file=sys.stderr)
         return 3
-    docs: list[Path] = args.doc or [spec_dir / "modeling-brief.md", *sorted(spec_dir.glob("*.tla"))]
-    return suggest(code_repo(spec_dir, args.repo), spec_dir, [d for d in docs if d.is_file()])
+    docs: list[Path] = [d for d in args.doc if d.is_file()] if args.doc else spec_docs(spec_dir)
+    return suggest(code_repo(spec_dir, args.repo), spec_dir, docs)
 
 
 if __name__ == "__main__":
