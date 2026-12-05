@@ -20,7 +20,6 @@ coverage, so check does not test vacuity: counterexamples and mutants are the ev
       The actions of each cfg's next-state relation and how many kept traces of those cfgs fire
       each; names the actions no trace fires. Reads kept results only (run check first, with the
       same --workers and --tlc-args); exit 3 when a cfg has none for the current code.
-  tlc.py step 1 changed|none|skipped        record what a loop step of SKILL.md did (steps 1, 6, 7, 8)
   tlc.py trace Spec.tla -c Model.cfg run.jsonl
       Check that a logged run is a behavior of the spec. One JSON object per line: the first has
       `state` (the initial state), each later one `action`, optional `params` (a list), and
@@ -62,9 +61,8 @@ the spec's directory that groups an effort across sessions and agents; the most 
 held, in GB (`rss`). A search stopped by its budget or by a signal is recorded as `budget` (with
 `stopped`: time or memory) or `interrupted`, with the distinct states it had reached. That
 property name is the only spec text; no paths, messages, or --replace strings. The file grows until
-deleted. Steps 3-5 of SKILL.md's loop are read from these rows (lint, or a check whose cfg has a
-temporal property: 4; any other check: 3; mutant: 5), so `step` rows are written by hand for steps 1,
-6, 7 and 8; `check` and `mutant` remind once per 50 calls of a session with no `step` row since.
+deleted. A loop step of SKILL.md shows in these rows: lint, or a check whose cfg has a temporal property,
+is step 4; any other check step 3; mutant step 5.
 
 Exit: 0 clean (check), killed (mutant), or conforms (trace); 1 violation, survived, or does not conform;
 2 inconclusive mutant or a trace that constrains no state; 3 setup, parse, or checker error, a failing
@@ -977,31 +975,6 @@ def session_hash():
     return hashlib.sha256(sid.encode()).hexdigest()[:8] if sid else None
 
 
-def step_reminder():
-    """Once per 50 calls of a session with no `step` row since: the steps tlc.py cannot see go unrecorded."""
-    sid = session_hash()
-    if not sid:
-        return
-    try:
-        with open(runs_path(), "rb") as f:
-            f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - 262144))
-            tail = f.read().decode("utf-8", "replace").splitlines()[1 if f.tell() > 262144 else 0:]
-    except OSError:
-        return
-    calls = 0
-    for line in reversed(tail):
-        with contextlib.suppress(ValueError, AttributeError):
-            row = json.loads(line)
-            if row.get("session") == sid:
-                if row.get("cmd") == "step":
-                    break
-                calls += 1
-    if calls and calls % 50 == 0:
-        print(f"step log: {calls} calls since this session's last `tlc.py step` row. Steps 3-5 are read from these "
-              "calls; record steps 1, 6, 7 and 8 with `tlc.py step N changed|none|skipped` as each ends", file=sys.stderr)
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1038,9 +1011,6 @@ def main():
     f.add_argument("-c", "--config", action="append", required=True, help="a cfg whose kept result to read; repeat")
     f.add_argument("--workers", default="auto", help="as given to check (default auto)")
     f.add_argument("--tlc-args", nargs=argparse.REMAINDER, default=[], help="as given to check")
-    st = sub.add_parser("step", help="record what a loop step did: changed, none, or skipped")
-    st.add_argument("n", type=int, choices=range(1, 9), metavar="N", help="loop step, 1-8")
-    st.add_argument("effect", choices=("changed", "none", "skipped"))
     a = p.parse_args()
     budget = getattr(a, "budget", None)
     if budget is None:
@@ -1058,12 +1028,9 @@ def main():
         RUN["effort"] = hashlib.sha256(str(where).encode()).hexdigest()[:8]
     if a.cmd == "mutant":
         a.old, a.new = a.replace
-    if a.cmd in ("check", "mutant"):
-        step_reminder()
     run = {"lint": lambda: lint(a.paths),
            "translate": lambda: translate(a.spec), "mutant": lambda: mutant(a),
-           "trace": lambda: trace(a), "check": lambda: check(a), "fired": lambda: fired(a),
-           "step": lambda: RUN.update(step=a.n, verdict=a.effect)}[a.cmd]
+           "trace": lambda: trace(a), "check": lambda: check(a), "fired": lambda: fired(a)}[a.cmd]
     start, code = time.monotonic(), 1  # an uncaught exception exits 1
     try:
         run()
@@ -1072,11 +1039,7 @@ def main():
         code = e.code if isinstance(e.code, int) else 1
         raise
     finally:
-        kept = record(a.cmd, code, time.monotonic() - start)
-        if a.cmd == "step":  # the only output of the call: say whether the row was written
-            print(f"step {a.n}: {a.effect}, " + (f"recorded in {runs_path()}" if kept else
-                  f"NOT recorded: cannot write {runs_path()}") + ("" if session_hash() else
-                  "; no session id (set TLA_MODEL_SESSION), so this row joins no session"))
+        record(a.cmd, code, time.monotonic() - start)
 
 
 def interrupted(signum, _frame):
@@ -1089,8 +1052,8 @@ def interrupted(signum, _frame):
     sys.exit(3)
 
 
-def record(cmd, code, secs) -> bool:
-    """Append this run to the local log; False if it could not. Logging never changes the exit code."""
+def record(cmd, code, secs):
+    """Append this run to the local log. Logging never changes the output or the exit code."""
     row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": cmd, "exit": code,
            "session": session_hash(),
            "verdict": None, "everystate": None, "distinct": None, "fired": None, **RUN, "secs": round(secs, 1)}
@@ -1100,8 +1063,7 @@ def record(cmd, code, secs) -> bool:
         with open(path, "a", encoding="utf-8") as f:  # one short line, one append write
             f.write(json.dumps(row) + "\n")
     except OSError:
-        return False
-    return True
+        pass
 
 
 if __name__ == "__main__":

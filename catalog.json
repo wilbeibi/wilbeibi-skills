@@ -849,7 +849,7 @@
       "files": [
         {
           "path": "BRIEF-TEMPLATE.md",
-          "sha256": "429ab8abaa0f018880cd6177a2a22d5b692122cc2454a4587fcd20b7c04aa5f5",
+          "sha256": "bbe05f9072fa19dc513a9c996bdc1f0926a0b84e226d46b59a5f05b541a8ff5a",
           "executable": false
         },
         {
@@ -864,7 +864,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "d32c3beca79d1a4293d833c0c55ed4efe7ec70243ece20fbf791f904921feeeb",
+          "sha256": "9edb81f21db3cc842abc8d360d8d59b60f6b7ce2e20da1b4826bd34e5151ff36",
           "executable": false
         },
         {
@@ -924,12 +924,12 @@
         },
         {
           "path": "scripts/test_tlc.sh",
-          "sha256": "5e74adaec8579fcc7b3cd268decefcef99017dc90973c45b24fa96d2cfebb79b",
+          "sha256": "3b445af0205d41108b046c9788889be06d5c9a6fab79feb6f472702d762b0f17",
           "executable": true
         },
         {
           "path": "scripts/tlc.py",
-          "sha256": "061137c4450583cb2e177b346029d1fd439e57d9d7e275f89f0df9e105ef957b",
+          "sha256": "d316b754301a7fb6bcfce04f743227fdd83b211426ca52460430df1ab4af6315",
           "executable": true
         }
       ]

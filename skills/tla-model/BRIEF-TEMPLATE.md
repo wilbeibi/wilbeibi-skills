@@ -7,11 +7,11 @@ The one design question this model answers, e.g. "Can two writers both believe t
 The component, protocol phase, or concurrency structure in scope.
 
 ## Bug history (REQUIRED)
-| # | Mechanism | Evidence (commit, issue, symbol) | Modeled by | Outcome (step 5) |
-|---|---|---|---|---|
-| 1 | Non-atomic persist then ack: crash window | abc123, #412 | Persist split into Write + Fsync | mutant `NoFsync` KILLED by `Durable` |
+| # | Mechanism | Kind (landed fix, open issue, design guard, rejected alternative, outside analogue) | Evidence (commit, issue, symbol) | Modeled by | Outcome (step 5) |
+|---|---|---|---|---|---|
+| 1 | Non-atomic persist then ack: crash window | landed fix | abc123, #412 | Persist split into Write + Fsync | mutant `NoFsync` KILLED by `Durable` |
 
-Group by mechanism, not by file. Also list deviations from the reference algorithm. "None found" needs the search you ran. Step 5 fills the outcome of every row: the mutant or switch that reproduces it, or `not expressible:` the abstraction that hides it (also a delta-ledger row), or `not design-level:` why. The report's "caught N of M" counts these rows.
+Group by mechanism, not by file. Also list deviations from the reference algorithm. "None found" needs the search you ran. Step 5 fills the outcome of every row: the mutant or switch that reproduces it, or `not expressible:` the abstraction that hides it (also a delta-ledger row), or `not design-level:` why. When the report gives a number, it counts only rows of kind `landed fix`.
 
 ## Bad outcomes (REQUIRED, 3–7)
 | id | Must never / must eventually happen | Why it matters |
