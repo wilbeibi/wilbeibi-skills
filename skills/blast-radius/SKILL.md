@@ -1,6 +1,6 @@
 ---
 name: blast-radius
-description: Trace what a change could break beyond its diff and verify the assumptions its safety depends on. Use for "blast radius", "what could this break", or indirect compatibility and lifecycle risks. Use code-review for a general diff review, and design-principles for systems-design trigger checks.
+description: Trace what a change could break beyond its diff and verify the assumptions its safety depends on. Use for "blast radius", "what could this break", or indirect compatibility and lifecycle risks. Use code-review for a general diff review, design-principles for systems-design trigger checks, and interrogate for a multi-adversary attack on the change itself.
 ---
 
 # blast-radius
