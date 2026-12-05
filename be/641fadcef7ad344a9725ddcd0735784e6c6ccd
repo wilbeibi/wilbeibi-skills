@@ -1,0 +1,33 @@
+skills/interrogate/LICENSE.pstack
+  s_504b74c001df19::t_ba9fb6eb26b328 1-21
+catalog.json
+  s_504b74c001df19::t_580d627cfae62b 44,56,82,134,444-464
+  s_504b74c001df19::t_8683cb27751d56 465-467
+skills/blast-radius/SKILL.md
+  s_504b74c001df19::t_580d627cfae62b 3
+skills/interrogate/SKILL.md
+  s_504b74c001df19::t_ee4f502bf83e6c 1-26,28-59
+  s_504b74c001df19::t_580d627cfae62b 27
+skills/code-review/SKILL.md
+  s_504b74c001df19::t_580d627cfae62b 3
+README.md
+  s_504b74c001df19::t_580d627cfae62b 29,53
+skills/interrogate/agents/openai.yaml
+  s_504b74c001df19::t_ba9fb6eb26b328 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "be641fadcef7ad344a9725ddcd0735784e6c6ccd",
+  "prompts": {},
+  "sessions": {
+    "s_504b74c001df19": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "715b2803-5d06-4c3a-92d3-0909de148b90",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
