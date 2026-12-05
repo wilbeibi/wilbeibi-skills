@@ -1,0 +1,14 @@
+skills/code-review/SKILL.md
+  h_30871878f7a6c5 33,55-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f1a18a6c9fce855ef1bbdd6508c87f071f5af6c9",
+  "prompts": {},
+  "humans": {
+    "h_30871878f7a6c5": {
+      "author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
