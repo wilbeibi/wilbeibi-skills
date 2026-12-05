@@ -42,10 +42,10 @@ expect 0 absent 'run record holds no path' -- lacks canary-7f3a
 expect 3 'No such file' 'unwritable run log changes neither output nor exit' -- env XDG_STATE_HOME="$work/notadir" \
   "$tlc" trace "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" "$work/none.jsonl"
 
-# Tracer fields decide what the skill keeps: a step's effect, the cfg's shape (MiniLock.cfg: three
-# invariants, deadlock on), the bundled-example flag, and a session hash that never holds the raw id.
-expect 0 '^step 3: changed, recorded in ' 'step says the row was written' -- env TLA_MODEL_SESSION=sess-5c1e "$tlc" step 3 changed
-expect 0 '^lines=2 cmd=step step=3 verdict=changed session=[0-9a-f]{8}$' 'step row' -- last_run cmd step verdict session
+# Tracer fields: the cfg's shape (MiniLock.cfg: three invariants, deadlock on), the bundled-example
+# flag, and a session hash that never holds the raw id.
+env TLA_MODEL_SESSION=sess-5c1e "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >/dev/null 2>&1
+expect 0 '^lines=2 cmd=check session=[0-9a-f]{8}$' 'a session hash groups runs' -- last_run cmd session
 expect 0 absent 'run record holds no raw session id' -- lacks sess-5c1e
 "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg" >/dev/null 2>&1
 expect 0 "^lines=3 example=True cfg=\{'invariants': 3, 'properties': 0, 'deadlock': True, 'constraint': False, 'symmetry': False\}$" \
@@ -296,15 +296,6 @@ expect 0 '^unwitnessed: Request, Grant, Release$' 'fired names actions no trace 
 printf 'CONSTANTS\n  Clients = {c1, c2}\n  None = None\nINVARIANT TypeOK\n' >"$work/stray/Fresh.cfg"
 expect 3 'not searched: Fresh.cfg' 'fired refuses a cfg with no kept result' -- \
   "$tlc" fired "$work/stray/MiniLock.tla" -c "$work/stray/Fresh.cfg"
-
-# Steps 3-5 are read from the calls; after 50 calls of a session with no step row, check reminds once.
-sess=remind-5e7a
-hash=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest()[:8])' "$sess")
-for _ in $(seq 50); do printf '{"cmd": "check", "session": "%s"}\n' "$hash" >>"$runs"; done
-expect 0 '^step log: 50 calls since' 'the 51st call of a session with no step row reminds' -- \
-  env TLA_MODEL_SESSION=$sess "$tlc" check "$ex/MiniLock.tla" -c "$ex/MiniLock.cfg"
-expect 0 '^absent$' 'and only once' -- bash -c 'env TLA_MODEL_SESSION="$1" "$2" check "$3" -c "$4" 2>&1 | grep -q "^step log:" && echo present || echo absent' \
-  _ "$sess" "$tlc" "$ex/MiniLock.tla" "$ex/MiniLock.cfg"
 
 # A search with no end: the budget stops it, says nothing was verified, and records how far it got.
 mkdir "$work/inf"
