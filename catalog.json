@@ -41,7 +41,7 @@
     },
     {
       "name": "blast-radius",
-      "description": "Trace what a change could break beyond its diff and verify the assumptions its safety depends on. Use for \"blast radius\", \"what could this break\", or indirect compatibility and lifecycle risks. Use code-review for a general diff review, and design-principles for systems-design trigger checks.",
+      "description": "Trace what a change could break beyond its diff and verify the assumptions its safety depends on. Use for \"blast radius\", \"what could this break\", or indirect compatibility and lifecycle risks. Use code-review for a general diff review, design-principles for systems-design trigger checks, and interrogate for a multi-adversary attack on the change itself.",
       "compatibility": "",
       "agents": [],
       "path": "skills/blast-radius",
@@ -53,7 +53,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "0d3934cdb8dccfcf9c2a35b7f608d0f90d1e2739f36eedabf42b3f3ab885e84c",
+          "sha256": "51254552679ed814b0277fc43063aa3bbd35f5aa29b247cb9c6b5d1f23ca8db1",
           "executable": false
         }
       ]
@@ -79,7 +79,7 @@
     },
     {
       "name": "code-review",
-      "description": "Review a diff, package, or API through one of five lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), a complexity gate before a design change, or newcomer clarity. Use when asked to review, audit, or polish code, vet a dependency, judge whether a change is too complex, or find what a new hire would not understand.",
+      "description": "Review a diff, package, or API through one of five lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), a complexity gate before a design change, or newcomer clarity. Use when asked to review, audit, or polish code, vet a dependency, judge whether a change is too complex, or find what a new hire would not understand. Do NOT use for an adversarial review proven by runs (use interrogate).",
       "compatibility": "",
       "agents": [],
       "path": "skills/code-review",
@@ -131,7 +131,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "a27285ad772e024249eb9c6729ec7b8dc63aebc6fcc81b6aca8c8b94703c133a",
+          "sha256": "5a6db740568e088bd2c45e26e4f5da841cf931a4f5ee83ad10d3366250dc96a1",
           "executable": false
         },
         {
@@ -437,6 +437,30 @@
         {
           "path": "scripts/test_lesson.py",
           "sha256": "505bcedf64170264841723e2c3ff59367e48b422a85498eb55ae7c6714e8e719",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "interrogate",
+      "description": "Sends independent adversaries to break a change or design and reports only the failures a rerun confirms. Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Do NOT use for a lens-based diff review (use code-review) or for what a change breaks beyond its diff (use blast-radius).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/interrogate",
+      "files": [
+        {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "7118c0edd310f50e23851c370ca4f11f7f656f20ead7de53f65b61df0457a345",
+          "executable": false
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
           "executable": false
         }
       ]

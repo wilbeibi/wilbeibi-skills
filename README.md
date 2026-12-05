@@ -26,6 +26,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [grok-repo](skills/grok-repo/SKILL.md) | Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. |
 | [hammerspoon](skills/hammerspoon/SKILL.md) | Operate macOS via Hammerspoon, either one-off `hs -c` Lua (launch, quit, or focus apps and browser tabs; volume, wifi, caffeinate, alerts, clipboard) or persistent hotkeys, watchers, and menubar items in ~/.hammerspoon. |
 | [html-lesson](skills/html-lesson/SKILL.md) | Turn a paper, notebook, chapter, design doc, or code (repos, specs, git history) into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; it can also be filmed into one MP4. |
+| [interrogate](skills/interrogate/SKILL.md) | Sends independent adversaries to break a change or design and reports only the failures a rerun confirms. |
 | [maintain-formal-verification-skill](skills/maintain-formal-verification-skill/SKILL.md) | Brings a project's formal verification back in line with the code after the code changes, and says whether each failure is drift in the verification or a bug in the code. |
 | [mechanism-viz](skills/mechanism-viz/SKILL.md) | Plan and build a trace-grounded explanation of how a mechanism in your own system works, as a post with animated figures, an interactive explorer that replays one real instance, and benchmark charts. |
 | [obsidian-capture](skills/obsidian-capture/SKILL.md) | Append todos, logs, learnings, and reflections to Obsidian daily or weekly notes and run the agent-todo queue via scripts/capture.py. |
@@ -49,7 +50,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [write-skill](skills/write-skill/SKILL.md) | Author or update compact agent skills under skills/<name>/SKILL.md. |
 <!-- skills-table:end -->
 
-`blast-radius`, `benchmark-checklist`, `agent-guardrails`, and `create-verification-skill` adapt selected [pstack](https://github.com/cursor/plugins/tree/850d7f2e9f5e55dff7eb00a0a479337fe79eb22f/pstack) skills for use across agents; each folder retains its upstream MIT notice. The table is generated from `catalog.json`; edit a skill's `description`, not the table.
+`blast-radius`, `benchmark-checklist`, `agent-guardrails`, `create-verification-skill`, and `interrogate` adapt selected [pstack](https://github.com/cursor/plugins/tree/850d7f2e9f5e55dff7eb00a0a479337fe79eb22f/pstack) skills for use across agents; each folder retains its upstream MIT notice. The table is generated from `catalog.json`; edit a skill's `description`, not the table.
 
 ## Let the router pick
 
