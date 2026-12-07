@@ -1,0 +1,20 @@
+skills/tla-model/REFERENCE.md
+  s_96dfb7ce50a6a2::t_763abe7a34299e 183
+  s_96dfb7ce50a6a2::t_7bbebd96a6eda6 59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dea1828247a7bac065c28364d459e9acba141c59",
+  "prompts": {},
+  "sessions": {
+    "s_96dfb7ce50a6a2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "75369a07-53db-46e8-a692-36829a92b81f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
