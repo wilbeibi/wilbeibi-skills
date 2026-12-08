@@ -1,0 +1,19 @@
+skills/code-review/SKILL.md
+  s_b51a5944278aec::t_7bf4a597c55748 33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9c9a136683dd27e2ead67c95e282b2dc340468da",
+  "prompts": {},
+  "sessions": {
+    "s_b51a5944278aec": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ef5a1236-cc31-4139-8080-3a8093ad7b66",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
