@@ -2,10 +2,12 @@
 """Sloppiness probe for a change: clone, complexity, and slop-rule findings
 restricted to touched lines, plus base-vs-head metrics for the changed files.
 
-    slop.py [BASE] [--scope DIR] [--all]
+    slop.py [BASE] [--scope DIR] [--all] [--budget N]
 
 Compares the working tree against BASE (default: HEAD). Output is file:line
 leads for the reviewer; a lead is not a finding until it names the tangle.
+With --budget N, exits 3 if production net lines (tests/docs/locks excluded)
+exceed N.
 
 Backends: scb-check (SlopCodeBench's tool) for the languages it parses, lizard
 for the rest (Go, Java, C#, ...). Lizard's clone detector is weaker and its
@@ -37,7 +39,21 @@ LIZ_FUNC = re.compile(r"^\s*(\d+)\s+(\d+)\s+\d+\s+\d+\s+\d+\s+(\S+?)@(\d+)-(\d+)
 LIZ_DUP = re.compile(r"^(.+?):(\d+) ~ (\d+)$")
 CC_THRESHOLD = 10
 TEST_DIRS = {"test", "tests", "__tests__", "testdata", "fixtures", "spec", "specs"}
+DOC_OR_LOCK_EXT = {".md", ".rst", ".txt", ".lock"}
+LOCK_NAMES = {
+    "package-lock.json", "pnpm-lock.yaml", "yarn.lock",
+    "go.sum", "cargo.lock", "flake.lock", "uv.lock",
+}
 CONFIG = []  # temp scb-check config path, set once in main
+
+
+def file_bucket(path):
+    if is_test(path):
+        return "tests"
+    base = os.path.basename(path).lower()
+    if base in LOCK_NAMES or os.path.splitext(base)[1] in DOC_OR_LOCK_EXT:
+        return "docs"
+    return "prod"
 
 
 def is_test(path):
@@ -105,19 +121,20 @@ def scb(path, as_json=False):
 def parse_scb(text):
     """Yield (kind, rule, msg, [(path, line, end)...], metric_str); end is None
     when the tool reports only a start line."""
-    cur = None
+    cur, locs = None, []
     for line in text.splitlines():
         m = HEADER.match(line)
         if m and not line.startswith(" "):
             if cur:
                 yield cur
-            cur = [m.group(1), m.group(2), m.group(3), [], ""]
+            locs = []
+            cur = [m.group(1), m.group(2), m.group(3), locs, ""]
             continue
         if not cur:
             continue
         m = LOC.match(line)
         if m:
-            cur[3].append((os.path.normpath(m.group(1)), int(m.group(2)), None))
+            locs.append((os.path.normpath(m.group(1)), int(m.group(2)), None))
             continue
         m = METRIC.match(line)
         if m:
@@ -286,19 +303,32 @@ def overlaps(a, ranges):
     return any(s <= a[1] and a[0] <= e for s, e in ranges)
 
 
+def parse_int(raw, flag):
+    if raw is None:
+        die(f"{flag} needs an integer")
+    try:
+        return int(raw)
+    except ValueError:
+        die(f"{flag} needs an integer, got {raw!r}")
+
+
 def parse_args(argv):
-    base, scope, show_all = "HEAD", ".", False
+    base, scope, show_all, budget = "HEAD", ".", False, None
     args = iter(argv)
     for a in args:
         if a == "--scope":
             scope = next(args, None) or die("--scope needs a DIR")
+        elif a == "--budget":
+            budget = parse_int(next(args, None), "--budget")
+        elif a.startswith("--budget="):
+            budget = parse_int(a.split("=", 1)[1], "--budget")
         elif a == "--all":
             show_all = True
         elif a.startswith("-"):
             die(f"unknown flag {a}")
         else:
             base = a
-    return base, scope, show_all
+    return base, scope, show_all, budget
 
 
 def format_hits(findings, ranges, show_all):
@@ -324,18 +354,31 @@ def format_hits(findings, ranges, show_all):
     return hits, skipped
 
 
+def _record_delta(buckets, prod_files, path, added, deleted):
+    norm = os.path.normpath(path)
+    bucket = file_bucket(norm)
+    buckets[bucket][0] += added
+    buckets[bucket][1] += deleted
+    if bucket == "prod":
+        pa, pd = prod_files.get(norm, (0, 0))
+        prod_files[norm] = (pa + added, pd + deleted)
+
+
 def line_delta(base, ranges):
-    numstat = git("diff", "--numstat", base, "--", ".").splitlines()
-    added = sum(int(l.split()[0]) for l in numstat if l.split()[0].isdigit())
-    deleted = sum(int(l.split()[1]) for l in numstat if l.split()[1].isdigit())
+    buckets = {"prod": [0, 0], "tests": [0, 0], "docs": [0, 0]}
+    prod_files = {}
+    for entry in git("diff", "--numstat", "-z", "--no-renames", base, "--", ".").split("\0"):
+        parts = entry.split("\t", 2)
+        if len(parts) == 3 and parts[0].isdigit() and parts[1].isdigit():
+            _record_delta(buckets, prod_files, parts[2], int(parts[0]), int(parts[1]))
     for f, r in ranges.items():
         if r == [(1, 1 << 30)]:  # untracked: numstat does not see it
             try:
                 with open(f, "rb") as fh:
-                    added += sum(1 for _ in fh)
+                    _record_delta(buckets, prod_files, f, sum(1 for _ in fh), 0)
             except OSError:
                 pass
-    return added, deleted
+    return buckets, prod_files
 
 
 def print_metrics(label, b, h):
@@ -354,48 +397,97 @@ def print_metrics(label, b, h):
 def report_metrics(label, subset, metrics, base):
     prod = [f for f in subset if not is_test(f)]
     tests = [f for f in subset if is_test(f)]
-    groups = ([f"{label}, prod", prod], [f"{label}, tests", tests]) if (prod and tests) else (
-        ([f"{label}, tests", tests],) if tests else ([label, prod],))
+    groups = [(f"{label}, {t}", g) for t, g in (("prod", prod), ("tests", tests)) if g]
+    if len(groups) == 1 and prod:
+        groups = [(label, prod)]
+    prod_clone = None
     for tag, group in groups:
-        print_metrics(tag, metrics(group, base), metrics(group, None))
+        b, h = metrics(group, base), metrics(group, None)
+        print_metrics(tag, b, h)
+        if group is prod and h.get("files_scanned"):
+            prod_clone = (b.get("clone_loc", 0), h.get("clone_loc", 0))
+    return prod_clone
+
+
+def format_delta_line(base, nfiles, buckets):
+    added = sum(v[0] for v in buckets.values())
+    deleted = sum(v[1] for v in buckets.values())
+    pa, pd = buckets["prod"]
+    parts = [f"prod: +{pa} -{pd} ({pa - pd:+d} net)"]
+    for key, label in (("tests", "tests"), ("docs", "docs/locks")):
+        a, d = buckets[key]
+        if a or d:
+            parts.append(f"{label}: +{a} -{d}")
+    return f"diff vs {base}: {nfiles} files, +{added} -{deleted} [{'; '.join(parts)}]"
+
+
+def check_budget(budget, buckets, prod_files):
+    if budget is None:
+        return 0
+    pa, pd = buckets["prod"]
+    net = pa - pd
+    if net <= budget:
+        print(f"budget ok: prod net {net:+d} <= {budget} (tests/docs/locks excluded)")
+        return 0
+    print(f"budget exceeded: prod net {net:+d} > {budget} (over by +{net - budget}; tests/docs/locks excluded)")
+    growers = sorted(
+        ((a - d, a, d, p) for p, (a, d) in prod_files.items() if a - d > 0),
+        reverse=True,
+    )
+    if growers:
+        print("largest prod additions:")
+        for delta, a, d, p in growers[:5]:
+            print(f"  +{delta:<4d} {p} (+{a} -{d})")
+    print("subtract or ask before shipping; do not raise --budget silently")
+    return 3
 
 
 def main(argv):
-    base, scope, show_all = parse_args(argv)
-    if not shutil.which("uvx"):
-        die("uvx not found (scb-check and lizard run via uvx)")
+    base, scope, show_all, budget = parse_args(argv)
     root = git("rev-parse", "--show-toplevel").strip()
     os.chdir(root)
     CONFIG.append(default_config(root))
     try:
-        run(base, scope, show_all)
+        rc = run(base, scope, show_all, budget)
     finally:
         if CONFIG[0]:
             shutil.rmtree(os.path.dirname(CONFIG[0]), ignore_errors=True)
+    if rc:
+        sys.exit(rc)
 
 
-def run(base, scope, show_all):
+def select_backends(files):
+    scb_files = [f for f in files if os.path.splitext(f)[1] in SCB_EXT]
+    liz_files = [f for f in files if os.path.splitext(f)[1] in LIZARD_LANG]
+    out = []
+    if scb_files:
+        out.append(("scb-check", scb_files, scb_metrics, scb_findings))
+    if liz_files:
+        out.append(("lizard", liz_files, lizard_metrics, lizard_findings))
+    return out
+
+
+def run(base, scope, show_all, budget=None):
     ranges = touched_ranges(base)
     files = sorted(ranges)
     if not files:
         print(f"no changes vs {base}")
-        return
-    added, deleted = line_delta(base, ranges)
-    print(f"diff vs {base}: {len(files)} files, +{added} -{deleted}")
+        return check_budget(budget, {"prod": [0, 0], "tests": [0, 0], "docs": [0, 0]}, {})
+    buckets, prod_files = line_delta(base, ranges)
+    print(format_delta_line(base, len(files), buckets))
 
-    backends = []
-    scb_files = [f for f in files if os.path.splitext(f)[1] in SCB_EXT]
-    liz_files = [f for f in files if os.path.splitext(f)[1] in LIZARD_LANG]
-    if scb_files:
-        backends.append(("scb-check", scb_files, scb_metrics, scb_findings))
-    if liz_files:
-        backends.append(("lizard", liz_files, lizard_metrics, lizard_findings))
+    backends = select_backends(files)
     if not backends:
         print("changed files: none in a language either backend scans")
-        return
-    findings = []
+        return check_budget(budget, buckets, prod_files)
+    if not shutil.which("uvx"):
+        die("uvx not found (scb-check and lizard run via uvx)")
+
+    findings, prod_clones = [], []
     for label, subset, metrics, find in backends:
-        report_metrics(label, subset, metrics, base)
+        pc = report_metrics(label, subset, metrics, base)
+        if pc is not None:
+            prod_clones.append(pc)
         findings += find(subset, scope)
 
     hits, skipped = format_hits(findings, ranges, show_all)
@@ -404,6 +496,13 @@ def run(base, scope, show_all):
     for line in hits:
         print(line)
     print("leads only: a finding must name the tangle or divergence, not the number")
+
+    clone_b = sum(b for b, _ in prod_clones)
+    clone_h = sum(h for _, h in prod_clones)
+    if clone_h > clone_b:
+        print(f"clone growth (prod): +{clone_h - clone_b} lines ({clone_b} -> {clone_h})"
+              " -- reuse existing code or delete the duplicate")
+    return check_budget(budget, buckets, prod_files)
 
 
 if __name__ == "__main__":

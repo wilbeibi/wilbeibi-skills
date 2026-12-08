@@ -131,12 +131,17 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "5a6db740568e088bd2c45e26e4f5da841cf931a4f5ee83ad10d3366250dc96a1",
+          "sha256": "8f2f0d654782d179e90657d73f5c511aec311356525a925d44f40f80ac40acfa",
           "executable": false
         },
         {
           "path": "scripts/slop.py",
-          "sha256": "144845d3b16182199db3285e86af535910a9c5d01191b7a171878edb7fc79ab3",
+          "sha256": "fb0a5f0b20fd79b42c718cbd3ed94ebf3964840c91e6e766b92fa6deeab9b645",
+          "executable": false
+        },
+        {
+          "path": "scripts/test_slop.py",
+          "sha256": "92b90ac623a996eb3876dd848b870096bd85fa941eecd3987bbc2718e6ba1d77",
           "executable": false
         }
       ]
