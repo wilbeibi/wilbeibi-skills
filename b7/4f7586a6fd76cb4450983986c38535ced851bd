@@ -1,0 +1,27 @@
+skills/write-docs/REPLIES.md
+  s_b23ebad96dac2f::t_54ae52c56d52c8 1-17,25-41
+  s_b23ebad96dac2f::t_0ea87a371e312f 22-24
+  s_b23ebad96dac2f::t_bfdfe48c7fb9e1 21
+  s_b23ebad96dac2f::t_21d6c2e1f3d9a1 18-20
+  s_b23ebad96dac2f::t_711ec722d373ec 42-44
+README.md
+  s_b23ebad96dac2f::t_3b32c0caa562f0 49
+catalog.json
+  s_b23ebad96dac2f::t_b51f46b1aae8f0 1001,1038,1051-1055,1058,1063,1068
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b74f7586a6fd76cb4450983986c38535ced851bd",
+  "prompts": {},
+  "sessions": {
+    "s_b23ebad96dac2f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0c151d0-0357-4efe-b40b-ee6cd65c6eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
