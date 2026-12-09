@@ -13,8 +13,14 @@ import unittest
 SCRIPT = Path(__file__).with_name("prose_lint.py")
 
 
-def run_lint(text: str, mode: str = "strict", *, json_output: bool = True):
-    command = [sys.executable, str(SCRIPT), "--mode", mode]
+def run_lint(
+    text: str,
+    mode: str = "strict",
+    *,
+    artifact: str = "generic",
+    json_output: bool = True,
+):
+    command = [sys.executable, str(SCRIPT), "--mode", mode, "--artifact", artifact]
     if json_output:
         command.append("--json")
     command.append("-")
@@ -270,6 +276,112 @@ Don't perform an analysis; this seamless line is intentionally long enough to fa
 
         self.assertEqual(result.returncode, 2)
         self.assertIn("cannot read", result.stderr)
+
+    def test_pr_artifact_blocks_hard_defects_and_reviews_soft_ones(self):
+        text = (
+            "Saved notes at `/tmp/deep-review/foo-abc123.md` and /Users/alice/work.md.\n\n"
+            "This paragraph is hard wrapped at roughly seventy characters so it\n"
+            "breaks across three lines on wide monitors instead of letting GitHub\n"
+            "reflow it cleanly.\n\n"
+            "In v1 we checked #1234, #5678.\n\n"
+            "Re-reviewed at abc1234.\n"
+            "Re-reviewed at def5678.\n"
+        )
+
+        result = run_lint(text, mode="natural", artifact="pr")
+        findings = json.loads(result.stdout)["files"][0]["findings"]
+        by_rule = {(item["rule"], item["severity"]) for item in findings}
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(("local-path", "error"), by_rule)
+        self.assertIn(("hard-wrap", "error"), by_rule)
+        self.assertIn(("duplicate-head-pin", "error"), by_rule)
+        self.assertIn(("bare-ref", "review"), by_rule)
+        self.assertIn(("iteration-history", "review"), by_rule)
+
+    def test_clean_pr_body_passes_pr_artifact_without_errors(self):
+        text = (
+            "Closes #2829. Refs #3016 (idle-time eviction for keyed builds).\n\n"
+            "**Context.** Named builds hold most bytes on the region NFS. Build retention (#1529) never removes them.\n\n"
+            "**Problem.** Eviction skipped the build's own region.\n\n"
+            "**Outcome.** Keyed builds evict in every region after 6 hours idle.\n\n"
+            "Re-reviewed at f88f88fa7f.\n"
+        )
+
+        result = run_lint(text, mode="natural", artifact="pr")
+        findings = json.loads(result.stdout)["files"][0]["findings"]
+
+        self.assertEqual(result.returncode, 0, findings)
+        self.assertEqual([item for item in findings if item["severity"] == "error"], [])
+
+    def test_reply_artifact_flags_audit_tone_and_local_paths(self):
+        text = (
+            "Ask: can you change this? That's on me, looks like it would need to wait.\n"
+            "See /Users/alice/notes.md and #1001/#1002.\n"
+        )
+
+        result = run_lint(text, mode="natural", artifact="reply")
+        findings = json.loads(result.stdout)["files"][0]["findings"]
+        by_rule = {(item["rule"], item["severity"]) for item in findings}
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(("local-path", "error"), by_rule)
+        self.assertIn(("audit-tone", "review"), by_rule)
+        self.assertIn(("bare-ref", "review"), by_rule)
+
+    def test_clean_reply_passes_reply_artifact(self):
+        text = (
+            "Good catch — fixed in `a1b2c3d`. Dropped the 18-line retry guard so the caller retries directly.\n\n"
+            "How about we track the separate cache cleanup in #2832 (eviction unlink race)?\n"
+        )
+
+        result = run_lint(text, mode="natural", artifact="reply")
+        findings = json.loads(result.stdout)["files"][0]["findings"]
+
+        self.assertEqual(result.returncode, 0, findings)
+        self.assertEqual([item for item in findings if item["severity"] == "error"], [])
+
+    def test_reply_artifact_flags_review_process_and_vague_phrases(self):
+        text = (
+            "On my second pass after a trigger sweep, this could be fragile in some edge cases.\n"
+            "In v1 I also checked and ruled out the lock path.\n"
+        )
+
+        result = run_lint(text, mode="natural", artifact="reply")
+        findings = json.loads(result.stdout)["files"][0]["findings"]
+        by_rule = {(item["rule"], item["severity"]) for item in findings}
+
+        self.assertEqual(result.returncode, 0)
+        self.assertIn(("iteration-history", "review"), by_rule)
+        self.assertIn(("vague-review", "review"), by_rule)
+
+    def test_reply_length_counts_prose_outside_details_but_still_blocks_local_paths(self):
+        long_prose = " ".join(["Concrete words here."] * 90) + "\n"
+        r_long = run_lint(long_prose, mode="natural", artifact="reply")
+        rules_long = {item["rule"] for item in json.loads(r_long.stdout)["files"][0]["findings"]}
+        self.assertEqual(r_long.returncode, 0)
+        self.assertIn("reply-length", rules_long)
+
+        folded = (
+            "The no-record recovery turns a transient NFS error into a terminal refusal.\n\n"
+            "<details><summary>Repro</summary>\n\n"
+            + " ".join(["repro output token"] * 120)
+            + "\n</details>\n"
+        )
+        r_folded = run_lint(folded, mode="natural", artifact="reply")
+        rules_folded = {item["rule"] for item in json.loads(r_folded.stdout)["files"][0]["findings"]}
+        self.assertEqual(r_folded.returncode, 0)
+        self.assertNotIn("reply-length", rules_folded)
+
+        leaked_in_details = (
+            "Short lead.\n\n<details>\nSee /Users/alice/secret.md\n</details>\n"
+        )
+        r_leaked = run_lint(leaked_in_details, mode="natural", artifact="reply")
+        self.assertEqual(r_leaked.returncode, 1)
+        self.assertIn(
+            ("local-path", "error"),
+            {(item["rule"], item["severity"]) for item in json.loads(r_leaked.stdout)["files"][0]["findings"]},
+        )
 
 
 if __name__ == "__main__":

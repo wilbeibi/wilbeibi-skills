@@ -39,7 +39,10 @@ Paste real output. A pasted `before:`/`after:` block is worth more than any sent
 - **Hedge honestly.** Uncertainty stated with a planned follow-up ("this doesn't handle X; issue #123") reads as competence. Uncertainty hidden reads as a bug.
 - **Link the issue,** and say what the link contains so the reader can decide whether to open it.
 - **Write for non-native readers.** Reviewers and translation tools read this text. Give each word one meaning, and use the plain verb instead of an idiom or phrasal verb (`start`, not `spin up`). Keep sentences under 25 words.
-- **No mechanical summaries.** "Updates 12 files" and "refactors the handler" tell the reader nothing they can't get from `--stat`.
+- **Read fresh — no iteration history.** Write as if the final design was built from the start. Do not narrate local revisions ("v1 did X, round 2 changed to Y") or cite local scratch paths (`/tmp/...`, `/Users/...`). Mention a rejected alternative only when a fresh reader would naturally ask "why not X?".
+- **Gloss every reference on first mention.** Never drop a bare `#123` or internal shorthand (`G3`) without a few words naming what it is ("build retention (#1529)", "#2832 (eviction unlink race)").
+- **Never hard-wrap at 80 columns.** Put one paragraph or bullet per line so GitHub reflows across screens.
+- **No mechanical summaries.** "Updates 12 files" and "refactors the handler" tell the reader nothing they can't get from `--stat`. Reviewers and their agents can read the diff; omit file-by-file `"Changes"` lists and lead with decisions instead.
 
 ## PR descriptions
 
@@ -80,10 +83,19 @@ Pick the exact view with `show-me`. GitHub renders Mermaid in PR descriptions; c
 
 Give the details in this order. Expand the problem only if the lead was not enough.
 
-1. **Approach and consequences** — from the commit body, with evidence.
-2. **How to review it** — the order to read the commits in, or which file holds the actual change and which are mechanical fallout.
-3. **How it was verified** — commands run and what they printed, not "tested locally."
+1. **Approach and consequences** — high-value design decisions and tradeoffs, with evidence. Keep routine implementation details in the diff or the linked plan.
+2. **How to review it** — a compact commit table or the order to read files in, separating core logic from mechanical fallout.
+3. **How it was verified** — headline numbers and honest caveats upfront; fold long test output, repro commands, and review-finding logs into `<details>` blocks.
 4. **What's deliberately out of scope,** so nobody reviews for something you chose not to do.
+
+### Metadata hygiene
+
+- If scope grows from a bug fix to new settings or behavior, retitle (`fix` → `feat`) and remove stale auto-labels.
+- Keep at most one head-pin line (for example, `Re-reviewed at`), always equal to the current PR head. Fold older rounds into the findings log.
+
+### Check before posting
+
+Run `python3 scripts/prose_lint.py --mode natural --artifact pr <body.md>` and fix any errors (leaked local paths, hard-wrapped paragraphs, duplicate head-pin lines).
 
 ### Links
 

@@ -96,16 +96,4 @@ Findings land when they carry the analysis, not the verdict. Applies under every
 
 ## Commenting on a colleague's PR
 
-The output contract above is for the user. On a colleague's PR, write for the author and the agent helping them decide what to change.
-
-- **Their agent can read the diff.** Anchor the comment to the relevant lines in the review or with a permalink at the reviewed SHA (`?plain=1` for Markdown lines). Spend the comment on what the diff leaves implicit, such as the invariant at stake, the production condition that triggers a failure, or the tradeoff the author needs to decide.
-- **Post only what changes the author's next action.** Praise earns a line when it helps preserve a deliberate choice. A clean change gets a bare approval.
-- **Lead with the consequence.** Give the input, timing, or assumption that makes the problem possible and explain what breaks. Name the evidence or remaining uncertainty when it affects the next step. A model check or live test can be cited in a clause. Use numbered steps when the order matters and prose would be harder to follow.
-- **Make the next action clear.** Say whether the point needs a fix before merge, a check to resolve uncertainty, or a follow-up. Give the desired behavior or a short direction, with the tradeoff if it affects the choice.
-- **Put each point where it can be acted on.** A finding about code that lands in a later PR waits for that PR. A design question on an implementation PR goes to the plan, framed as a question, not a demand.
-
-Write the way you'd leave a note for a colleague. One finding can be a short paragraph. For several, use bullets in order of impact. Use labels when they help the reader scan, and give unfamiliar references a few words of context.
-
-> If the worker exits after it acks the job but before the upload finishes, the queue won't retry and we'll lose the output. Can we wait to ack until the upload succeeds? I'd fix this before merging.
-
-For substantial or contested PR comments, give the draft to a subagent with no context from the review and ask what the author would take away and what would irritate them. Fix what it reports.
+The output contract above is for the user. When turning findings into an outbound PR comment for the author and their agent, follow `write-docs` ([REPLIES.md](../write-docs/REPLIES.md)) — dual-reader framing, inverted pyramid (conclusion + evidence, core problem, key details), zero review-process narration, and concrete inputs/next actions.

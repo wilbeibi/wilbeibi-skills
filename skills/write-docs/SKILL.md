@@ -1,6 +1,6 @@
 ---
 name: write-docs
-description: Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, and changelog entries. Use when drafting or editing these, including commits and PRs written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).
+description: Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. Use when drafting, editing, or replying on any of these, including commits, PRs, and review threads written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).
 ---
 
 # write-docs
@@ -15,6 +15,7 @@ Pick the artifact, read that file, then write. Do not load more than one — the
 | Code comments, docstrings, inline rationale | [COMMENTS.md](COMMENTS.md) | the maintainer reading this during an outage |
 | `AGENTS.md` / `CLAUDE.md` operating guides | [AGENTSMD.md](AGENTSMD.md) | an agent with no memory of your project |
 | Commit messages, PR descriptions, changelog entries | [PR.md](PR.md) | a maintainer running `git log` in two years; for a PR, also the reviewer who must act today |
+| PR review replies, colleague PR comments, issue comments | [REPLIES.md](REPLIES.md) | a busy colleague deciding what to do next in 30 seconds |
 
 Not this skill: blog posts and essays (use `blog-review`), design docs (use `grill-me`), ADRs and glossaries (use `domain-modeling`), internal service wikis, or authoring a skill (use `write-skill`).
 
@@ -52,9 +53,11 @@ Apply modes by content block. A README quickstart can be strict while its motiva
 ```bash
 python3 scripts/prose_lint.py --mode strict <path>
 python3 scripts/prose_lint.py --mode natural <path>
+python3 scripts/prose_lint.py --mode natural --artifact pr <path>
+python3 scripts/prose_lint.py --mode natural --artifact reply <path>
 ```
 
-Use `-` for stdin and `--json` for structured findings. Exit 1 means strict errors; review-only findings return 0. Add `<!-- prose-lint-ignore -->` to ignore one line. The checker cannot detect synonym rotation without project context, so check terminology manually. This is not an STE certification or a substitute for factual review. See [CLARITY-REFERENCE.md](CLARITY-REFERENCE.md) for rationale and sources.
+Use `-` for stdin and `--json` for structured findings. Exit 1 means hard errors (strict-mode errors, or `--artifact pr|reply` defects such as leaked local paths, 80-column hard wraps, or duplicate head-pin lines); review-only findings return 0. Add `<!-- prose-lint-ignore -->` to ignore one line. The checker cannot detect synonym rotation without project context, so check terminology manually. This is not an STE certification or a substitute for factual review. See [CLARITY-REFERENCE.md](CLARITY-REFERENCE.md) for rationale and sources.
 
 ## Rewriting an existing document
 

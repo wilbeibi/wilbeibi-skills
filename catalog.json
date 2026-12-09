@@ -131,7 +131,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "8f2f0d654782d179e90657d73f5c511aec311356525a925d44f40f80ac40acfa",
+          "sha256": "c78da479c19ecc93e1df5d274a5a4aefa7e675290be87811fce8be8b957241bd",
           "executable": false
         },
         {
@@ -998,7 +998,7 @@
     },
     {
       "name": "write-docs",
-      "description": "Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, and changelog entries. Use when drafting or editing these, including commits and PRs written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).",
+      "description": "Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. Use when drafting, editing, or replying on any of these, including commits, PRs, and review threads written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).",
       "compatibility": "",
       "agents": [],
       "path": "skills/write-docs",
@@ -1035,7 +1035,7 @@
         },
         {
           "path": "PR.md",
-          "sha256": "0aafab885e48e8888c221c3f95414a3fe092055e25245ea6e6967fa2408a17a0",
+          "sha256": "5cd24f64108f37290dacaaeea17975026b5978060eba2a939306f85204b3c625",
           "executable": false
         },
         {
@@ -1049,18 +1049,23 @@
           "executable": false
         },
         {
+          "path": "REPLIES.md",
+          "sha256": "d068f66eec7c925a3b70e2926498a5185d0d0e9d946aaa12c9f123a7c49c55b0",
+          "executable": false
+        },
+        {
           "path": "SKILL.md",
-          "sha256": "55809798387219e071f67d53e8df8b5ef36d626029ffa67e5917c8a3c4dc7581",
+          "sha256": "a1975fbd034052f7eec15b66cb96b97cc90523a845d3349a12c9bb2ab3ce8876",
           "executable": false
         },
         {
           "path": "scripts/prose_lint.py",
-          "sha256": "d6b876e563c0b8f0661bf4b29cdae5e85c46b02376bd27468ce3224869a1c8d3",
+          "sha256": "eba2e5a0a5e7bce75eb05cfd07f02c21bef01750f8a3a5ff5db8d1e49ab36baa",
           "executable": false
         },
         {
           "path": "scripts/test_prose_lint.py",
-          "sha256": "04a5726bcfc9f7002c307372fb8f232ef0a14ccf19ccc0146d677515dbf66a5f",
+          "sha256": "48a9dc2ebfbce8ef06aa3b456be8e39a75cbc529987a03bc503e282ba6cbb0a1",
           "executable": false
         }
       ]

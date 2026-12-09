@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from typing import Iterable
+from typing import Any, Iterable
 
 
 WORD_RE = re.compile(r"\b[\w]+(?:[-'’][\w]+)*\b", re.UNICODE)
@@ -174,6 +174,43 @@ ABBREVIATIONS = (
     "dr.",
     "prof.",
 )
+
+LOCAL_PATH_RE = re.compile(
+    r"(?<![A-Za-z0-9_.-])(?:/Users/[^\s)`\"'<>]+|/private/tmp/[^\s)`\"'<>]+|"
+    r"/tmp/deep-review/[^\s)`\"'<>]+|~/Local/[^\s)`\"'<>]+)"
+)
+RE_REVIEWED_AT_RE = re.compile(r"\bRe-reviewed at\b", re.IGNORECASE)
+BARE_CHAINED_REF_RE = re.compile(r"(?<!\w)#\d{3,}\s*[,/]\s*#\d{3,}\b")
+BARE_BULLET_REF_RE = re.compile(r"^\s*[-*+]\s+#\d{3,}\s*$")
+ITERATION_HISTORY_RE = re.compile(
+    r"\b(?:in v1|round [2-9]|in the previous revision|originally I|earlier draft)\b",
+    re.IGNORECASE,
+)
+REVIEW_PROCESS_RE = re.compile(
+    r"\b(?:trigger sweep|deep[- ]review|second pass|first pass|"
+    r"in my (?:first|second|next|earlier) (?:pass|round)|"
+    r"after checking \d+ other|also checked and (?:ruled out|dropped|confirmed)|"
+    r"pre-PR (?:check|gate)|agent-check)\b",
+    re.IGNORECASE,
+)
+VAGUE_REVIEW_RE = re.compile(
+    r"\b(?:(?:may|could|might) cause issues|"
+    r"(?:could|might) be (?:fragile|problematic|risky|cleaner)|"
+    r"a bit (?:complex|fragile|risky|confusing)|"
+    r"(?:in )?some edge cases|worth considering|just a small thought|"
+    r"overall looks (?:great|good))\b",
+    re.IGNORECASE,
+)
+MAX_REPLY_WORDS = 250
+DETAILS_OPEN_RE = re.compile(r"<details\b", re.IGNORECASE)
+DETAILS_CLOSE_RE = re.compile(r"</details>", re.IGNORECASE)
+AUDIT_ASK_HEADER_RE = re.compile(r"^\s*(?:\*\*|__)?Ask:(?:\*\*|__)?\s*", re.IGNORECASE)
+AUDIT_TONE_RE = re.compile(
+    r"\b(?:what I need from you|so nothing waits on me|that['’]s on me|"
+    r"looks like|would need to)\b",
+    re.IGNORECASE,
+)
+HTML_TAG_LINE_RE = re.compile(r"^\s*</?[a-zA-Z][^>]*>\s*$")
 
 
 @dataclass(frozen=True)
@@ -341,7 +378,207 @@ def line_for_offset(line_map: list[int], offset: int) -> int:
     return line_map[min(offset, len(line_map) - 1)]
 
 
-def lint_text(text: str, mode: str) -> list[Finding]:
+def artifact_findings(text: str, artifact: str) -> list[Finding]:
+    if artifact == "generic":
+        return []
+
+    findings: list[Finding] = []
+    lines = text.splitlines()
+    in_fence: str | None = None
+    in_frontmatter = bool(lines and lines[0].strip() == "---")
+    in_comment = False
+    in_details = False
+    reply_words = 0
+    re_reviewed_lines: list[int] = []
+    wrap_run: list[tuple[int, int]] = []
+
+    def flush_wrap() -> None:
+        nonlocal wrap_run
+        if (
+            artifact == "pr"
+            and len(wrap_run) >= 3
+            and all(55 <= length <= 85 for _, length in wrap_run[:-1])
+        ):
+            findings.append(
+                Finding(
+                    wrap_run[0][0],
+                    "hard-wrap",
+                    "error",
+                    f"{len(wrap_run)} consecutive lines wrapped around 80 columns; "
+                    "put one paragraph per line so GitHub reflows it",
+                )
+            )
+        wrap_run = []
+
+    for number, raw in enumerate(lines, 1):
+        if in_frontmatter:
+            if number > 1 and raw.strip() == "---":
+                in_frontmatter = False
+            continue
+
+        fence = FENCE_RE.match(raw)
+        if fence:
+            flush_wrap()
+            marker = fence.group(1)[0]
+            if in_fence is None:
+                in_fence = marker
+            elif marker == in_fence:
+                in_fence = None
+            continue
+        if in_fence is not None:
+            continue
+
+        if in_comment:
+            if "-->" in raw:
+                in_comment = False
+            continue
+        if "<!--" in raw and "-->" not in raw:
+            flush_wrap()
+            in_comment = True
+            continue
+        if IGNORE_MARKER in raw:
+            flush_wrap()
+            continue
+
+        if DETAILS_OPEN_RE.search(raw):
+            flush_wrap()
+            in_details = not bool(DETAILS_CLOSE_RE.search(raw))
+            continue
+        if in_details:
+            if DETAILS_CLOSE_RE.search(raw):
+                in_details = False
+            for match in LOCAL_PATH_RE.finditer(raw):
+                findings.append(
+                    Finding(
+                        number,
+                        "local-path",
+                        "error",
+                        f"local path “{match.group(0)}” is useless to reviewers; delete or replace it",
+                    )
+                )
+            continue
+
+        stripped = raw.strip()
+        if not stripped:
+            flush_wrap()
+            continue
+
+        for match in LOCAL_PATH_RE.finditer(raw):
+            findings.append(
+                Finding(
+                    number,
+                    "local-path",
+                    "error",
+                    f"local path “{match.group(0)}” is useless to reviewers; delete or replace it",
+                )
+            )
+
+        if artifact == "pr" and RE_REVIEWED_AT_RE.search(raw):
+            re_reviewed_lines.append(number)
+
+        masked = mask_inline_markdown(raw)
+        if BARE_BULLET_REF_RE.match(masked) or BARE_CHAINED_REF_RE.search(masked):
+            findings.append(
+                Finding(
+                    number,
+                    "bare-ref",
+                    "review",
+                    "gloss each issue/PR number with a short phrase instead of chaining bare refs",
+                )
+            )
+
+        if artifact in ("pr", "reply"):
+            for match in ITERATION_HISTORY_RE.finditer(masked):
+                findings.append(
+                    Finding(
+                        number,
+                        "iteration-history",
+                        "review",
+                        f"“{match.group(0)}” narrates local revisions; write it fresh for the reader",
+                    )
+                )
+
+        if artifact == "reply":
+            reply_words += len(WORD_RE.findall(masked))
+            for match in REVIEW_PROCESS_RE.finditer(masked):
+                findings.append(
+                    Finding(
+                        number,
+                        "iteration-history",
+                        "review",
+                        f"“{match.group(0)}” leaks internal review process; keep only what changes the author's next action",
+                    )
+                )
+            for match in VAGUE_REVIEW_RE.finditer(masked):
+                findings.append(
+                    Finding(
+                        number,
+                        "vague-review",
+                        "review",
+                        f"“{match.group(0)}” is vague; name the exact input, failure, or tradeoff, or cut it",
+                    )
+                )
+            if AUDIT_ASK_HEADER_RE.match(stripped):
+                findings.append(
+                    Finding(
+                        number,
+                        "audit-tone",
+                        "review",
+                        "use a direct peer question ('Can we ...' / 'How about ...') instead of 'Ask:'",
+                    )
+                )
+            for match in AUDIT_TONE_RE.finditer(masked):
+                findings.append(
+                    Finding(
+                        number,
+                        "audit-tone",
+                        "review",
+                        f"“{match.group(0)}” reads like AI/audit filler; replace with direct peer prose",
+                    )
+                )
+
+        is_plain_prose = (
+            not HEADING_RE.match(raw)
+            and not TABLE_RE.match(raw)
+            and not LIST_RE.match(raw)
+            and not raw.lstrip().startswith(">")
+            and not HTML_TAG_LINE_RE.match(raw)
+            and not URL_RE.fullmatch(stripped)
+            and not raw.endswith("  ")
+        )
+        if is_plain_prose:
+            wrap_run.append((number, len(raw.rstrip())))
+        else:
+            flush_wrap()
+
+    flush_wrap()
+
+    if artifact == "reply" and reply_words > MAX_REPLY_WORDS:
+        findings.append(
+            Finding(
+                1,
+                "reply-length",
+                "review",
+                f"{reply_words} words outside code/<details>; trim to core conclusion and key "
+                f"details (aim for <= {MAX_REPLY_WORDS} words) or fold long repros in <details>",
+            )
+        )
+
+    for dup_line in re_reviewed_lines[1:]:
+        findings.append(
+            Finding(
+                dup_line,
+                "duplicate-head-pin",
+                "error",
+                f"duplicate 'Re-reviewed at' line (first on line {re_reviewed_lines[0]}); "
+                "keep one head pin equal to PR head",
+            )
+        )
+
+    return findings
+
+
+def lint_text(text: str, mode: str, artifact: str = "generic") -> list[Finding]:
     findings: list[Finding] = []
     max_words = 20 if mode == "strict" else 25
     length_severity = "error" if mode == "strict" else "review"
@@ -424,6 +661,7 @@ def lint_text(text: str, mode: str) -> list[Finding]:
                 )
             )
 
+    findings.extend(artifact_findings(text, artifact))
     return sorted(findings, key=lambda item: (item.line, item.rule, item.message))
 
 
@@ -503,6 +741,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         description="Report advisory clarity findings without rewriting prose."
     )
     parser.add_argument("--mode", choices=("strict", "natural"), required=True)
+    parser.add_argument(
+        "--artifact",
+        choices=("generic", "pr", "reply"),
+        default="generic",
+        help="apply extra PR body or GitHub reply checks",
+    )
     parser.add_argument("--json", action="store_true", help="emit structured output")
     parser.add_argument("paths", nargs="+", metavar="PATH", help="Markdown file or - for stdin")
     return parser.parse_args(argv)
@@ -516,10 +760,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"prose_lint: {exc}", file=sys.stderr)
         return 2
 
-    results = []
+    results: list[dict[str, Any]] = []
     error_count = 0
     for path, text in inputs:
-        findings = lint_text(text, args.mode)
+        findings = lint_text(text, args.mode, artifact=args.artifact)
         error_count += sum(finding.severity == "error" for finding in findings)
         results.append(
             {
