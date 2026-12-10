@@ -1,0 +1,27 @@
+catalog.json
+  s_addf0d37967e26::t_2eef248b415e29 134,139-140,144,229
+skills/code-review/SKILL.md
+  s_addf0d37967e26::t_04bd5a10495633 33
+skills/code-review/scripts/slop.py
+  s_addf0d37967e26::t_23988e3aa10e2e 7-9,446-456,461
+skills/code-review/scripts/test_slop.py
+  s_addf0d37967e26::t_d5529e016e9866 130-151
+skills/design-principles/SKILL.md
+  s_addf0d37967e26::t_e9db0289ab8480 16,21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "faae8c9b1cdddaae0edf7fd5bbe27d74ab7b0985",
+  "prompts": {},
+  "sessions": {
+    "s_addf0d37967e26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c0e1acb9-b1bb-49e4-8a75-74848949e490",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
