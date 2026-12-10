@@ -30,7 +30,7 @@ Report objections that survive this comparison; state what evidence would revers
 A model's opinion of how verbose or tangled code is is close to noise (the same judge flips on renamed inputs), so do not form one. Measure instead, then spend judgment only where the measurement points. Run this when the diff was written by an agent, exceeds ~100 lines, or you are in audit mode:
 
 ```
-python3 scripts/slop.py [BASE] [--scope DIR] [--all] [--budget N]   # working tree vs BASE; --budget N exits 3 if prod net lines > N
+python3 scripts/slop.py [BASE] [--scope DIR] [--all] [--budget N]   # working tree vs where HEAD left BASE; --budget N exits 3 if prod net lines > N
 ```
 
 It wraps [scb-check](https://github.com/gabeorlanski/scb-check) (SlopCodeBench's tool; Python, Rust, JS, TS, Zig, Haskell, C++) and prints: line delta; base-to-head counts for the changed files (split into prod and tests when both change: functions over cyclomatic complexity 10, clone lines, flagged lines, erosion and verbosity ratios); and every clone, complexity, or slop-rule hit that lands on a touched line, as `file:line`. Cross-repo clones need the full scan; if scb-check aborts on a file it cannot parse, the script says so and falls back to the changed files. For Go, Java, C#, Swift, Kotlin, Ruby, PHP and C it uses [lizard](https://github.com/terryyin/lizard) instead: same complexity metric, a weaker token-level clone detector, no slop rules. Lizard's ratios are comparable to the same repo's history, not to scb-check's reference points below.

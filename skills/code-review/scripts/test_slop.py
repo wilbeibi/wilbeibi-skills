@@ -127,6 +127,28 @@ class SlopBudgetIntegrationTests(unittest.TestCase):
             strict = run_slop(repo, "HEAD", "--budget", "-11")
             self.assertEqual(strict.returncode, 3, strict.stdout + strict.stderr)
 
+    def test_commits_the_base_gained_after_the_fork_are_not_the_change(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            init_repo(repo)
+            (repo / "app.sh").write_text("echo hi\n")
+            commit_all(repo, "base")
+            subprocess.run(["git", "checkout", "-q", "-b", "feature"], cwd=repo, check=True)
+            (repo / "mine.sh").write_text("echo mine\n" * 5)
+            commit_all(repo, "mine")
+            subprocess.run(["git", "checkout", "-q", "main"], cwd=repo, check=True)
+            (repo / "theirs.sh").write_text("echo theirs\n" * 40)
+            commit_all(repo, "theirs")
+            subprocess.run(["git", "checkout", "-q", "feature"], cwd=repo, check=True)
+
+            # A plain diff against main's tip reads their +40 as this branch's -40.
+            res = run_slop(repo, "main", "--budget", "5")
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertIn("budget ok: prod net +5 <= 5", res.stdout)
+            self.assertNotIn("theirs.sh", res.stdout)
+            over = run_slop(repo, "main", "--budget", "4")
+            self.assertEqual(over.returncode, 3, over.stdout + over.stderr)
+
     def test_clean_tree_respects_budget(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)

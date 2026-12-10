@@ -4,8 +4,9 @@ restricted to touched lines, plus base-vs-head metrics for the changed files.
 
     slop.py [BASE] [--scope DIR] [--all] [--budget N]
 
-Compares the working tree against BASE (default: HEAD). Output is file:line
-leads for the reviewer; a lead is not a finding until it names the tangle.
+Compares the working tree against where HEAD left BASE (default: HEAD), so a
+BASE that moved on costs nothing. Output is file:line leads for the reviewer;
+a lead is not a finding until it names the tangle.
 With --budget N, exits 3 if production net lines (tests/docs/locks excluded)
 exceed N.
 
@@ -442,10 +443,22 @@ def check_budget(budget, buckets, prod_files):
     return 3
 
 
+def fork_point(base):
+    """Where HEAD left BASE. A diff against BASE's tip reads every commit BASE
+    gained since as this change's deletions, and those earn budget back."""
+    r = subprocess.run(["git", "merge-base", base, "HEAD"], capture_output=True, text=True)
+    fork = r.stdout.strip()
+    if not fork or fork == git("rev-parse", base + "^{commit}").strip():
+        return base
+    print(f"{base} has moved since this branch left it; comparing against the fork point {fork[:10]}")
+    return fork
+
+
 def main(argv):
     base, scope, show_all, budget = parse_args(argv)
     root = git("rev-parse", "--show-toplevel").strip()
     os.chdir(root)
+    base = fork_point(base)
     CONFIG.append(default_config(root))
     try:
         rc = run(base, scope, show_all, budget)
