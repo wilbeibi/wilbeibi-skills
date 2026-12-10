@@ -219,19 +219,19 @@
     },
     {
       "name": "design-principles",
-      "description": "Runs named systems-design checks (single writer, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says \"triggers\", \"check single writer\", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
+      "description": "Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says \"triggers\", \"check single writer\", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
       "compatibility": "",
       "agents": [],
       "path": "skills/design-principles",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4a1ef3cf17f452fba8312737db9d9753aa9ae58cde590e2b121b296b5b398245",
+          "sha256": "f1fa1de337f1f304c412b2fe8ec6cb0627512781f421a28af17e8f84f081c45b",
           "executable": false
         },
         {
           "path": "references/principles.md",
-          "sha256": "3860ff51de9035b48e3ff80956153c896bfda78babe703890e61a5606f40ecb1",
+          "sha256": "4956ba70aafe94d850d59e723e78d4453fb811ba406f2e1e4342f9530c4de0f8",
           "executable": false
         }
       ]
