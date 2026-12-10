@@ -1,0 +1,21 @@
+README.md
+  s_e77620ec498a45::t_5c807b42d64240 23
+catalog.json
+  s_e77620ec498a45::t_1f0a2aa25a936d 222,229,234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f9cd2c5d811de67dd911e185ec7f93a06548d519",
+  "prompts": {},
+  "sessions": {
+    "s_e77620ec498a45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "23280729-7fc0-4a14-a5b4-f8655d90cee8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
