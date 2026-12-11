@@ -42,7 +42,7 @@ Widen the boundary until setup gets expensive or the test stops being hermetic, 
 
 ## Traps
 
-- **Repairing the test instead of the code.** A failing test is a bug report until shown otherwise. Never weaken an assertion, add a mock, or skip to reach green. Changing a test and its code in one commit needs a stated reason both were wrong.
+- **Repairing the test instead of the code.** A failing test is a bug report until shown otherwise. Never weaken an assertion, add a mock, or skip to reach green. Regenerating a golden or expect file is editing the test. Changing a test and its code in one commit needs a stated reason both were wrong.
 - **Trusting your own oracle.** A failing property is a hypothesis: the code, the property, or the generator is wrong. Recheck the property against the spec before calling it a bug.
 - **Mutating the environment to get green.** Seeding rows, flipping flags, restarting services, or draining queues passes nothing that matters. Reproduce a shared-environment failure hermetically, or say you could not.
 - **Hiding failures.** No retries or exception handling that turn broken behavior green; bounded waits on a public completion signal are fine. Inject the clock.
