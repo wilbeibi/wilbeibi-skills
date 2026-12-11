@@ -1093,6 +1093,48 @@
           "executable": false
         }
       ]
+    },
+    {
+      "name": "x-read",
+      "description": "Read X (Twitter) posts, X Articles, threads, replies and account timelines, and search X by topic, with no X API key, cookie or paid plan. Use when given an x.com or twitter.com link, an @handle to check, or a question about what people on X are saying. Do NOT use for posting, likes, DMs or anything that writes to X, or for protected accounts.",
+      "compatibility": "",
+      "agents": [
+        "antigravity",
+        "claude"
+      ],
+      "path": "skills/x-read",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d6406d174ff14e2fe13a03fbe9c198fdfe91b7305e1029b73ed6c10780bcd35e",
+          "executable": false
+        },
+        {
+          "path": "scripts/fx_fetch.py",
+          "sha256": "fd5e5da312e14ccb78d606a3aa712db555a9524c3e38885ed5939c41d1a931e3",
+          "executable": true
+        },
+        {
+          "path": "scripts/fxtwitter_extract.py",
+          "sha256": "a592792e4c0bc0dd464e86fb7455d98ff5877590ee1dbead0a91b832192ed20d",
+          "executable": false
+        },
+        {
+          "path": "scripts/grok_x.py",
+          "sha256": "deb7a50e5117b32245d743f4dcf056292d146083aba537819fc2db6666f005e0",
+          "executable": true
+        },
+        {
+          "path": "scripts/test_fx_fetch.py",
+          "sha256": "ac049fd76394023636a47857af88f732c775b226a6ffa3d82450ec1db7f373a5",
+          "executable": true
+        },
+        {
+          "path": "scripts/test_grok_x.py",
+          "sha256": "5e31cfe51976d657a374313ca33cfe1d65ee844da9e6974c91ecee81e495afc4",
+          "executable": true
+        }
+      ]
     }
   ]
 }

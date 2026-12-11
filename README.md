@@ -48,6 +48,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [what-changed-overnight](skills/what-changed-overnight/SKILL.md) | Summarizes what changed upstream in a repository over a time window or between two revisions. |
 | [write-docs](skills/write-docs/SKILL.md) | Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. |
 | [write-skill](skills/write-skill/SKILL.md) | Author or update compact agent skills under skills/<name>/SKILL.md. |
+| [x-read](skills/x-read/SKILL.md) | Read X (Twitter) posts, X Articles, threads, replies and account timelines, and search X by topic, with no X API key, cookie or paid plan. (Antigravity/Claude only) |
 <!-- skills-table:end -->
 
 `blast-radius`, `benchmark-checklist`, `agent-guardrails`, `create-verification-skill`, and `interrogate` adapt selected [pstack](https://github.com/cursor/plugins/tree/850d7f2e9f5e55dff7eb00a0a479337fe79eb22f/pstack) skills for use across agents; each folder retains its upstream MIT notice. The table is generated from `catalog.json`; edit a skill's `description`, not the table.

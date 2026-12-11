@@ -35,3 +35,9 @@ jobs:
 
       - name: Test slop probe
         run: python3 skills/code-review/scripts/test_slop.py
+
+      - name: Test x-read FxEmbed reader
+        run: python3 skills/x-read/scripts/test_fx_fetch.py
+
+      - name: Test x-read Grok wrapper
+        run: python3 skills/x-read/scripts/test_grok_x.py
