@@ -32,6 +32,7 @@ When the signature changes, you edit one call, not a dozen tests. The same shape
 - **txtar archives** for multi-file cases: a whole config tree, repo, or cluster layout in one file.
 - **Script tests** (`rsc.io/script`, `testscript`) for CLIs and services: each file is a readable session of commands and expected output, and adding a scenario needs no Go code.
 - **Golden files with an update flag** when the answer can legitimately change (formatted output, generated code). `-update` rewrites them; read every diff before committing, or it is an auto-approval loop.
+- **Expect fixtures** when behavior prints as text. A case is an input file; the runner writes its output beside it, and a reviewed diff of that output is the test. The React Compiler keeps over 1,300 as `<name>.js` plus `<name>.expect.md` (input, compiled code, eval output) under one runner, `snap` ([fixtures at b5cdbc4](https://github.com/react/react/tree/b5cdbc463b4b45680bad4fec214bf58ccad2323d/compiler/packages/babel-plugin-react-compiler/src/__tests__/fixtures/compiler)). poteto, who worked on it, says expect tests make behavior legible and reduce the review surface area ([notes on Yaron Minsky's talk](https://x.com/poteto/status/2114626630429913383)). Print a short story, not a state dump: unfiltered output hides what matters and picks up spurious diffs ([Jane Street, "The joy of expect tests"](https://blog.janestreet.com/the-joy-of-expect-tests/)).
 - **Parsers and printers** for your own types, so cases are written as text rather than struct literals.
 
 The input to the driver can be a whole world: rust-analyzer passes a multi-file project as one annotated string and runs the full pipeline in milliseconds.
@@ -96,7 +97,7 @@ Only on request, and only as a proposal the user approves. Candidates are tests 
 
 - Pinned internals: private methods, mocks of your own collaborators, one file per source file.
 - Near-duplicates, including one scenario replayed at every layer — collapse into rows of one table at the owner.
-- Tests of the framework (the ORM saves, the stdlib sorts), tests that cannot fail, and expected values produced by the code under test.
+- Tests of the framework (the ORM saves, the stdlib sorts), tests that cannot fail, and hand-written assertions whose expected values were pasted from the code under test.
 - Snapshot tests nobody reads.
 - Test-only seams, and production code whose only callers are tests: deleting the tests unlocks deleting the code.
 

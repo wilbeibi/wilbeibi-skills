@@ -859,12 +859,12 @@
       "files": [
         {
           "path": "REFERENCE.md",
-          "sha256": "90a20a69cdb081cec6e2975e4d686e7ddc45b1994e2d9a741163d80c086e7854",
+          "sha256": "73036cfdd384d912d99052134566d7599bb634bc036100d177f3876d7606e0bc",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "122a32425a6efe70ffceb15e98d48fa8cd42163d3217dd777488b6d00d69c84a",
+          "sha256": "53dd64bdd97682450ca2d76c34efc9a8d4784b8e984b332b6ffd435e11bbb30b",
           "executable": false
         }
       ]
