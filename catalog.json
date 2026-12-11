@@ -1117,11 +1117,11 @@
         {
           "path": "scripts/fxtwitter_extract.py",
           "sha256": "a592792e4c0bc0dd464e86fb7455d98ff5877590ee1dbead0a91b832192ed20d",
-          "executable": false
+          "executable": true
         },
         {
           "path": "scripts/grok_x.py",
-          "sha256": "deb7a50e5117b32245d743f4dcf056292d146083aba537819fc2db6666f005e0",
+          "sha256": "5d57250aa6583122e96e72bac90aa1cb10abc33efd3572f5d6fd65659d9be526",
           "executable": true
         },
         {

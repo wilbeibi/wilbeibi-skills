@@ -70,8 +70,6 @@ CANDIDATES = (
     "~/.npm-global/bin/grok",
     "~/.local/bin/grok",
     "~/.grok/bin/grok",
-    "/opt/homebrew/bin/grok",
-    "/usr/local/bin/grok",
 )
 API_KEY_VARS = ("XAI_API_KEY", "GROK_CODE_XAI_API_KEY")
 COMPAT_OFF = {
@@ -444,9 +442,12 @@ def cmd_status(args) -> int:
     print(f"tools: {', '.join(sorted(offered))}")
     if offered != X_TOOLS:
         extra, missing = sorted(offered - X_TOOLS), sorted(X_TOOLS - offered)
-        warn(
-            f"tool set drifted: extra={extra or '-'} missing={missing or '-'}; fix LOCAL_TOOLS before use"
+        fix = (
+            "this login has no X tools; sign grok in with a grok.com account"
+            if missing
+            else "add the extra names to LOCAL_TOOLS before use"
         )
+        warn(f"tool set drifted: extra={extra or '-'} missing={missing or '-'}; {fix}")
         footer(args.t0, "none", error="lockdown")
         return EXIT_ERROR
     footer(args.t0, "status", ok="yes")
