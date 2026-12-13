@@ -1,0 +1,21 @@
+catalog.json
+  s_23674eaea75da2::t_ab9830c8071504 222,229
+skills/design-principles/SKILL.md
+  s_23674eaea75da2::t_6962ae98a323e6 3,10-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f1dfd983669902e6368a4902bb1c96da2cbfe904",
+  "prompts": {},
+  "sessions": {
+    "s_23674eaea75da2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5761d600-61f1-46fe-8e97-5b3d158837f6",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
