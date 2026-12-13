@@ -1,11 +1,21 @@
 ---
 name: design-principles
-description: Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says "triggers", "check single writer", or another principle name, or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).
+description: Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says "triggers", "check single writer", or another principle name, asks whether something fits "our principles" (按我们原则), or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).
 ---
 
 # design-principles
 
 When an event below happens, run its check and put the result in the same message or commit, unasked. On "triggers", run every check against the current diff and design and report each as fired or not, with its result. Principle definitions: `references/principles.md`.
+
+## Asked "by our principles"
+
+When the user asks whether a direction, plan, fix, or set of options fits "our principles" (按我们原则, 符合我们原则么) and names no principle, answer three questions about the thing under discussion first:
+
+1. **Necessity**: what existing mechanism already does this, and what is the worst case if nothing is added?
+2. **Layer**: which layer owns the fact or failure? Does the proposal fix it there, or patch a symptom somewhere else?
+3. **Deletion**: what does this let us delete? If every option adds something, compare "none of these" and a fix at the owning layer.
+
+Then run only the trigger rows whose event is present, and name them. Do not walk the table row by row. Offer a candidate: a decision the user already approved changes only when they agree.
 
 ## Triggers
 
