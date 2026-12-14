@@ -64,7 +64,7 @@ def is_test(path):
     stem = os.path.splitext(parts[-1])[0]
     raw_stem = os.path.splitext(os.path.basename(path))[0]
     return (stem.startswith("test_")
-            or stem.endswith(("_test", "_spec", ".test", ".spec"))
+            or stem.endswith(("_test", "_tests", "_spec", ".test", ".spec"))
             or raw_stem.endswith(("Test", "Tests", "Spec")))
 
 

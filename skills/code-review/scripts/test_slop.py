@@ -57,7 +57,7 @@ class SlopUnitTests(unittest.TestCase):
     def test_file_bucket_classifies_prod_tests_and_docs_locks(self):
         for p in ("src/app.rs", "scripts/deploy.sh", "migrations/001.sql", "Makefile"):
             self.assertEqual(self.slop.file_bucket(p), "prod", p)
-        for p in ("tests/a.py", "src/foo_test.go", "web/a.test.ts", "FooTests.java", "fixtures/x.py"):
+        for p in ("tests/a.py", "src/foo_test.go", "src/foo_tests.rs", "web/a.test.ts", "FooTests.java", "fixtures/x.py"):
             self.assertEqual(self.slop.file_bucket(p), "tests", p)
         for p in ("README.md", "docs/guide.rst", "Cargo.lock", "package-lock.json", "uv.lock", "go.sum"):
             self.assertEqual(self.slop.file_bucket(p), "docs", p)
