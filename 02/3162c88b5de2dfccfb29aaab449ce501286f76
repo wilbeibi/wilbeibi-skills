@@ -1,0 +1,19 @@
+skills/interrogate/SKILL.md
+  s_585917cf4bb3fe::t_c71deebf818b2c 27,30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "023162c88b5de2dfccfb29aaab449ce501286f76",
+  "prompts": {},
+  "sessions": {
+    "s_585917cf4bb3fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c499974-59a5-4217-88ef-9204419cefc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
