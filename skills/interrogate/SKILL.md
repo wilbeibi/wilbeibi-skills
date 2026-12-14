@@ -24,8 +24,10 @@ Take one snapshot of the scope so every adversary sees the same tree and the use
 idx=$(mktemp); cp "$(git rev-parse --git-path index)" "$idx"
 GIT_INDEX_FILE=$idx git add -A
 snap=$(git commit-tree "$(GIT_INDEX_FILE=$idx git write-tree)" -p HEAD -m interrogate-snapshot); rm "$idx"
-git worktree add --detach "${TMPDIR:-/tmp}/interrogate-<slug>/adv-<n>" "$snap"   # once per adversary
+git worktree add --detach "$(dirname "$(git rev-parse --show-toplevel)")/interrogate-<slug>/adv-<n>" "$snap"   # once per adversary
 ```
+
+Put the worktrees beside the checkout, not in a temp directory, so configuration that build tools read from parent directories (`.cargo/config.toml`, direnv, `.npmrc`) applies to them as it does to the checkout.
 
 Ignored setup such as `node_modules` or `.venv` is absent from the worktrees; tell each adversary how to install or point at it. For a design or plan with no code yet, the worktrees hold the current tree for probes and prototypes. Outside a git repository, give each adversary its own copy under the temp directory.
 
