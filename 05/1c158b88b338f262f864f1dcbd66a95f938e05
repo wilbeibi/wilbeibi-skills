@@ -1,0 +1,21 @@
+skills/code-review/scripts/slop.py
+  s_585917cf4bb3fe::t_8087827ecc5239 67
+skills/code-review/scripts/test_slop.py
+  s_585917cf4bb3fe::t_dadcd1841ed726 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "051c158b88b338f262f864f1dcbd66a95f938e05",
+  "prompts": {},
+  "sessions": {
+    "s_585917cf4bb3fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c499974-59a5-4217-88ef-9204419cefc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
