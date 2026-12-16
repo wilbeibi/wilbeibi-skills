@@ -1,0 +1,19 @@
+catalog.json
+  s_443df6070a4485::t_88988b668592a5 139,144,463
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71d8647bfbc6185d17cc9f06ddcb25517b4886fb",
+  "prompts": {},
+  "sessions": {
+    "s_443df6070a4485": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27d2e-e238-7c61-b91b-b08ffd42eb9f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
