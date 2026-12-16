@@ -1,0 +1,16 @@
+skills/code-review/scripts/slop.py
+  h_30871878f7a6c5 8-10,19,36-40,161,163-166,181-183,189,192,327,332-333,347-365,429,435,438,441,530-541,543-546,549,552-553
+skills/code-review/scripts/test_slop.py
+  h_30871878f7a6c5 66-71,76-105,256-304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "39b4dde395aa51328e7e221bc76d7839cdd33c53",
+  "prompts": {},
+  "humans": {
+    "h_30871878f7a6c5": {
+      "author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
