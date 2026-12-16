@@ -11,7 +11,7 @@ When an event below happens, run its check and put the result in the same messag
 
 When the user asks whether a direction, plan, fix, or set of options fits "our principles" (按我们原则, 符合我们原则么) and names no principle, answer three questions about the thing under discussion first:
 
-1. **Necessity**. State the goal without naming a solution. What already meets it? What is the worst case if we do nothing?
+1. **Necessity**. State the goal without naming a solution. What already meets it — on current `main`, in sibling repos or tools, in open PRs, local branches, or a plan's deferred list — and what in-flight work shares the same files or ownership boundary? What is the worst case if we do nothing?
 2. **Layer**: which layer owns the fact or failure? Does the proposal fix it there, or patch a symptom somewhere else?
 3. **Deletion**: what does this let us delete? If every option adds something, compare "none of these" and a fix at the owning layer.
 
@@ -21,10 +21,10 @@ Then run only the trigger rows whose event is present, and name them. Do not wal
 
 | Event | Check |
 |---|---|
-| Before proposing new state or a mechanism, or comparing designs | Run **Necessity** first, even if the user hasn’t asked for a principles review. |
+| Before planning, proposing new state or a mechanism, or comparing designs | Run **Necessity** first (including existing primitives, open PRs, local branches, and overlapping owners), even if the user hasn’t asked for a principles review. |
 | Before choosing a design, including after Ask 3 Why | Identify the assumption most likely to invalidate the choice. Run the cheapest safe test that could disprove it. If you cannot test it, flag the uncertainty. |
 | A new case, mode, translation or knob | **YAGNI**: name the caller that needs it today. None → leave it out and make the gap visible (a refusal, or a count that holds the gate), not a path nobody runs. |
-| New state or mechanism (table, field, status, flag, env var, process, queue, lock, retry, lease, fence) | Name its one job and the existing primitive tried first. If the worst case without it is "slower" or "one more refetch", defer the optimization. Preserve safety guarantees. For a queue, buffer, cache, pool, retry, or loop that outside input drives, also **name the limit**: cite the bound and the branch taken when it is hit, each as `path:line`, or name what upstream caps it, or say it runs forever by design. No answer is a finding to report; do not add a limiter unasked. For a queue, retry, or lease, also **liveness**: point to the mechanism that keeps the system making progress, or report starvation. |
+| New state or mechanism (table, field, status, flag, env var, process, queue, lock, retry, lease, fence) | Name its one job and the existing primitive tried first (when reusing a helper from another path, read its preconditions and sibling callers' guards before calling it). If the worst case without it is "slower" or "one more refetch", defer the optimization. Preserve safety guarantees. For a queue, buffer, cache, pool, retry, or loop that outside input drives, also **name the limit**: cite the bound and the branch taken when it is hit, each as `path:line`, or name what upstream caps it, or say it runs forever by design. No answer is a finding to report; do not add a limiter unasked. For a queue, retry, or lease, also **liveness**: point to the mechanism that keeps the system making progress, or report starvation. |
 | New status value, flag, mutable field, or in-place update, in code or in a plan or design doc | **fewest states**: try to derive it from stored facts, fold it into an existing state no reader distinguishes, or make it write-once and change it by writing a new record. Keep it only by naming the reader or transition that acts differently in it. |
 | New transitional status or awaited attempt (`pausing`, `flushing`, a job a row waits on) | **attempt is not status**: name the attempt and the writer of every exit, failure included. Key exits on the attempt id; never fake a terminal status to pass an ordering rule. |
 | Phase start or milestone | Restate non-negotiable invariants and a diff budget. Stop and ask when the diff passes it, or at the first placeholder, compat branch, or out-of-scope file. |
