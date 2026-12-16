@@ -136,12 +136,12 @@
         },
         {
           "path": "scripts/slop.py",
-          "sha256": "bf61a76c726f6dda6b81f0572ff4cc5ea4a8c2a8d3067868993ffe413d6589b6",
+          "sha256": "3fe64c9a119d552da8a20f25cbfd90a64876a08be1ac8e6eae5b0d51d485d1aa",
           "executable": true
         },
         {
           "path": "scripts/test_slop.py",
-          "sha256": "756eb3cf693bc0b8c8391bbdb25ab44aff7b26581d30060ebc5ed3f20f571154",
+          "sha256": "6ae7c56f2d98ddacd46a99706840fafe5be0e77c92990e92b9db22ff30ebf248",
           "executable": false
         }
       ]
@@ -460,7 +460,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "7118c0edd310f50e23851c370ca4f11f7f656f20ead7de53f65b61df0457a345",
+          "sha256": "16fac67641acd05e0dc1c5853a6668307b0469cdb005af255fc1e1dff4d0e1cd",
           "executable": false
         },
         {
