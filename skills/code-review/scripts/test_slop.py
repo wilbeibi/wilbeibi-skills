@@ -63,13 +63,45 @@ class SlopUnitTests(unittest.TestCase):
             self.assertEqual(self.slop.file_bucket(p), "docs", p)
 
     def test_parse_args_budget_forms(self):
-        self.assertEqual(self.slop.parse_args(["main", "--budget", "50"]), ("main", ".", False, 50))
-        self.assertEqual(self.slop.parse_args(["--budget=0"]), ("HEAD", ".", False, 0))
-        self.assertEqual(self.slop.parse_args(["HEAD~1", "--budget", "-15", "--all"]), ("HEAD~1", ".", True, -15))
-        for bad in (["--budget"], ["--budget", "abc"], ["--budget=nope"], ["--bogus"]):
+        self.assertEqual(self.slop.parse_args(["main", "--budget", "50"]), ("main", None, False, 50))
+        self.assertEqual(self.slop.parse_args(["--budget=0"]), ("HEAD", None, False, 0))
+        self.assertEqual(self.slop.parse_args(["HEAD~1", "--budget", "-15", "--all"]), ("HEAD~1", None, True, -15))
+        self.assertEqual(self.slop.parse_args(["main", "--scope", "pkg"]), ("main", "pkg", False, None))
+        self.assertEqual(self.slop.parse_args(["--scope=."]), ("HEAD", ".", False, None))
+        for bad in (["--budget"], ["--budget", "abc"], ["--budget=nope"], ["--scope"], ["--scope="], ["--bogus"]):
             with self.assertRaises(SystemExit) as ctx:
                 self.slop.parse_args(bad)
             self.assertEqual(ctx.exception.code, 1)
+
+    def test_auto_scope_selects_and_collapses_existing_dirs(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "api" / "src" / "volumes").mkdir(parents=True)
+            (root / "runner" / "internal" / "casgc").mkdir(parents=True)
+            (root / "runner" / "internal" / "build").mkdir(parents=True)
+            old = os.getcwd()
+            os.chdir(root)
+            try:
+                self.assertEqual(self.slop.auto_scope(["mod.py"]), ["."])
+                self.assertEqual(self.slop.auto_scope(["mod.py", "api/src/a.rs"]), ["."])
+                self.assertEqual(
+                    self.slop.auto_scope(["api/src/volumes/a.rs", "api/src/volumes/b.rs"]),
+                    ["api/src/volumes"],
+                )
+                self.assertEqual(
+                    self.slop.auto_scope(["api/src/main.rs", "api/src/volumes/a.rs"]),
+                    ["api/src"],
+                )
+                self.assertEqual(
+                    self.slop.auto_scope(["runner/internal/casgc/a.go", "runner/internal/build/b.go"]),
+                    ["runner/internal/build", "runner/internal/casgc"],
+                )
+                self.assertEqual(
+                    self.slop.auto_scope(["api/src/deleted_mod/gone.rs"]),
+                    ["api/src"],
+                )
+            finally:
+                os.chdir(old)
 
 
 class SlopBudgetIntegrationTests(unittest.TestCase):
@@ -220,6 +252,55 @@ else:
             test_only = run_slop(repo, "HEAD", "--budget", "0", env_extra=env)
             self.assertEqual(test_only.returncode, 0, test_only.stdout + test_only.stderr)
             self.assertNotIn("clone growth (prod)", test_only.stdout)
+
+    def test_auto_scope_limits_scan_to_touched_dirs_unless_overridden(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = root / "repo"
+            bindir = root / "bin"
+            log = root / "uvx.log"
+            repo.mkdir()
+            bindir.mkdir()
+            init_repo(repo)
+            (repo / "pkg" / "sub").mkdir(parents=True)
+            (repo / "other").mkdir()
+            (repo / "pkg" / "sub" / "a.py").write_text("def f():\n    return 1\n")
+            (repo / "other" / "b.py").write_text("def g():\n    return 2\n")
+            commit_all(repo, "base")
+            (repo / "pkg" / "sub" / "a.py").write_text("def f():\n    return 3\n")
+            (repo / "README.md").write_text("root doc does not widen scb scope\n")
+
+            uvx = bindir / "uvx"
+            uvx.write_text(
+                f"""#!/usr/bin/env python3
+import json, pathlib, sys
+args = sys.argv[1:]
+with pathlib.Path({log.as_posix()!r}).open("a") as fh:
+    fh.write(json.dumps(args) + "\\n")
+if "--output-format" in args:
+    print(json.dumps({{
+        "files_scanned": 1, "total_loc": 10, "high_cc_functions": 0,
+        "clone_loc": 0, "verbosity_flagged_loc": 0, "erosion": 0.0, "verbosity": 0.0,
+    }}))
+"""
+            )
+            uvx.chmod(uvx.stat().st_mode | stat.S_IXUSR)
+            env = {"PATH": f"{bindir}:{os.environ['PATH']}"}
+
+            auto = run_slop(repo, "HEAD", env_extra=env)
+            self.assertEqual(auto.returncode, 0, auto.stdout + auto.stderr)
+            self.assertIn("findings on touched lines (pkg/sub):", auto.stdout)
+            calls = [json.loads(ln) for ln in log.read_text().splitlines()]
+            scan_targets = [c[2] for c in calls if c[:2] == ["scb-check", "check"] and "--output-format" not in c]
+            self.assertEqual(scan_targets, ["pkg/sub"])
+
+            log.write_text("")
+            explicit = run_slop(repo, "HEAD", "--scope", ".", env_extra=env)
+            self.assertEqual(explicit.returncode, 0, explicit.stdout + explicit.stderr)
+            self.assertIn("findings on touched lines (.):", explicit.stdout)
+            calls = [json.loads(ln) for ln in log.read_text().splitlines()]
+            scan_targets = [c[2] for c in calls if c[:2] == ["scb-check", "check"] and "--output-format" not in c]
+            self.assertEqual(scan_targets, ["."])
 
 
 if __name__ == "__main__":

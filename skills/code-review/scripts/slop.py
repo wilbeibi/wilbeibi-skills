@@ -5,8 +5,9 @@ restricted to touched lines, plus base-vs-head metrics for the changed files.
     slop.py [BASE] [--scope DIR] [--all] [--budget N]
 
 Compares the working tree against where HEAD left BASE (default: HEAD), so a
-BASE that moved on costs nothing. Output is file:line leads for the reviewer;
-a lead is not a finding until it names the tangle.
+BASE that moved on costs nothing. Without --scope, neighbor-clone scans cover
+the touched directories (pass --scope . for the whole repo). Output is file:line
+leads for the reviewer; a lead is not a finding until it names the tangle.
 With --budget N, exits 3 if production net lines (tests/docs/locks excluded)
 exceed N.
 
@@ -15,6 +16,7 @@ for the rest (Go, Java, C#, ...). Lizard's clone detector is weaker and its
 verbosity counts only clones, so its numbers are comparable to a repo's own
 history, not to scb-check's.
 """
+import concurrent.futures
 import json
 import math
 import os
@@ -31,8 +33,11 @@ LIZARD_LANG = {".go": "go", ".java": "java", ".c": "cpp", ".cs": "csharp",
                ".swift": "swift", ".kt": "kotlin", ".rb": "ruby", ".php": "php",
                ".scala": "scala", ".lua": "lua", ".m": "objectivec"}
 # Used only when the repo has no scb-check config of its own; minified vendor
-# bundles make clone detection run for minutes.
-DEFAULT_EXCLUDE = ["**/vendor/**", "**/third_party/**", "**/*.min.js", "**/*.min.css"]
+# bundles and build/dependency trees make clone detection run for minutes.
+DEFAULT_EXCLUDE = [
+    "**/vendor/**", "**/third_party/**", "**/node_modules/**", "**/target/**",
+    "**/.next/**", "**/__pycache__/**", "**/.venv/**", "**/*.min.js", "**/*.min.css",
+]
 HEADER = re.compile(r"^([A-Za-z_-]+)(?:\[([\w-]+)\])?: (.+)$")
 LOC = re.compile(r"^\s*┌─ (.+?):(\d+)(?::\d+)?\s*$")
 METRIC = re.compile(r"^\s*= (.+)$")
@@ -153,8 +158,12 @@ def scb_metrics(files, base):
 
 
 def scb_findings(files, scope):
+    scopes = [scope] if isinstance(scope, str) else list(scope)
     try:
-        return list(parse_scb(scb(scope)))
+        out = []
+        for s in scopes:
+            out.extend(parse_scb(scb(s)))
+        return out
     except RuntimeError as e:
         # scb-check aborts the whole scan on one unparsable file; degrade to the
         # changed files so the reviewer still gets leads, minus cross-repo clones.
@@ -169,17 +178,18 @@ def scb_findings(files, scope):
 
 # --- lizard backend ----------------------------------------------------------
 
-def lizard(path, files):
-    """Parsed lizard run over `path`, languages taken from `files`' extensions."""
+def lizard(paths, files):
+    """Parsed lizard run over `paths`, languages taken from `files`' extensions."""
+    targets = [paths] if isinstance(paths, str) else list(paths)
     cmd = ["uvx", "lizard", "-Eduplicate"]
     for lang in sorted({LIZARD_LANG[os.path.splitext(f)[1]] for f in files}):
         cmd += ["-l", lang]
     for pat in DEFAULT_EXCLUDE:
         cmd += ["-x", pat.replace("**/", "*/")]
-    r = subprocess.run(cmd + [path], capture_output=True, text=True)
+    r = subprocess.run(cmd + targets, capture_output=True, text=True)
     if r.returncode and not r.stdout.strip():
         tail = r.stderr.strip().splitlines()[-1] if r.stderr.strip() else f"exit {r.returncode}"
-        die(f"lizard on {path}: {tail}")
+        die(f"lizard on {' '.join(targets)}: {tail}")
     return parse_lizard(r.stdout)
 
 
@@ -314,11 +324,13 @@ def parse_int(raw, flag):
 
 
 def parse_args(argv):
-    base, scope, show_all, budget = "HEAD", ".", False, None
+    base, scope, show_all, budget = "HEAD", None, False, None
     args = iter(argv)
     for a in args:
         if a == "--scope":
             scope = next(args, None) or die("--scope needs a DIR")
+        elif a.startswith("--scope="):
+            scope = a.split("=", 1)[1] or die("--scope needs a DIR")
         elif a == "--budget":
             budget = parse_int(next(args, None), "--budget")
         elif a.startswith("--budget="):
@@ -330,6 +342,25 @@ def parse_args(argv):
         else:
             base = a
     return base, scope, show_all, budget
+
+
+def _existing_dir(path):
+    d = os.path.dirname(os.path.normpath(path))
+    while d and d != "." and not os.path.isdir(d):
+        d = os.path.dirname(d)
+    return d or "."
+
+
+def auto_scope(files):
+    """Smallest set of existing directories covering `files` for neighbor-clone scanning."""
+    dirs = {_existing_dir(f) for f in files}
+    if not dirs or "." in dirs:
+        return ["."]
+    out = []
+    for d in sorted(dirs):
+        if not any(d.startswith(p + os.sep) for p in out):
+            out.append(d)
+    return out
 
 
 def format_hits(findings, ranges, show_all):
@@ -395,19 +426,19 @@ def print_metrics(label, b, h):
           f"   verbosity: {b.get('verbosity', 0):.2f} -> {h['verbosity']:.2f}")
 
 
-def report_metrics(label, subset, metrics, base):
+def collect_metrics(label, subset, metrics, base):
     prod = [f for f in subset if not is_test(f)]
     tests = [f for f in subset if is_test(f)]
     groups = [(f"{label}, {t}", g) for t, g in (("prod", prod), ("tests", tests)) if g]
     if len(groups) == 1 and prod:
         groups = [(label, prod)]
-    prod_clone = None
+    rows, prod_clone = [], None
     for tag, group in groups:
         b, h = metrics(group, base), metrics(group, None)
-        print_metrics(tag, b, h)
+        rows.append((tag, b, h))
         if group is prod and h.get("files_scanned"):
             prod_clone = (b.get("clone_loc", 0), h.get("clone_loc", 0))
-    return prod_clone
+    return rows, prod_clone
 
 
 def format_delta_line(base, nfiles, buckets):
@@ -496,15 +527,30 @@ def run(base, scope, show_all, budget=None):
     if not shutil.which("uvx"):
         die("uvx not found (scb-check and lizard run via uvx)")
 
+    jobs = []
+    used_scopes = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, 2 * len(backends))) as pool:
+        for label, subset, metrics, find in backends:
+            scopes = [scope] if scope is not None else auto_scope(subset)
+            for s in scopes:
+                if s not in used_scopes:
+                    used_scopes.append(s)
+            m_fut = pool.submit(collect_metrics, label, subset, metrics, base)
+            f_fut = pool.submit(find, subset, scopes)
+            jobs.append((m_fut, f_fut))
+
     findings, prod_clones = [], []
-    for label, subset, metrics, find in backends:
-        pc = report_metrics(label, subset, metrics, base)
+    for m_fut, f_fut in jobs:
+        rows, pc = m_fut.result()
+        for tag, b, h in rows:
+            print_metrics(tag, b, h)
         if pc is not None:
             prod_clones.append(pc)
-        findings += find(subset, scope)
+        findings += f_fut.result()
 
     hits, skipped = format_hits(findings, ranges, show_all)
-    print(f"findings on touched lines ({scope}): {len(hits)}"
+    scope_label = scope if scope is not None else ", ".join(used_scopes)
+    print(f"findings on touched lines ({scope_label}): {len(hits)}"
           + (f", {skipped} elsewhere hidden (--all)" if skipped else ""))
     for line in hits:
         print(line)
