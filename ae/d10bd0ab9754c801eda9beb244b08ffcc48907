@@ -1,0 +1,21 @@
+catalog.json
+  s_443df6070a4485::t_6e94ddda3898d1 222,229
+skills/design-principles/SKILL.md
+  s_443df6070a4485::t_732d11e1661d11 3,14,24-25,27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aed10bd0ab9754c801eda9beb244b08ffcc48907",
+  "prompts": {},
+  "sessions": {
+    "s_443df6070a4485": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27d2e-e238-7c61-b91b-b08ffd42eb9f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
