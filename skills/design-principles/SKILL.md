@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when the user says "triggers", "check single writer", or another principle name, asks whether something fits "our principles" (按我们原则), or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).
+description: Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says "Ask 3 Why", "triggers", "check single writer", or another principle name, asks whether something fits "our principles" (按我们原则), or for design and lifecycle review. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).
 ---
 
 # design-principles
@@ -26,7 +26,7 @@ Then run only the trigger rows whose event is present, and name them. Do not wal
 | New status value, flag, mutable field, or in-place update, in code or in a plan or design doc | **fewest states**: try to derive it from stored facts, fold it into an existing state no reader distinguishes, or make it write-once and change it by writing a new record. Keep it only by naming the reader or transition that acts differently in it. |
 | New transitional status or awaited attempt (`pausing`, `flushing`, a job a row waits on) | **attempt is not status**: name the attempt and the writer of every exit, failure included. Key exits on the attempt id; never fake a terminal status to pass an ordering rule. |
 | Phase start or milestone | Restate non-negotiable invariants and a diff budget. Stop and ask when the diff passes it, or at the first placeholder, compat branch, or out-of-scope file. |
-| Second fix to one function or predicate, a regression from the last fix, or a change spreading past the named files | Stop coding. In one sentence, name the missing owner, the name doing two jobs, or the right layer; offer one design-level alternative. If it changes design or scope, ask first. |
+| Second fix to a function or predicate, regression, related findings across review rounds, workaround adding a special case, change spreading past the named files, or design debate revisiting the same options | Pause implementation and run **[Ask 3 Why](#ask-3-why)** before choosing a fix. Ask first if the alternative changes design or scope. |
 | An existing field gains a legal value or combination (non-null but empty, partly filled, two modes now mixed) | List every predicate that reads it, with `path:line`, and what each one assumed. Split the name, or fix each reader that assumed the old set. For each affected reader, exercise its predicate with the new value and assert the expected behavior. Show the case failing before the fix and passing after. |
 | Reviewing lifecycle, storage, or status code, or a plan or design doc that describes one | **implicit state machines**: for each mutable field, file, map, in-memory value, or schedule with no written transition table, list states and transitions with writer (`path:line`, or the plan section) and guard. Walk happy path, attempt failure, ambiguous timeout, crash at each step, late or duplicate executor, concurrent writer, delete mid-flight. Report states with no exit, transitions with two writers, fields whose readers disagree, states no reader distinguishes (merge them), and mutable fields that could be write-once. |
 | Several findings at once | Group by shared cause before fixing any, using the principles as classifier. Reproduce each at the real boundary or label it inference. |
@@ -35,6 +35,20 @@ Then run only the trigger rows whose event is present, and name them. Do not wal
 | Concurrent storage or CAS API | **linearizability**: check a linearizable client-visible history of this system, not only of its dependencies. |
 | Change to a shape another process or stored record reads | **survive the rollout**: walk old writer -> new reader, new writer -> old reader, rollback reading new data. State deploy order and the later contract step. Use blast-radius for the wider trace. |
 | Tests for a new mechanism or fix | **fails at the boundary**: include one case at the real boundary (real responder, production-shaped data, a fake slower than the timeout, duplicate delivery). The [route-skill unlink test](https://github.com/wilbeibi/wilbeibi-skills/blob/dae23f6aba69173077077f89cebb0128c02fef81/skills/route-skill/scripts/test_route_skill.py#L139-L155) checks the filesystem after unlinking a skill. Its managed links disappear and an unrelated dangling symlink survives. |
+
+## Ask 3 Why
+
+Follow one causal chain. Each question should probe the previous answer.
+
+| Depth | Recurring bug | Design dilemma |
+|---|---|---|
+| 1 | Why did this happen? Identify the mechanism. | Why do we need this outcome? |
+| 2 | Why could that mechanism fail? Identify the assumption it relied on. | Why can't the current design deliver it? |
+| 3 | Why does the design allow that assumption to break? | Why does that constraint exist? Which part can we change? |
+
+Separate evidence from inference. Stop early if the cause is established. If a link is uncertain, look for a check that distinguishes competing explanations. Leave the link open if evidence runs out.
+
+Before proposing a fix, name the invariant and who can enforce it. Check which other paths share the failure and identify a test that would have caught it. Offer one design alternative and run the applicable trigger checks. Keep the chain internal unless it changes the recommendation or the user asks for it.
 
 ## Output
 
