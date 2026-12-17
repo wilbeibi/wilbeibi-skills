@@ -13,6 +13,16 @@ Read the complete diff and verification output before drafting. Use **natural** 
 - Under ~70 characters. If it won't fit, the change is probably two commits.
 - Scope by what the change *affects*, not where the file happens to live.
 
+## Issue titles
+
+Follow the subject-line prefix, as Go and Tailscale do: `affected/package: one clause`.
+
+- Prefix with the real package path (`runner/volumes:`, `wgengine/magicsock:`); join several with commas (`portlist, util/linuxfw:`).
+- One clause. Put numbers, causes, and "so ..." consequences in the body.
+- A bug names the symptom and, when one exists, the identifier: `net/http: Server.Shutdown closes new connections without answering their first request`, `runner/volumes: attachVolumes attaches disk volumes serially`.
+- A change or idea uses the imperative: `net/netcheck: don't stick to home derp if it's removed from DERP map`.
+- An umbrella or tracking issue names the topic: `volumes: disk volume performance (start, read, commit)`.
+
 ## Body: problem → approach → consequences
 
 1. **Problem** — what was wrong or missing, stated so it's understandable without the diff. If a reader can't tell why anyone would want this, nothing else in the message matters.
