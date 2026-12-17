@@ -22,6 +22,7 @@ Follow the subject-line prefix, as Go and Tailscale do: `affected/package: one c
 - A bug names the symptom and, when one exists, the identifier: `net/http: Server.Shutdown closes new connections without answering their first request`, `runner/volumes: attachVolumes attaches disk volumes serially`.
 - A change or idea uses the imperative: `net/netcheck: don't stick to home derp if it's removed from DERP map`.
 - An umbrella or tracking issue names the topic: `volumes: disk volume performance (start, read, commit)`.
+- When you edit one of your own issues whose title breaks these rules, retitle it in the same pass.
 
 ## Body: problem → approach → consequences
 
