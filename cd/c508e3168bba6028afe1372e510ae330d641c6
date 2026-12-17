@@ -1,0 +1,21 @@
+skills/write-docs/PR.md
+  s_ab142e5398c082::t_1411312ab07da0 16-25
+skills/write-docs/SKILL.md
+  s_ab142e5398c082::t_1cfb10155b1fd6 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cdc508e3168bba6028afe1372e510ae330d641c6",
+  "prompts": {},
+  "sessions": {
+    "s_ab142e5398c082": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5dfb63fc-238e-496a-aa5c-d2fd5a597ac8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
