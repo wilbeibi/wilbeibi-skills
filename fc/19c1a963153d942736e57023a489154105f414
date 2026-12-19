@@ -1,0 +1,42 @@
+README.md
+  h_30871878f7a6c5 17-18,50
+catalog.json
+  h_30871878f7a6c5 37,63,105,122,134,179,186,193,200,243,298,305,422,434,664,671,707,714,721,733,805,947,967
+skills/benchmark-checklist/SKILL.md
+  h_30871878f7a6c5 42-43
+skills/code-review/SKILL.md
+  h_30871878f7a6c5 3,19,56,99-102
+skills/create-formal-verification-skill/SKILL.md
+  h_30871878f7a6c5 3,47-54,57,59
+skills/dataviz/SKILL.md
+  h_30871878f7a6c5 3
+skills/design-principles/SKILL.md
+  h_30871878f7a6c5 3,38,64-69
+skills/grill-me/SKILL.md
+  h_30871878f7a6c5 4
+skills/html-lesson/SKILL.md
+  h_30871878f7a6c5 3
+skills/interrogate/SKILL.md
+  h_30871878f7a6c5 3,61-62
+skills/sketch-concept/SKILL.md
+  h_30871878f7a6c5 3
+skills/state-prototype/SKILL.md
+  h_30871878f7a6c5 3
+skills/statechart/SKILL.md
+  h_30871878f7a6c5 3
+skills/tla-model/SKILL.md
+  h_30871878f7a6c5 63,66-70
+skills/write-docs/PR.md
+  h_30871878f7a6c5 91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fc19c1a963153d942736e57023a489154105f414",
+  "prompts": {},
+  "humans": {
+    "h_30871878f7a6c5": {
+      "author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
