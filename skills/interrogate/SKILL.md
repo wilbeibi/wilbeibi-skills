@@ -1,6 +1,6 @@
 ---
 name: interrogate
-description: Sends independent adversaries to break a change or design and reports only the failures a rerun confirms. Use for "interrogate", "adversarial review", "multi-model review", "challenge this", "stress test this code", "find blind spots", or "tear this apart". Do NOT use for a lens-based diff review (use code-review) or for what a change breaks beyond its diff (use blast-radius).
+description: Sends independent adversaries to break a change or design and reports only the failures a rerun confirms. Use for "interrogate", "adversarial review", "multi-model review", "challenge this", "stress test this code", "find blind spots", or "tear this apart". Do NOT use for a lens-based diff review (use code-review) or systems-design trigger checks before code exists (use design-principles).
 disable-model-invocation: true
 ---
 
@@ -57,5 +57,7 @@ Remove the worktrees with `git worktree remove --force <path>` unless the user w
 - **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
 - **Dropped**: for each adversary, the count of dropped findings and why.
 - **Coverage**: the adversaries that ran and their models, any dropouts, and whether the review was independent.
+
+When verified findings survive, offer the next step without auto-running: fix and lock in the repro as a regression (`test-writing`), or draft the PR/review comment (`write-docs`).
 
 Adapted from [pstack/interrogate](https://github.com/cursor/plugins/blob/ab1f702ce8e8b6557edb56b09f52cde8bfb83f17/pstack/skills/interrogate/SKILL.md), with steps inlined from [pstack/arena](https://github.com/cursor/plugins/blob/ab1f702ce8e8b6557edb56b09f52cde8bfb83f17/pstack/skills/arena/SKILL.md), under the [MIT license](LICENSE.pstack).

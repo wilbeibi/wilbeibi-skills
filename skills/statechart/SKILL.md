@@ -1,6 +1,6 @@
 ---
 name: statechart
-description: Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn diagram (use show-me).
+description: Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn SVG illustration (use sketch-concept).
 ---
 
 # Statechart

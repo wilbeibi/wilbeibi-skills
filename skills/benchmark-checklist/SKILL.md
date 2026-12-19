@@ -39,4 +39,6 @@ Distinguish elapsed-time reduction from throughput increase. For example, 100 ms
 
 Lead with the verdict and its scope. Give the main before/after number with units, run count, median and range, correctness/work counts, and bottleneck evidence. Link the harness and raw results when available. State limits that could change the decision; do not generalize a configuration result into an implementation ranking.
 
+When the verdict holds and the results need charts or a report, offer `dataviz` (do not auto-run).
+
 Adapted from [pstack/benchmark-checklist](https://github.com/cursor/plugins/blob/850d7f2e9f5e55dff7eb00a0a479337fe79eb22f/pstack/skills/benchmark-checklist/SKILL.md), under the [MIT license](LICENSE.pstack).

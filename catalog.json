@@ -34,26 +34,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "cb818464b77acbf02f12280562a7f0dae3f2ad970d6b139202d0706fff7abf46",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "blast-radius",
-      "description": "Trace what a change could break beyond its diff and verify the assumptions its safety depends on. Use for \"blast radius\", \"what could this break\", or indirect compatibility and lifecycle risks. Use code-review for a general diff review, design-principles for systems-design trigger checks, and interrogate for a multi-adversary attack on the change itself.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/blast-radius",
-      "files": [
-        {
-          "path": "LICENSE.pstack",
-          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
-          "executable": false
-        },
-        {
-          "path": "SKILL.md",
-          "sha256": "51254552679ed814b0277fc43063aa3bbd35f5aa29b247cb9c6b5d1f23ca8db1",
+          "sha256": "bc1fcef8176cfa1a72888f46f67881e375d5308f9d3ea527dedc09eed58c8742",
           "executable": false
         }
       ]
@@ -79,7 +60,7 @@
     },
     {
       "name": "code-review",
-      "description": "Review a diff, package, or API through one of five lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), a complexity gate before a design change, or newcomer clarity. Use when asked to review, audit, or polish code, vet a dependency, judge whether a change is too complex, or find what a new hire would not understand. Do NOT use for an adversarial review proven by runs (use interrogate).",
+      "description": "Review an existing diff, package, or API through one of four lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), or newcomer clarity. Use when asked to review, audit, or polish existing code, vet a dependency, or find what a new hire would not understand. Do NOT use for pre-design necessity or systems-design trigger checks (use design-principles) or an adversarial review proven by runs (use interrogate).",
       "compatibility": "",
       "agents": [],
       "path": "skills/code-review",
@@ -92,16 +73,6 @@
         {
           "path": "BURNTSUSHI.md",
           "sha256": "23f3eefa7bbbbf2bba51e2772074eb7396db2aa2e723d4a5860f927ffe6cb695",
-          "executable": false
-        },
-        {
-          "path": "COMPLEXITY-REFERENCE.md",
-          "sha256": "43089a96014f5dbbc19020cdcd683aba867189b32df7d67c7bdbec4924d41678",
-          "executable": false
-        },
-        {
-          "path": "COMPLEXITY.md",
-          "sha256": "2ce37ad0fbcb2ed33ac7ec4609d4187cccfcaeeb4b069631c650af63b887ac70",
           "executable": false
         },
         {
@@ -131,7 +102,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "09b2428cea40a6f49d8b658ce0f4dad2468cdb64ca934fe79c3b61b011c69568",
+          "sha256": "6a0522a2a6fa4b6da80aa12cf01a41ef712432e78e4eb8414f65511a7047cd0d",
           "executable": false
         },
         {
@@ -148,7 +119,7 @@
     },
     {
       "name": "create-formal-verification-skill",
-      "description": "Generates a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, \"verify this subsystem\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests. Do NOT use for one ad hoc TLA+ spec (use tla-model) or to drive a running app for evidence (use create-verification-skill).",
+      "description": "Generates or maintains a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, \"verify this subsystem\", \"is the model still true to the code\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests. Do NOT use for TLA+ specs and their drift checks (use tla-model) or to drive a running app for evidence (use create-verification-skill).",
       "compatibility": "",
       "agents": [],
       "path": "skills/create-formal-verification-skill",
@@ -160,7 +131,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "6430ef9bbdcbbfde0a3d9c579dfa05ef2d86f29d6248d1ef5610a691e341026d",
+          "sha256": "2e09eaed2cd25d6ac836014c5156118364b93c9b90760f23602d6c481f441481",
           "executable": false
         },
         {
@@ -205,28 +176,28 @@
     },
     {
       "name": "dataviz",
-      "description": "Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. Use when asked for a benchmark graph, data illustration, performance chart, tradeoff plot, small multiple, or an editorial chart in React/Recharts or a static plotting stack. Do NOT use for text-only diagrams (use show-me), hand-drawn conceptual art (use sketch-concept), or dashboard UI design.",
+      "description": "Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. Use when asked for a benchmark graph, data illustration, performance chart, tradeoff plot, small multiple, or an editorial chart in React/Recharts or a static plotting stack. Do NOT use for hand-drawn conceptual art (use sketch-concept) or dashboard UI design.",
       "compatibility": "",
       "agents": [],
       "path": "skills/dataviz",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "bf75f00463131c57a57e8ec717355b7a12b0ee3237ffb8237b0a5a5e83e91c7b",
+          "sha256": "4251d37d76815fec25c6f8d5122cdfb51db661a456eebf05d0dfaf33a0a72266",
           "executable": false
         }
       ]
     },
     {
       "name": "design-principles",
-      "description": "Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says \"Ask 3 Why\", \"triggers\", \"check single writer\", or another principle name, asks whether something fits \"our principles\" (按我们原则), or when comparing designs or reviewing designs and lifecycles. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).",
+      "description": "Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says \"Ask 3 Why\", \"triggers\", \"check single writer\", or another principle name, asks whether something fits \"our principles\" (按我们原则), or when comparing designs or reviewing designs and lifecycles. Do NOT use for a general diff review of existing code (use code-review), an adversarial proof-by-run review (use interrogate), or naming and glossary work (use domain-modeling).",
       "compatibility": "",
       "agents": [],
       "path": "skills/design-principles",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "adb481b99f886251585cd5223a14b77c9860015af718817307df77a4d37e0e23",
+          "sha256": "7d5ecda854d9a12710f024cfc0ae3809b3c00e2bcbf3aa90d16a203969d5fcad",
           "executable": false
         },
         {
@@ -269,7 +240,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ee5f386b76205eba4f05560ece30d91b27b6d7b97938d1ad49a43e79fd98f76a",
+          "sha256": "564163c33699418990a681e9f369ffdc882d50160d366b740121a70bd372c402",
           "executable": false
         }
       ]
@@ -324,14 +295,14 @@
     },
     {
       "name": "html-lesson",
-      "description": "Turn a paper, notebook, chapter, design doc, or code (repos, specs, git history) into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; it can also be filmed into one MP4. Use when asked for a tutorial/teaching video \"as HTML\", an explainer or lesson for a source, to teach a method such as TLA+ by example, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for an in-chat diagram (use show-me), a chart of real data (use dataviz), a single illustration (use sketch-concept), a post or explorer showing how your own system's mechanism works (use mechanism-viz), or animation-first math video (this is not Manim).",
+      "description": "Turn a paper, notebook, chapter, design doc, or code (repos, specs, git history) into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; it can also be filmed into one MP4. Use when asked for a tutorial/teaching video \"as HTML\", an explainer or lesson for a source, to teach a method such as TLA+ by example, or to preview/teach a topic in finance, RL/ML, or distributed systems. Do NOT use for a chart of real data (use dataviz), a single illustration (use sketch-concept), or animation-first math video (this is not Manim).",
       "compatibility": "uv (scripts run as uv scripts, Python 3.10+); node for evaluating the lesson script (22 or newer for `video`); Chromium or Chrome for the per-beat check, screenshots and `video`; ffmpeg for narration and `video`; an OpenAI-compatible /audio/speech endpoint for narration (optional); asr.py downloads a Whisper model on first run.",
       "agents": [],
       "path": "skills/html-lesson",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fa1aae71ae4a2df84d8b5f72aa0d7cbc4920cd6c0f5ffc72d5fff3b3e9f07246",
+          "sha256": "91dc547999ab1f3ee1a163a5ba82e5932b57f22f2059909ac08051d7a65f937e",
           "executable": false
         },
         {
@@ -448,7 +419,7 @@
     },
     {
       "name": "interrogate",
-      "description": "Sends independent adversaries to break a change or design and reports only the failures a rerun confirms. Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Do NOT use for a lens-based diff review (use code-review) or for what a change breaks beyond its diff (use blast-radius).",
+      "description": "Sends independent adversaries to break a change or design and reports only the failures a rerun confirms. Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Do NOT use for a lens-based diff review (use code-review) or systems-design trigger checks before code exists (use design-principles).",
       "compatibility": "",
       "agents": [],
       "path": "skills/interrogate",
@@ -460,60 +431,12 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "16fac67641acd05e0dc1c5853a6668307b0469cdb005af255fc1e1dff4d0e1cd",
+          "sha256": "e8161f1be0aca66b5ebd71e42280191da5c11c451e518fc5e9fa16c8651a7fa4",
           "executable": false
         },
         {
           "path": "agents/openai.yaml",
           "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "maintain-formal-verification-skill",
-      "description": "Brings a project's formal verification back in line with the code after the code changes, and says whether each failure is drift in the verification or a bug in the code. Use for /maintain-formal-verification-skill, \"is the model still true to the code\", or after merges and refactors that touched verified code without rechecking it. Do NOT use to create the first verification (use create-formal-verification-skill).",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/maintain-formal-verification-skill",
-      "files": [
-        {
-          "path": "LICENSE.pstack",
-          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
-          "executable": false
-        },
-        {
-          "path": "SKILL.md",
-          "sha256": "28f3c4adc589ac4201cc14c5d4000bc02767d01d016cd985ea873cb66b7ec995",
-          "executable": false
-        },
-        {
-          "path": "agents/openai.yaml",
-          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "mechanism-viz",
-      "description": "Plan and build a trace-grounded explanation of how a mechanism in your own system works, as a post with animated figures, an interactive explorer that replays one real instance, and benchmark charts. Use when writing a deep-dive or launch post for your own system, or visualizing how a request, lock, scheduler, cache, protocol, storage engine, or concurrent data structure behaves step by step. Do NOT use for a narrated lesson built from someone else's source (use html-lesson), an in-chat diagram (use show-me), a single illustration (use sketch-concept), a demo of a proposed state model (use state-prototype), or a standalone chart (use dataviz).",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/mechanism-viz",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "0b6c9534d7a89c2fd1d04202abf88c7091804282091c37fbd955ed38f54db238",
-          "executable": false
-        },
-        {
-          "path": "references/bbtree-case.md",
-          "sha256": "078a8d2e853510cf3154a3396d1ef49402aba6bd558b238cec2bb45191a1ae1e",
-          "executable": false
-        },
-        {
-          "path": "references/implementation.md",
-          "sha256": "4d037ab8d475e52aae2039e2549bd913fa222b143d9ed288a7bf9cfff715a54c",
           "executable": false
         }
       ]
@@ -737,29 +660,15 @@
       ]
     },
     {
-      "name": "show-me",
-      "description": "Explains code structure, dataflow, or a change with a compact diagram, diff, or interactive example. Use when asked to “break it down” for a commit or mechanism, “show me visually”, or draw dependencies. Excludes breaking a project into tasks. Whole-repo briefings belong to grok-repo.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/show-me",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "16a101be3a91d294bdbc2d840caa6a06deb619be3889ff13641420faa0026fef",
-          "executable": false
-        }
-      ]
-    },
-    {
       "name": "sketch-concept",
-      "description": "Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. Use when asked for an illustration, a hand-drawn or Excalidraw-style visual, or a picture that makes one engineering idea click. Do NOT use for answering in-chat with a text diagram (use show-me), for charts of real data (use dataviz), or for an animated or interactive step-by-step walkthrough of your own system (use mechanism-viz).",
+      "description": "Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. Use when asked for an illustration, a hand-drawn or Excalidraw-style visual, or a picture that makes one engineering idea click. Do NOT use for charts of real data (use dataviz) or for a narrated multi-chapter lesson (use html-lesson).",
       "compatibility": "Python 3.10+, stdlib only; Chromium or Chrome for `sketch.py check`.",
       "agents": [],
       "path": "skills/sketch-concept",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "28566e5683c8070049bc09d4ce3d24014f0da7cf266699332d7782d7f5271463",
+          "sha256": "fd17a3260c659cddc99a66292610314cb2cbb54d9deadcb9444dfaac971d33bd",
           "executable": false
         },
         {
@@ -795,21 +704,21 @@
     },
     {
       "name": "state-prototype",
-      "description": "Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. Use when asked to prototype, sanity-check, or feel out a state machine, lifecycle, or status design before implementing it. Do NOT use to explain an existing mechanism (use mechanism-viz), to check every interleaving (use tla-model), to chart a checked model (use statechart), or for a static diagram (use show-me).",
+      "description": "Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. Use when asked to prototype, sanity-check, or feel out a state machine, lifecycle, or status design before implementing it. Do NOT use to check every interleaving (use tla-model), to chart a checked model (use statechart), or for a static SVG illustration (use sketch-concept).",
       "compatibility": "",
       "agents": [],
       "path": "skills/state-prototype",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c55b50b2ab02750fcda8b35737ba6d49facb99b6e940021755c292edca329678",
+          "sha256": "eada8f60efe0b75f9dd6c05c190a4a4331f96e069bd937253f46ec516f297ece",
           "executable": false
         }
       ]
     },
     {
       "name": "statechart",
-      "description": "Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn diagram (use show-me).",
+      "description": "Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn SVG illustration (use sketch-concept).",
       "compatibility": "",
       "agents": [],
       "path": "skills/statechart",
@@ -821,7 +730,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "7da760ee2c0534ad004a59d16315134fd88440ca0276927c538203c39704f3b8",
+          "sha256": "90894b43125b4880825436bf2325edf9d0d24f4daf95e5d7b265fe43ac5ca1b0",
           "executable": false
         },
         {
@@ -893,7 +802,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "9edb81f21db3cc842abc8d360d8d59b60f6b7ce2e20da1b4826bd34e5151ff36",
+          "sha256": "9f6c19a2d3faf9b30fec9e312618959d5da0fa86109df216fbcfae91c6867240",
           "executable": false
         },
         {
@@ -1035,7 +944,7 @@
         },
         {
           "path": "PR.md",
-          "sha256": "5cd24f64108f37290dacaaeea17975026b5978060eba2a939306f85204b3c625",
+          "sha256": "697486adfe963f0158fb5e7821232547e4377790d7b0e008940d7a8e2a8b1e3d",
           "executable": false
         },
         {
@@ -1055,7 +964,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "a1975fbd034052f7eec15b66cb96b97cc90523a845d3349a12c9bb2ab3ce8876",
+          "sha256": "f71e45a0ad7928fef7ea8e59a02a500a3a6eda03cf8e38087a6110b321ecaa95",
           "executable": false
         },
         {

@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says "Ask 3 Why", "triggers", "check single writer", or another principle name, asks whether something fits "our principles" (按我们原则), or when comparing designs or reviewing designs and lifecycles. Do NOT use for a general diff review (use code-review), tracing what a change breaks (use blast-radius), or naming and glossary work (use domain-modeling).
+description: Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says "Ask 3 Why", "triggers", "check single writer", or another principle name, asks whether something fits "our principles" (按我们原则), or when comparing designs or reviewing designs and lifecycles. Do NOT use for a general diff review of existing code (use code-review), an adversarial proof-by-run review (use interrogate), or naming and glossary work (use domain-modeling).
 ---
 
 # design-principles
@@ -35,7 +35,7 @@ Then run only the trigger rows whose event is present, and name them. Do not wal
 | Delete, cleanup, unlink, GC, ack, or nak code | List every reader and writer of the name (late executors, crash restart, sweepers) and what proves each is done. If the name can later denote another object, fix naming first. |
 | Periodic publisher, queue message, lock, or timed call | Write rate x hold time against the hard limit (queue cap, IOPS, library timeout) and the lock order. **Deadlock freedom**: cite the lock order at `path:line` and a concrete scenario that waits forever. If that order lets the scenario happen, it is a finding. |
 | Concurrent storage or CAS API | **linearizability**: check a linearizable client-visible history of this system, not only of its dependencies. |
-| Change to a shape another process or stored record reads | **survive the rollout**: walk old writer -> new reader, new writer -> old reader, rollback reading new data. State deploy order and the later contract step. Use blast-radius for the wider trace. |
+| Change to a shape another process or stored record reads | **survive the rollout**: walk old writer -> new reader, new writer -> old reader, rollback reading new data. State deploy order and the later contract step. Trace persisted/serialized/cross-process consumers and run the cheapest check that could disprove safety. |
 | Tests for a new mechanism or fix | **fails at the boundary**: include one case at the real boundary (real responder, production-shaped data, a fake slower than the timeout, duplicate delivery). The [route-skill unlink test](https://github.com/wilbeibi/wilbeibi-skills/blob/dae23f6aba69173077077f89cebb0128c02fef81/skills/route-skill/scripts/test_route_skill.py#L139-L155) checks the filesystem after unlinking a skill. Its managed links disappear and an unrelated dangling symlink survives. |
 
 ## Ask 3 Why
@@ -61,3 +61,9 @@ Principle: <name> → <decision it changed> → <cost accepted>
 ```
 
 A name with no changed decision was not applied. When a trigger fired and no decision changed, write `Principle: none`.
+
+## Optional next step (offer only when triggered; never auto-run)
+
+- Concurrent interleavings, multi-writer lifecycle, or lock-order trigger fired → offer `tla-model` to exhaust state interleavings.
+- Reviewing a substantial PR/diff with unverified risky assumptions → offer `/interrogate` to test them with isolated failing runs.
+- Major plan or architecture decision just settled before coding → offer `/grill-me` to verify alignment on the core decisions.

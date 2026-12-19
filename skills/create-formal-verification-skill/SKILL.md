@@ -1,6 +1,6 @@
 ---
 name: create-formal-verification-skill
-description: Generates a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, "verify this subsystem", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests. Do NOT use for one ad hoc TLA+ spec (use tla-model) or to drive a running app for evidence (use create-verification-skill).
+description: Generates or maintains a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, "verify this subsystem", "is the model still true to the code", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests. Do NOT use for TLA+ specs and their drift checks (use tla-model) or to drive a running app for evidence (use create-verification-skill).
 disable-model-invocation: true
 ---
 
@@ -44,8 +44,16 @@ The model finds the case, and a test on the real code keeps it found. For each c
 
 Follow the generated skill once, as the next agent would, on a scratch change that breaks the property in the real code. It must catch the break. Then drop the scratch change and confirm that the check is back where it started: passing, or failing only on the findings you will report. A verify skill that was never run is a draft. If the skill misses the break or a step does not run, fix the skill or the verification, not the scratch change.
 
+## Maintain (drift sync)
+
+When bringing an existing project-local verify skill back in line after merges or refactors (for TLA+ specs, prefer `tla-model`'s `scripts/drift.py` directly):
+
+1. Run the check as-is first to establish a baseline, then diff covered files from the recorded sync commit to HEAD (including renamed/moved functions and new writers of guarded state).
+2. Classify each check: **in sync** (no modeled change, passes), **updated** (verification updated from the code, passes, and a scratch break/mutant still kills), **bug** (verification matches current code and the property fails — report the counterexample, never weaken the property), or **blocked**.
+3. Update the verify skill's coverage, bounds, and sync commit only after the check passes and catches a scratch break. Keep verification updates separate from product fixes.
+
 ## Hand off
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at `/maintain-formal-verification-skill` for bringing the verification back in line after changes that did not recheck it.
+Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one.
 
-Adapted from [pstack/create-formal-verification-skill](https://github.com/cursor/plugins/blob/6b0300214a09fd6029cfb7077043125758cd1fd2/pstack/skills/create-formal-verification-skill/SKILL.md), under the [MIT license](LICENSE.pstack). Changes: pointers to tla-model, statechart and test-writing, done conditions, and the section on turning findings into tests.
+Adapted from [pstack/create-formal-verification-skill](https://github.com/cursor/plugins/blob/6b0300214a09fd6029cfb7077043125758cd1fd2/pstack/skills/create-formal-verification-skill/SKILL.md) and `maintain-formal-verification-skill`, under the [MIT license](LICENSE.pstack). Changes: merged drift-sync maintenance, pointers to tla-model, statechart and test-writing, done conditions, and turning findings into tests.

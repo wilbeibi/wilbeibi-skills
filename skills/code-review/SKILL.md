@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review a diff, package, or API through one of five lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), a complexity gate before a design change, or newcomer clarity. Use when asked to review, audit, or polish code, vet a dependency, judge whether a change is too complex, or find what a new hire would not understand. Do NOT use for an adversarial review proven by runs (use interrogate).
+description: Review an existing diff, package, or API through one of four lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), or newcomer clarity. Use when asked to review, audit, or polish existing code, vet a dependency, or find what a new hire would not understand. Do NOT use for pre-design necessity or systems-design trigger checks (use design-principles) or an adversarial review proven by runs (use interrogate).
 ---
 
 # code-review
@@ -14,10 +14,9 @@ Then pick **one** lens and read only that file (`/code-review <lens>` names it d
 | Should this exist at all? Is it at the right layer? Does the diff/package/dependency earn its maintenance cost? Asked to "audit", "polish", or "refactor" something | **Russ Cox** | [RUSS-COX.md](RUSS-COX.md) |
 | Will it behave as advertised? Can it panic, silently truncate, or cost more than it looks? Are the defaults and error contracts honest? Reviewing a library API or a patch that changes complexity. Asked to break it, or reviewing in place of a test (`test-writing` step 4) | **BurntSushi** | [BURNTSUSHI.md](BURNTSUSHI.md) |
 | Is this being held to the right standard? Should the dumb version ship, or does this need to stay stable for years? Reviewing a public interface, a breaking change, or product code that looks over-engineered | **Mitsuhiko** | [MITSUHIKO.md](MITSUHIKO.md) |
-| Is a *proposed* change worth its complexity, and which layer owns it? Asked before a substantial design change, or when necessity is contested mid-review | **Complexity** | [COMPLEXITY.md](COMPLEXITY.md) |
 | What would a competent engineer who just joined fail to understand? Asked for an onboarding review, a handover check, or what to document first | **Newcomer** | [NEWCOMER.md](NEWCOMER.md) |
 
-Default to **Russ Cox** for an unqualified "review this diff." Reach for the others when the code is a library boundary (BurntSushi), when the product/library call is itself in question (Mitsuhiko), when the change does not exist yet (Complexity), or when the question is comprehension rather than correctness (Newcomer). The Complexity and Newcomer lenses are for explicit requests, not a ceremony before routine edits.
+Default to **Russ Cox** for an unqualified "review this diff." Reach for the others when the code is a library boundary (BurntSushi), when the product/library call is itself in question (Mitsuhiko), or when the question is comprehension rather than correctness (Newcomer). The Newcomer lens is for explicit requests, not a ceremony before routine edits. For a *proposed* design change before code exists, use `design-principles`.
 
 In an established codebase, search for existing primitives before judging anything new — under any lens, the most common real finding is that a helper, interface, or package already does this. Conversely, when a diff establishes or tightens a security, durability, or state invariant on one path, search sibling entrypoints (other handlers, verbs, backends, or platforms) for parallel paths that still bypass it.
 
@@ -54,7 +53,7 @@ Not this skill: writing the commit or PR message (use `write-docs`), building yo
 
 ## Output contract — all lenses
 
-The Complexity lens reports decisions and unresolved tradeoffs rather than findings, and the Newcomer lens uses its own contract (see its file); everything else below applies to them too.
+The Newcomer lens uses its own contract (see its file); everything else below applies to it too.
 
 Analyze freely first. This contract governs the final output only — do not begin emitting findings before you have read enough to know which ones matter.
 
@@ -97,3 +96,7 @@ Findings land when they carry the analysis, not the verdict. Applies under every
 ## Commenting on a colleague's PR
 
 The output contract above is for the user. When turning findings into an outbound PR comment for the author and their agent, follow `write-docs` ([REPLIES.md](../write-docs/REPLIES.md)) — dual-reader framing, inverted pyramid (conclusion + evidence, core problem, key details), zero review-process narration, and concrete inputs/next actions.
+
+## Optional next step
+
+When a high-risk finding rests on `inferred` behavior rather than a run, offer `/interrogate` to verify it with an isolated failing repro before arguing it with the author.

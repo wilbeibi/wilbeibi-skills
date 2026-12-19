@@ -88,7 +88,7 @@ Some changes alter a structure the reviewer would otherwise rebuild from the dif
 - a **table** for before/after behavior, or for options compared;
 - an **illustration** (sequence, flow, or tree) for order and structure.
 
-Pick the exact view with `show-me`. GitHub renders Mermaid in PR descriptions; commit messages are plain text, so keep them to ASCII trees or `before:`/`after:` blocks. Remove any view the reviewer would not miss.
+GitHub renders Mermaid in PR descriptions; commit messages are plain text, so keep them to ASCII trees or `before:`/`after:` blocks. Remove any view the reviewer would not miss.
 
 ### Details
 
