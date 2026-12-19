@@ -685,14 +685,14 @@
     },
     {
       "name": "skill-curator",
-      "description": "Audit a skill library for duplicated guidance, contradictions, bloat, dead references, and defects. Use when cleaning, consolidating, or de-duplicating a skills tree.",
+      "description": "Audit a skill library for duplicated guidance, contradictions, bloat, dead references, defects, and usage-trace ROI. Use when cleaning, consolidating, or de-duplicating a skills tree, or reviewing skill usage traces and session history to suggest improvements.",
       "compatibility": "",
       "agents": [],
       "path": "skills/skill-curator",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "be47090477a6a92be9409a445031c1d6564685d385127ed34781b29f090276ad",
+          "sha256": "9dfee5f808c0aeb1e49e6caf143780ff0b673f1187102ee365f4425345a7d87d",
           "executable": false
         },
         {

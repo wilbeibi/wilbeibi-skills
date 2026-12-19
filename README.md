@@ -34,7 +34,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [route-skill](skills/route-skill/SKILL.md) | Discovers skills in the wilbeibi-skills catalog and loads explicitly selected skills from local files or cache, fetching missing skills. |
 | [sherlock](skills/sherlock/SKILL.md) | Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. |
 | [sketch-concept](skills/sketch-concept/SKILL.md) | Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. |
-| [skill-curator](skills/skill-curator/SKILL.md) | Audit a skill library for duplicated guidance, contradictions, bloat, dead references, and defects. |
+| [skill-curator](skills/skill-curator/SKILL.md) | Audit a skill library for duplicated guidance, contradictions, bloat, dead references, defects, and usage-trace ROI. |
 | [state-prototype](skills/state-prototype/SKILL.md) | Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. |
 | [statechart](skills/statechart/SKILL.md) | Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. |
 | [stretch](skills/stretch/SKILL.md) | Pushes code toward a user's stretch target - a large speedup, much less code, every edge case found, or a rethought design. |
@@ -93,4 +93,4 @@ uv run scripts/build_catalog.py
 python3 skills/route-skill/scripts/test_route_skill.py
 ```
 
-`scripts/skill_usage.py` reports, from this host's Claude Code transcripts, which skills are linked, loaded, and followed by the output they require.
+`scripts/skill_usage.py` reports, from this host's Claude Code, Pi, and Codex transcripts, which skills are linked, loaded, and followed by the output they require.
