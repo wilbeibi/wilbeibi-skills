@@ -906,6 +906,70 @@
       ]
     },
     {
+      "name": "wilbeibi-mode",
+      "description": "Routes one task through a single wilbeibi-skills playbook and loads the skill that playbook names. Use when the user says wilbeibi-mode, /wilbeibi-mode, or asks to work in this catalog's style. Do NOT use to discover or explain a skill (use route-skill), or when the user already named the skill to run.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/wilbeibi-mode",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "50869de04994e7a308fb09b62c84dc8274fb9f2878281d80aa41046b58640d12",
+          "executable": false
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+          "executable": false
+        },
+        {
+          "path": "playbooks/authoring-a-skill.md",
+          "sha256": "f257c4dcbcb0c2fac9f2e09e21430a63c16e514e715a79880dee279df07c4081",
+          "executable": false
+        },
+        {
+          "path": "playbooks/design.md",
+          "sha256": "962f4893d83679e560a046f93027c04605e2567f605bf7ccb521a9a83187f71f",
+          "executable": false
+        },
+        {
+          "path": "playbooks/docs.md",
+          "sha256": "b6e245b40c2cfd9b3b1a53eeb763121e8e6e459dc7b4930de13c4d6c86ef4dda",
+          "executable": false
+        },
+        {
+          "path": "playbooks/explain.md",
+          "sha256": "3b9f9a7af815eee83ba52ccbde05111268133a51acb10624e4aebb68a71349ec",
+          "executable": false
+        },
+        {
+          "path": "playbooks/guardrail.md",
+          "sha256": "a75052d11d975cb3bb623e2e5afcbfad746152655a88a309143bc9369964c053",
+          "executable": false
+        },
+        {
+          "path": "playbooks/long-run.md",
+          "sha256": "de34d45f62beaf996545271eda85396d282fbe050bbdebc96f3eb73355484741",
+          "executable": false
+        },
+        {
+          "path": "playbooks/review.md",
+          "sha256": "619fb94ca285944f5283a11912234bc9d6d5968a901478819a4e1b2d6e1e3fb9",
+          "executable": false
+        },
+        {
+          "path": "playbooks/understand.md",
+          "sha256": "a45edc0f395f7ea0965562fc4713b1e9d8f58210aafe8adee0d98d3cb1be113a",
+          "executable": false
+        },
+        {
+          "path": "worker.md",
+          "sha256": "94134784093e08fc27d2abbd513325930552dc2511ab04f6ebfbcb6c898d4fd1",
+          "executable": false
+        }
+      ]
+    },
+    {
       "name": "write-docs",
       "description": "Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. Use when drafting, editing, or replying on any of these, including commits, PRs, and review threads written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).",
       "compatibility": "",

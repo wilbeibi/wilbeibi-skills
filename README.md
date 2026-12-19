@@ -42,6 +42,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [tla-model](skills/tla-model/SKILL.md) | Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. |
 | [wait-what](skills/wait-what/SKILL.md) | Re-pitches the agent's last message after it did not land, with context first, every label explained, and plain short sentences. |
 | [what-changed-overnight](skills/what-changed-overnight/SKILL.md) | Summarizes what changed upstream in a repository over a time window or between two revisions. |
+| [wilbeibi-mode](skills/wilbeibi-mode/SKILL.md) | Routes one task through a single wilbeibi-skills playbook and loads the skill that playbook names. |
 | [write-docs](skills/write-docs/SKILL.md) | Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. |
 | [write-skill](skills/write-skill/SKILL.md) | Author or update compact agent skills under skills/<name>/SKILL.md. |
 | [x-read](skills/x-read/SKILL.md) | Read X (Twitter) posts, X Articles, threads, replies and account timelines, and search X by topic, with no X API key, cookie or paid plan. (Antigravity/Claude only) |
