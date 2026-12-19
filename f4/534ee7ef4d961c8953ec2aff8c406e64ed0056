@@ -1,0 +1,38 @@
+README.md
+  h_30871878f7a6c5 45
+catalog.json
+  h_30871878f7a6c5 908-971
+skills/wilbeibi-mode/SKILL.md
+  h_30871878f7a6c5 1-35
+skills/wilbeibi-mode/agents/openai.yaml
+  h_30871878f7a6c5 1-2
+skills/wilbeibi-mode/playbooks/authoring-a-skill.md
+  h_30871878f7a6c5 1-8
+skills/wilbeibi-mode/playbooks/design.md
+  h_30871878f7a6c5 1-11
+skills/wilbeibi-mode/playbooks/docs.md
+  h_30871878f7a6c5 1-6
+skills/wilbeibi-mode/playbooks/explain.md
+  h_30871878f7a6c5 1-12
+skills/wilbeibi-mode/playbooks/guardrail.md
+  h_30871878f7a6c5 1-7
+skills/wilbeibi-mode/playbooks/long-run.md
+  h_30871878f7a6c5 1-9
+skills/wilbeibi-mode/playbooks/review.md
+  h_30871878f7a6c5 1-7
+skills/wilbeibi-mode/playbooks/understand.md
+  h_30871878f7a6c5 1-7
+skills/wilbeibi-mode/worker.md
+  h_30871878f7a6c5 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f4534ee7ef4d961c8953ec2aff8c406e64ed0056",
+  "prompts": {},
+  "humans": {
+    "h_30871878f7a6c5": {
+      "author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
