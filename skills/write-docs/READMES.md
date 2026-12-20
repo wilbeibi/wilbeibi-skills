@@ -24,7 +24,8 @@ Write READMEs for readers with short attention: what is it, when do I use it, ho
 - Put a concrete proof anchor in the first screen (real workload, measured number, or sample output) so a cold reader sees firsthand ground before install steps.
 - Avoid ad-copy words like "seamless", "instant", "powerful", and "no re-explaining" unless the README proves them.
 - Prefer a normal-user voice over a product-sheet voice. A first-person note is fine when it names a real daily use; cut it if it turns into taste-making, hype, or a joke.
-- Open on the human moment the tool fixes, then name the mechanism. "I was here, this helped" beats "this solution enables..."
+- Use a real user scenario when it explains why the feature matters. If the behavior already makes the benefit clear, lead with the behavior.
+- If you say "one command," show the actual command next to the claim.
 
 ## Ruthless Cut Pass
 
