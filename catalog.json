@@ -204,14 +204,14 @@
     },
     {
       "name": "design-principles",
-      "description": "Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says \"Ask 3 Why\", \"triggers\", \"check single writer\", or another principle name, asks whether something fits \"our principles\" (按我们原则), or when comparing designs or reviewing designs and lifecycles. Do NOT use for a general diff review of existing code (use code-review), an adversarial proof-by-run review (use interrogate), or naming and glossary work (use domain-modeling).",
+      "description": "Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, moves work to another owner or splits one path in two, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says \"Ask 3 Why\", \"triggers\", \"check single writer\", or another principle name, asks whether something fits \"our principles\" (按我们原则), or when comparing designs or reviewing designs and lifecycles. Do NOT use for a general diff review of existing code (use code-review), an adversarial proof-by-run review (use interrogate), or naming and glossary work (use domain-modeling).",
       "compatibility": "",
       "agents": [],
       "path": "skills/design-principles",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "bc94c792c4642e05ff3c6aa8ea0339394fb2b02bd9ed3a2bbda43a599d0f87f6",
+          "sha256": "92c2388a99c6b0c9edeeae0ead2a36b44f574828f58494a6101da5b4e232b48e",
           "executable": false
         },
         {
