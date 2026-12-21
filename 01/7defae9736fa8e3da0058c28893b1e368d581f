@@ -1,0 +1,23 @@
+README.md
+  s_5b4324958fe52a::t_1b6085dba7eed3 22
+catalog.json
+  s_5b4324958fe52a::t_3c168e43ba2ecb 193,200,1021,1026
+skills/design-principles/SKILL.md
+  s_5b4324958fe52a::t_48a0bdb661577f 3,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "017defae9736fa8e3da0058c28893b1e368d581f",
+  "prompts": {},
+  "sessions": {
+    "s_5b4324958fe52a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0c910c5-aff1-4b39-a267-82df5fa96f2a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
