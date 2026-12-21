@@ -1,0 +1,19 @@
+skills/write-docs/REPLIES.md
+  s_47a24b8e7671da::t_d88f28f4ca40d1 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "772b5ca2ec1686ce502efa56234f00f91d8332b6",
+  "prompts": {},
+  "sessions": {
+    "s_47a24b8e7671da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9f1362cb-8872-47fc-a20a-ecaaac61c30c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
