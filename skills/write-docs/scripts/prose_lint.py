@@ -201,7 +201,7 @@ VAGUE_REVIEW_RE = re.compile(
     r"overall looks (?:great|good))\b",
     re.IGNORECASE,
 )
-MAX_REPLY_WORDS = 250
+MAX_REPLY_WORDS = 120
 DETAILS_OPEN_RE = re.compile(r"<details\b", re.IGNORECASE)
 DETAILS_CLOSE_RE = re.compile(r"</details>", re.IGNORECASE)
 AUDIT_ASK_HEADER_RE = re.compile(r"^\s*(?:\*\*|__)?Ask:(?:\*\*|__)?\s*", re.IGNORECASE)

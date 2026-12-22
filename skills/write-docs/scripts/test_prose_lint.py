@@ -356,7 +356,7 @@ Don't perform an analysis; this seamless line is intentionally long enough to fa
         self.assertIn(("vague-review", "review"), by_rule)
 
     def test_reply_length_counts_prose_outside_details_but_still_blocks_local_paths(self):
-        long_prose = " ".join(["Concrete words here."] * 90) + "\n"
+        long_prose = " ".join(["Concrete words here."] * 45) + "\n"
         r_long = run_lint(long_prose, mode="natural", artifact="reply")
         rules_long = {item["rule"] for item in json.loads(r_long.stdout)["files"][0]["findings"]}
         self.assertEqual(r_long.returncode, 0)

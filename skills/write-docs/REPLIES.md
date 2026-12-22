@@ -42,4 +42,4 @@ Write for two readers at once: the **PR author** (a human skimming in 15 seconds
 python3 scripts/prose_lint.py --mode natural --artifact reply <comment.md>
 ```
 
-Self-trim before handing the draft for approval: fix every error, cut any sentence that leaks review process or does not change the author's next action, and fold long repros into `<details>`. For substantial or contested comments, have a fresh subagent with no review context check what the author would take away and what would irritate them.
+Self-trim before handing the draft for approval: at most 120 words outside `<details>` (`reply-length` flags more; go over only when a multi-point review needs it), a first sentence that a reader new to the thread can follow, and every lint error fixed. Cut any sentence that leaks review process or does not change the author's next action. Fold long repros into `<details>`. For substantial or contested comments, have a fresh subagent with no review context check what the author would take away and what would irritate them.
