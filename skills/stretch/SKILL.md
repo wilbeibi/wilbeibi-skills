@@ -54,7 +54,7 @@ Done when the baseline is recorded: the oracle's numbers on unchanged code for F
 - Oracle: evidence per claim, as code locations or measurements.
 - Read-only, with experiments in `/tmp/<task>`. Produce ranked proposals, including keeping the current design.
 - Each proposal names what it removes or gains, its evidence (code locations, measurements), migration cost, riskiest assumption, and the cheapest experiment that would test it.
-- Hand open decisions to grill-me.
+- Hand open decisions to align-me.
 
 ## 3. Stop
 

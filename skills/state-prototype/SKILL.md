@@ -9,7 +9,7 @@ A prototype is throwaway code that answers one question about a state model. The
 
 ## Steps
 
-1. **State the question (REQUIRED).** Write one paragraph at the top of the page: the state model, and the one decision the demo must settle. Example: "Can a closed writer's journal reach the next writer with its old merge base?" If the question is not settled yet, run the grill-me skill first. Done when the question names one decision.
+1. **State the question (REQUIRED).** Write one paragraph at the top of the page: the state model, and the one decision the demo must settle. Example: "Can a closed writer's journal reach the next writer with its old merge base?" If the question is not settled yet, run the align-me skill first. Done when the question names one decision.
 2. **Write the model as an explicit transition table** in one pure `<script>` block, with no DOM access:
    ```js
    const TRANSITIONS = [

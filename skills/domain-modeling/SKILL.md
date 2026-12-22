@@ -1,6 +1,6 @@
 ---
 name: domain-modeling
-description: Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. Use when a term, status, or field means two things, when naming a new concept or state, or when editing a glossary, GLOSSARY.md, or ADR. Do NOT use to interview the user about a plan (use grill-me) or to write a design doc, or for systems-design trigger checks (use design-principles).
+description: Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. Use when a term, status, or field means two things, when naming a new concept or state, or when editing a glossary, GLOSSARY.md, or ADR. Do NOT use to interview the user about a plan (use align-me) or to write a design doc, or for systems-design trigger checks (use design-principles).
 ---
 
 # domain-modeling
@@ -25,7 +25,7 @@ Done when you can name the one place each new term and decision goes.
 - **Probe each suspect term:** ask what it means to each reader (the code that writes it, each code path that reads it, the user). Two answers mean two concepts: propose a name for each.
 - **Check the code:** when someone states how a term behaves, find the `path:line` that agrees or contradicts, and surface a contradiction at once.
 - **Test the boundary** with one concrete scenario: "a `failed` row that later becomes `deleted`: is `failed` terminal?"
-- **Ask naming choices as decisions.** When the canonical name is the user's call, ask it in a grill-me round.
+- **Ask naming choices as decisions.** When the canonical name is the user's call, ask it in an align-me round.
 - **Record each term when it resolves.** Do not batch them.
 
 Done when every term the current decision uses has one recorded meaning, with its aliases under `_Avoid_`.

@@ -21,6 +21,20 @@
       ]
     },
     {
+      "name": "align-me",
+      "description": "Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs. Use when asked to \"align me\", \"align with me\", \"grill me\", \"are we on the same page\", \"ask me what I want\", when a plan or design rests on two or more unconfirmed guesses about what the user wants, or when state-prototype, stretch, or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, to test the user's understanding, or to collect comments on a long document (use readback).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/align-me",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "65458653ce34d0f8f9e080ca0aefe3a11266e0fc1bd692533a298a54741aa880",
+          "executable": false
+        }
+      ]
+    },
+    {
       "name": "benchmark-checklist",
       "description": "Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them or for general debugging.",
       "compatibility": "",
@@ -197,7 +211,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7d5ecda854d9a12710f024cfc0ae3809b3c00e2bcbf3aa90d16a203969d5fcad",
+          "sha256": "bc94c792c4642e05ff3c6aa8ea0339394fb2b02bd9ed3a2bbda43a599d0f87f6",
           "executable": false
         },
         {
@@ -209,7 +223,7 @@
     },
     {
       "name": "domain-modeling",
-      "description": "Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. Use when a term, status, or field means two things, when naming a new concept or state, or when editing a glossary, GLOSSARY.md, or ADR. Do NOT use to interview the user about a plan (use grill-me) or to write a design doc, or for systems-design trigger checks (use design-principles).",
+      "description": "Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. Use when a term, status, or field means two things, when naming a new concept or state, or when editing a glossary, GLOSSARY.md, or ADR. Do NOT use to interview the user about a plan (use align-me) or to write a design doc, or for systems-design trigger checks (use design-principles).",
       "compatibility": "",
       "agents": [],
       "path": "skills/domain-modeling",
@@ -226,21 +240,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "9aca3de0e51971f538e18703fbaa9909fb5bde416c39977313678e53f0efe591",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "grill-me",
-      "description": "Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. Use when asked to \"grill me\", \"quiz me\", \"can I defend this\", to stress-test a design, to check understanding before shipping (especially AI-written code), or when state-prototype or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, or to collect comments on a long document (use readback).",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/grill-me",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "564163c33699418990a681e9f369ffdc882d50160d366b740121a70bd372c402",
+          "sha256": "ebc515c01fdff74548f1397a45207d3634846efdd6e50ea64dd8f4ddf01a5c5c",
           "executable": false
         }
       ]
@@ -450,7 +450,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d8500b4fa467edebb397919992b276bd106e358241bd8d7eaf57273ecf1f4303",
+          "sha256": "400b1034d63a2f8b252ea9a172683dc160f53fe32e8e600e9fb1efee3eda1b16",
           "executable": false
         },
         {
@@ -505,14 +505,14 @@
     },
     {
       "name": "readback",
-      "description": "Put a long reply of your own - or a plan, document, or session transcript - on an HTML page the user reads, highlights, and comments on, returning their notes as a follow-up prompt through a waiting local command. Use when your answer is too long to review in a terminal, when the user wants to mark up or annotate a document, or when you want line-level feedback on a plan before implementing it. Do NOT use to collect answers to specific open decisions or to interview the user one question at a time (use grill-me).",
+      "description": "Put a long reply of your own - or a plan, document, or session transcript - on an HTML page the user reads, highlights, and comments on, returning their notes as a follow-up prompt through a waiting local command. Use when your answer is too long to review in a terminal, when the user wants to mark up or annotate a document, or when you want line-level feedback on a plan before implementing it. Do NOT use to collect answers to specific open decisions or to interview the user one question at a time (use align-me).",
       "compatibility": "Python 3.10+, stdlib only. Live delivery needs a browser on the same machine and a harness that can keep a command running until the reader is done.",
       "agents": [],
       "path": "skills/readback",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "672b42964c45816bc9670b0e1ee95e7723f30567d86c364903e5e8d422f8ed8a",
+          "sha256": "e27f7870477353cff222db2ed34bf41f21ba2f37977c2b6a47c5f0c0098facaf",
           "executable": false
         },
         {
@@ -711,7 +711,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "eada8f60efe0b75f9dd6c05c190a4a4331f96e069bd937253f46ec516f297ece",
+          "sha256": "22a9244452a021e12b3a0bc86310f4bc088fe23dc5ecbd5e0268fb66f8fe458d",
           "executable": false
         }
       ]
@@ -749,7 +749,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3d84857b34de339ef011f963c3005ef216d62c0963ae636cd1847964e3598f55",
+          "sha256": "5381033de9ca7034ba4b1427cdf75126cd57b82d11ddfe4547ee3d3253d186be",
           "executable": false
         },
         {
@@ -929,7 +929,7 @@
         },
         {
           "path": "playbooks/design.md",
-          "sha256": "962f4893d83679e560a046f93027c04605e2567f605bf7ccb521a9a83187f71f",
+          "sha256": "fe2617f9362d44b22ef2fd4bd09882e6955170afa99392c9795953c902b57768",
           "executable": false
         },
         {
@@ -971,7 +971,7 @@
     },
     {
       "name": "write-docs",
-      "description": "Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. Use when drafting, editing, or replying on any of these, including commits, PRs, and review threads written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (grill-me), ADRs or glossaries (domain-modeling), or skills (write-skill).",
+      "description": "Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. Use when drafting, editing, or replying on any of these, including commits, PRs, and review threads written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (align-me), ADRs or glossaries (domain-modeling), or skills (write-skill).",
       "compatibility": "",
       "agents": [],
       "path": "skills/write-docs",
@@ -1018,17 +1018,17 @@
         },
         {
           "path": "READMES.md",
-          "sha256": "0864a3aa58612cd0dd7c8dcae0749951c6ee4554cf3cddb4d87149545e275416",
+          "sha256": "0c3e36bc0cd7811186cff375b06d1bf811d9e0b547868fa72c73ce37738f7d2b",
           "executable": false
         },
         {
           "path": "REPLIES.md",
-          "sha256": "d068f66eec7c925a3b70e2926498a5185d0d0e9d946aaa12c9f123a7c49c55b0",
+          "sha256": "527903da81388ef9882a2d8fe2a6afd470c30f69665e1ca76edd4c0fccedfb87",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "f71e45a0ad7928fef7ea8e59a02a500a3a6eda03cf8e38087a6110b321ecaa95",
+          "sha256": "cacd83f7848e590cb8eea3312866cdae285303ed492c44b6bd8bb99ffacaae60",
           "executable": false
         },
         {
@@ -1079,32 +1079,32 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d6406d174ff14e2fe13a03fbe9c198fdfe91b7305e1029b73ed6c10780bcd35e",
+          "sha256": "710feb7087d00bfff4729a7edf143317f5d8a7259d733c2b612d086e8f2f93d2",
           "executable": false
         },
         {
           "path": "scripts/fx_fetch.py",
-          "sha256": "fd5e5da312e14ccb78d606a3aa712db555a9524c3e38885ed5939c41d1a931e3",
+          "sha256": "1795f6575c6b2b751e9457bcacbed4628ca122f9e5d40500d2006115aec15cb5",
           "executable": true
         },
         {
           "path": "scripts/fxtwitter_extract.py",
-          "sha256": "a592792e4c0bc0dd464e86fb7455d98ff5877590ee1dbead0a91b832192ed20d",
+          "sha256": "6fe30ee0e55d025fe83f664ff32ea47ae163b28fcbaeb28264bcc239661c5311",
           "executable": true
         },
         {
           "path": "scripts/grok_x.py",
-          "sha256": "5d57250aa6583122e96e72bac90aa1cb10abc33efd3572f5d6fd65659d9be526",
+          "sha256": "dfabedfdf52f4649a3f9589a770ab93d93d680fb32cb1359d5d832466b3b2d97",
           "executable": true
         },
         {
           "path": "scripts/test_fx_fetch.py",
-          "sha256": "ac049fd76394023636a47857af88f732c775b226a6ffa3d82450ec1db7f373a5",
+          "sha256": "5f955d51d38c88fde7aba30a5f483dbb774f17009828a08e195d80f59c51bb0a",
           "executable": true
         },
         {
           "path": "scripts/test_grok_x.py",
-          "sha256": "5e31cfe51976d657a374313ca33cfe1d65ee844da9e6974c91ecee81e495afc4",
+          "sha256": "a2fc984a39484297586e62e901ceeb8ccfac082e68e883944cfb20ad1e34ad47",
           "executable": true
         }
       ]

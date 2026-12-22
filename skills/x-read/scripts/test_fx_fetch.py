@@ -1,7 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Offline tests for fx_fetch.py and the article renderer it shares with fxtwitter_extract.py.
 
-Run: python3 -B test_fx_fetch.py        (stdlib unittest; never opens a socket)
+Run: uv run --script test_fx_fetch.py        (stdlib unittest; never opens a socket)
 
 Everything goes through the CLI seam `fx_fetch.run(argv, fetch=..., sleep=...)` with a
 scripted fetcher, so the tests hold across any rewrite behind the printed output.

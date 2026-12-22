@@ -24,7 +24,7 @@ scripts/capture.py annotate "加 CI" "blocked: 缺权限"      # append a sub-bu
 
 # agent-owned todos (#agent-todo): captured for a later, possibly weaker, agent to execute cold
 scripts/capture.py todo "给 skills repo 加 CI" --agent \
-  --ctx "context: repo ~/Local/wilbeibi-skills，GitHub Actions 跑 skill lint" \
+  --ctx "context: repo ~/src/wilbeibi-skills，GitHub Actions 跑 skill lint" \
   --ctx "done-when: push 后 Actions 全绿"
 scripts/capture.py agenda                                  # list open #agent-todo due ≤ today + context, file:line (--days 90 default)
 ```

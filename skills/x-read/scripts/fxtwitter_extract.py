@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Extract X/Twitter Article from api.fxtwitter.com JSON.
 
 Parses Draft.js blocks (inline styles, entity links, embedded media) into
@@ -7,7 +11,7 @@ Markdown. Accepts both FxEmbed shapes: v1 `{"tweet": ...}` and v2
 FxEmbed actually returns; style names in either casing ("Bold" / "BOLD").
 
 Usage:
-  curl -sL "https://api.fxtwitter.com/<user>/status/<id>" | python3 fxtwitter_extract.py
+  curl -sL "https://api.fxtwitter.com/<user>/status/<id>" | uv run --script fxtwitter_extract.py
 
 Output is raw third-party text. `fx_fetch.py read <url>` prints the same
 article body wrapped in <untrusted_post>; prefer it inside an agent loop.

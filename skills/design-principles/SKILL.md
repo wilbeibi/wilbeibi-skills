@@ -66,4 +66,4 @@ A name with no changed decision was not applied. When a trigger fired and no dec
 
 - Concurrent interleavings, multi-writer lifecycle, or lock-order trigger fired → offer `tla-model` to exhaust state interleavings.
 - Reviewing a substantial PR/diff with unverified risky assumptions → offer `/interrogate` to test them with isolated failing runs.
-- Major plan or architecture decision just settled before coding → offer `/grill-me` to verify alignment on the core decisions.
+- Major plan or architecture decision just settled before coding → offer `/align-me` to verify alignment on the core decisions.

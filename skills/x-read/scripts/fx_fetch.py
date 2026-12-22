@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """fx_fetch.py — free, keyless, read-only X reads through FxEmbed (api.fxtwitter.com).
 
   fx_fetch.py read <url|id>                          post text / X Article body, quote, media

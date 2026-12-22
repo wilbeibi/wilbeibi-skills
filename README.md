@@ -12,6 +12,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | Skill | Use it for |
 |---|---|
 | [agent-guardrails](skills/agent-guardrails/SKILL.md) | Turn recurring agent mistakes in a project into enforceable constraints. |
+| [align-me](skills/align-me/SKILL.md) | Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs. |
 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | Check whether a measured performance claim supports a comparison or decision. |
 | [blog-review](skills/blog-review/SKILL.md) | Review a technical blog draft and report what loses its reader, ordered by cost. |
 | [code-review](skills/code-review/SKILL.md) | Review an existing diff, package, or API through one of four lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), or newcomer clarity. |
@@ -21,7 +22,6 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [dataviz](skills/dataviz/SKILL.md) | Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. |
 | [design-principles](skills/design-principles/SKILL.md) | Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. |
 | [domain-modeling](skills/domain-modeling/SKILL.md) | Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. |
-| [grill-me](skills/grill-me/SKILL.md) | Tests whether the user understands and can defend the core decisions of their own plan, design, or shipped work, and resolves a plan's still-open decisions. |
 | [grok-repo](skills/grok-repo/SKILL.md) | Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. |
 | [hammerspoon](skills/hammerspoon/SKILL.md) | Operate macOS via Hammerspoon, either one-off `hs -c` Lua (launch, quit, or focus apps and browser tabs; volume, wifi, caffeinate, alerts, clipboard) or persistent hotkeys, watchers, and menubar items in ~/.hammerspoon. |
 | [html-lesson](skills/html-lesson/SKILL.md) | Turn a paper, notebook, chapter, design doc, or code (repos, specs, git history) into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; it can also be filmed into one MP4. |

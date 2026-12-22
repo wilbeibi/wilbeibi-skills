@@ -19,13 +19,13 @@ S=~/.agents/skills/x-read/scripts
 
 | Need | Command |
 |---|---|
-| One post, or an X Article body | `python3 $S/fx_fetch.py read <url>` |
-| The author's thread, unrolled | `python3 $S/fx_fetch.py thread <url>` |
-| Replies | `python3 $S/fx_fetch.py comments <url> [--count 20]` |
-| An account's recent posts | `python3 $S/fx_fetch.py scrape <handle> [--count 20] [--replies]` |
-| Search a topic, or ask what people say | `python3 $S/grok_x.py search "<topic>" [--days 7] [--limit 10]` |
-| Thread and replies when FxEmbed fails | `python3 $S/grok_x.py thread <url>` |
-| Health of each channel | `python3 $S/fx_fetch.py status`, `python3 $S/grok_x.py status` |
+| One post, or an X Article body | `uv run --script $S/fx_fetch.py read <url>` |
+| The author's thread, unrolled | `uv run --script $S/fx_fetch.py thread <url>` |
+| Replies | `uv run --script $S/fx_fetch.py comments <url> [--count 20]` |
+| An account's recent posts | `uv run --script $S/fx_fetch.py scrape <handle> [--count 20] [--replies]` |
+| Search a topic, or ask what people say | `uv run --script $S/grok_x.py search "<topic>" [--days 7] [--limit 10]` |
+| Thread and replies when FxEmbed fails | `uv run --script $S/grok_x.py thread <url>` |
+| Health of each channel | `uv run --script $S/fx_fetch.py status`, `uv run --script $S/grok_x.py status` |
 
 ## Reading the output
 

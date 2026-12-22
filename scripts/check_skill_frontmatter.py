@@ -9,7 +9,7 @@ import sys
 
 import yaml
 
-# Cross-pointers in descriptions: "(use show-me)" anywhere, or a bare "(grill-me)" after "Do NOT".
+# Cross-pointers in descriptions: "(use show-me)" anywhere, or a bare "(align-me)" after "Do NOT".
 USE_POINTER = re.compile(r"\(use `?([a-z0-9-]+)`?\)")
 BARE_POINTER = re.compile(r"\(([a-z0-9]+(?:-[a-z0-9]+)+)\)")
 

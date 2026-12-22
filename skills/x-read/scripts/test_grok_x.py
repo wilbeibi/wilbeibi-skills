@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Offline tests for grok_x.py: the CLI runs as a subprocess against a fake `grok` on PATH.
 
 Oracles:
@@ -13,7 +17,7 @@ Oracles:
   * the user's rule: the subscription only, never the paid XAI_API_KEY, and a named error
     when grok is signed out or out of quota.
 
-Run: python3 test_grok_x.py
+Run: uv run --script test_grok_x.py
 """
 
 from __future__ import annotations

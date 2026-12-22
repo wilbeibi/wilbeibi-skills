@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """grok_x.py: X search and thread reads through the Grok CLI's native X tools, on the
 grok.com subscription login.
 
