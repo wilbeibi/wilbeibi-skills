@@ -23,7 +23,7 @@ Done when every decision sits in one bucket and each Inferred one cites the word
 
 ## Each round
 
-Open the first round with the defaults block, omitting it when Yours is empty. Then ask at most three questions, the most consequential first; the rest wait for the next round, and a question that depends on a still-open answer waits until that answer lands.
+Open the first round with a two-sentence recap of what we are building and where things stand (especially after a long exploration or gap), followed by the defaults block when Yours is non-empty. Then ask at most three questions, the most consequential first; the rest wait for the next round, and a question that depends on a still-open answer waits until that answer lands.
 
 ```md
 **Defaults I will take unless you object:** <decision: choice>, one line each.
@@ -42,9 +42,11 @@ Preference, for an Open decision (every slot REQUIRED):
 
 ```md
 **Q2. <the decision, in a few words>**
-Context: what it decides, where it shows up (`path:line`, doc, or issue), what is true today.
-Options: A: <choice and its main cost>. B: <choice and its main cost>.
-Recommend: B, because <one line>. "yes" accepts it.
+Context: what it decides, what is true today, and why it matters (explain any file, doc, or issue reference in plain words).
+Options:
+- **<option named by what it does>**: <what changes in practice and its main cost>.
+- **<other option named by what it does>**: <what changes in practice and its main cost>.
+Recommend: **<same option name>**, because <why, and what would change my mind>. "yes" accepts it.
 ```
 
 After the user answers:
@@ -66,6 +68,6 @@ Done when every Inferred and Open decision is answered, or deferred by the user.
 
 ## Notes
 
-- Reply in the user's language; keep code identifiers as they are. Explain every label (issue numbers, decision ids, acronyms) on first use.
+- Reply in the user's language; keep code identifiers as they are. Name options by what they do, never by letters or numbers (no A/B/C), and explain every label (issue numbers, decision ids, acronyms) in plain words on first use.
 - Show your reading or recommendation in every question. A question that withholds it reads as a quiz, and a quiz measures the user instead of the plan.
 - Ported from [mattpocock/skills](https://github.com/mattpocock/skills) `grilling` (MIT). Adapted: intent checks, veto-able defaults, a required context slot, rounds of at most three, and the user's language.
