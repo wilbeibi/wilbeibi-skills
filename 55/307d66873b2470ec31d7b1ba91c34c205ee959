@@ -1,0 +1,27 @@
+README.md
+  s_540d3cb6bfba47::t_0c8ab1cbddd429 25
+catalog.json
+  s_540d3cb6bfba47::t_770bc12d8c6115 39,51,248-266
+skills/benchmark-checklist/SKILL.md
+  s_540d3cb6bfba47::t_6ef833140f6dd6 3
+skills/experiment-design/SKILL.md
+  s_540d3cb6bfba47::t_a37a978ad36cd6 1-23
+skills/experiment-design/references/methods.md
+  s_540d3cb6bfba47::t_f4794286e98ae4 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55307d66873b2470ec31d7b1ba91c34c205ee959",
+  "prompts": {},
+  "sessions": {
+    "s_540d3cb6bfba47": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2baa4-32ef-7c51-9588-38a9e5ef30ef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
