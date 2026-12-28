@@ -1,0 +1,38 @@
+skills/design-principles/SKILL.md
+  s_c6c3de41ce1789::t_52103c963f7d47 33
+catalog.json
+  s_c6c3de41ce1789::t_06f00bc146b48b 1045,1055,1060
+  s_540d3cb6bfba47::t_5973b4d389ee74 39,51,248-266
+README.md
+  s_540d3cb6bfba47::t_62a69a573a8c3f 25
+skills/benchmark-checklist/SKILL.md
+  s_540d3cb6bfba47::t_65eff05feaaf66 3
+skills/experiment-design/SKILL.md
+  s_540d3cb6bfba47::t_5df9f8dd58ff9b 1-23
+skills/experiment-design/references/methods.md
+  s_540d3cb6bfba47::t_8459d31ef38505 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6628676481a97d2425b8a43c62d58b134b73cd8",
+  "prompts": {},
+  "sessions": {
+    "s_540d3cb6bfba47": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2baa4-32ef-7c51-9588-38a9e5ef30ef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    },
+    "s_c6c3de41ce1789": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2baae-844b-7d43-a6b5-46f4f16d383a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
