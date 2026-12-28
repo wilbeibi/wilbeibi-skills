@@ -211,7 +211,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "92c2388a99c6b0c9edeeae0ead2a36b44f574828f58494a6101da5b4e232b48e",
+          "sha256": "b80f97764fd5d57dd1b30d0828fd613262043a05884442dd8346a9878cbd3b1b",
           "executable": false
         },
         {
@@ -1042,7 +1042,7 @@
         },
         {
           "path": "REPLIES.md",
-          "sha256": "527903da81388ef9882a2d8fe2a6afd470c30f69665e1ca76edd4c0fccedfb87",
+          "sha256": "6d357eaf36f4fee70c957c0f7532d17efd6f08bdcdd2a4b24b08447d9ebf0f95",
           "executable": false
         },
         {
@@ -1052,12 +1052,12 @@
         },
         {
           "path": "scripts/prose_lint.py",
-          "sha256": "eba2e5a0a5e7bce75eb05cfd07f02c21bef01750f8a3a5ff5db8d1e49ab36baa",
+          "sha256": "e8637797d755bebb9acb1f00441e641d1f4cb31ffeb11e38580c8197b9433023",
           "executable": false
         },
         {
           "path": "scripts/test_prose_lint.py",
-          "sha256": "48a9dc2ebfbce8ef06aa3b456be8e39a75cbc529987a03bc503e282ba6cbb0a1",
+          "sha256": "0839e6d1a06600e286260860b15a822689bf7287af7af97631b5232c1c1cbc59",
           "executable": false
         }
       ]
