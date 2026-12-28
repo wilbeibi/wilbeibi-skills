@@ -36,7 +36,7 @@
     },
     {
       "name": "benchmark-checklist",
-      "description": "Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them or for general debugging.",
+      "description": "Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them, for general debugging, or for population inference from samples (use experiment-design).",
       "compatibility": "",
       "agents": [],
       "path": "skills/benchmark-checklist",
@@ -48,7 +48,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "bc1fcef8176cfa1a72888f46f67881e375d5308f9d3ea527dedc09eed58c8742",
+          "sha256": "c12352b4794561039482f55d7133eb94e44aad37add935ced2cb45d364baa441",
           "executable": false
         }
       ]
@@ -241,6 +241,25 @@
         {
           "path": "SKILL.md",
           "sha256": "ebc515c01fdff74548f1397a45207d3634846efdd6e50ea64dd8f4ddf01a5c5c",
+          "executable": false
+        }
+      ]
+    },
+    {
+      "name": "experiment-design",
+      "description": "Designs experiments and checks statistical claims from samples. Use when planning A/B tests or agent evals, sizing a sample, extrapolating production logs, or deciding whether a rollout caused a change. Do NOT use for timing harness checks (use benchmark-checklist), chart rendering (use dataviz), or simple counts and rates.",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/experiment-design",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d65d6b547227f40e0f70f87f15fdc67a0e79c65e3c803581d69d6e70d812a653",
+          "executable": false
+        },
+        {
+          "path": "references/methods.md",
+          "sha256": "e003b7e0b4a4bbc548d829812565b4b194169029cbb8a6083eb17e584a6f57e5",
           "executable": false
         }
       ]

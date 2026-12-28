@@ -1,6 +1,6 @@
 ---
 name: benchmark-checklist
-description: Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them or for general debugging.
+description: Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them, for general debugging, or for population inference from samples (use experiment-design).
 ---
 
 # benchmark-checklist
