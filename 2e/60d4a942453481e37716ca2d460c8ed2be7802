@@ -1,0 +1,18 @@
+MIGRATION.md
+  h_30871878f7a6c5 20-21
+catalog.json
+  h_30871878f7a6c5 25,32
+skills/align-me/SKILL.md
+  h_30871878f7a6c5 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2e60d4a942453481e37716ca2d460c8ed2be7802",
+  "prompts": {},
+  "humans": {
+    "h_30871878f7a6c5": {
+      "author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
