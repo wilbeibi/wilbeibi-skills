@@ -1,11 +1,13 @@
 ---
 name: align-me
-description: Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs. Use when asked to "align me", "align with me", "grill me", "are we on the same page", "ask me what I want", when a plan or design rests on two or more unconfirmed guesses about what the user wants, or when state-prototype, stretch, or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, to test the user's understanding, or to collect comments on a long document (use readback).
+description: Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs, and by logging the unstated choices made while implementing. Use when asked to "align me", "align with me", "grill me", "are we on the same page", "ask me what I want", "keep a list of the decisions you make", when a plan or design rests on two or more unconfirmed guesses about what the user wants, or when state-prototype, stretch, or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, to test the user's understanding, or to collect comments on a long document (use readback).
 ---
 
 # align-me
 
 Put the agent and the user on the same picture of the work before it proceeds. The user is the authority on what they want: every question hands them your reading to confirm or correct. The output is an agreed decision list.
+
+If the user only asked for a list of the decisions made along the way, skip the rounds and go to [While implementing](#while-implementing).
 
 ## Before the first round
 
@@ -66,8 +68,20 @@ Done when every Inferred and Open decision is answered, or deferred by the user.
 3. Record resolved terms and hard-to-reverse decisions with the domain-modeling skill.
 4. If the work was not already authorized, wait for the user to confirm the summary before acting.
 
+## While implementing
+
+Keep a running list, in the task notes, of each taste or design decision the user did not state and would notice or have to live with. Log it when you make it, not from memory at the end. If it is expensive to reverse, ask first.
+
+End the final report with the list, the ones most worth overruling first:
+
+```md
+- **<decision>**: chose <option>, because <reason>. Also considered: <options actually weighed, and why not; or "none, took the default">. To change it: <what it would take>.
+```
+
+If there were none, say so. Done when every logged decision is in the final report.
+
 ## Notes
 
 - Reply in the user's language; keep code identifiers as they are. Name options by what they do, never by letters or numbers (no A/B/C), and explain every label (issue numbers, decision ids, acronyms) in plain words on first use.
 - Show your reading or recommendation in every question. A question that withholds it reads as a quiz, and a quiz measures the user instead of the plan.
-- Ported from [mattpocock/skills](https://github.com/mattpocock/skills) `grilling` (MIT). Adapted: intent checks, veto-able defaults, a required context slot, rounds of at most three, and the user's language.
+- Ported from [mattpocock/skills](https://github.com/mattpocock/skills) `grilling` (MIT). Adapted: intent checks, veto-able defaults, a required context slot, rounds of at most three, a decision log during implementation, and the user's language.

@@ -12,7 +12,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | Skill | Use it for |
 |---|---|
 | [agent-guardrails](skills/agent-guardrails/SKILL.md) | Turn recurring agent mistakes in a project into enforceable constraints. |
-| [align-me](skills/align-me/SKILL.md) | Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs. |
+| [align-me](skills/align-me/SKILL.md) | Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs, and by logging the unstated choices made while implementing. |
 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | Check whether a measured performance claim supports a comparison or decision. |
 | [code-review](skills/code-review/SKILL.md) | Review an existing diff, package, or API through one of four lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), or newcomer clarity. |
 | [create-verification-skill](skills/create-verification-skill/SKILL.md) | Creates project-local skills to exercise a running app, CLI, API or library, or to verify a formal property. |
