@@ -1,0 +1,25 @@
+evals/zoom-out/rubric.md
+  s_057a26aab3c883::t_f00d4b7fff15a9 9
+evals/zoom-out/cases.md
+  s_057a26aab3c883::t_71044f0e029340 20-23
+skills/design-principles/SKILL.md
+  s_057a26aab3c883::t_cd5065ede86e8c 43-45
+catalog.json
+  s_057a26aab3c883::t_774ed9b6e8b130 214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "768c5589d817a31754159f3379be1e8b440a4ae8",
+  "prompts": {},
+  "sessions": {
+    "s_057a26aab3c883": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2be1f-f586-702d-95ce-f0ffb53013ce",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
