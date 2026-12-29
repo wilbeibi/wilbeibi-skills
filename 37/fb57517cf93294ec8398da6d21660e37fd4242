@@ -1,0 +1,29 @@
+catalog.json
+  s_76de9e085122db::t_259e580208fc28 119,207,214,976
+evals/zoom-out/cases.md
+  s_76de9e085122db::t_f852642285b26b 1-19
+evals/zoom-out/rubric.md
+  s_76de9e085122db::t_7875d3eabf5e15 1-10
+skills/code-review/SKILL.md
+  s_76de9e085122db::t_f5848c2570cb18 23-24
+skills/design-principles/SKILL.md
+  s_76de9e085122db::t_6f3d08be57c471 3,14,34,41-48
+skills/wilbeibi-mode/playbooks/review.md
+  s_76de9e085122db::t_493ba6b9223ac7 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37fb57517cf93294ec8398da6d21660e37fd4242",
+  "prompts": {},
+  "sessions": {
+    "s_76de9e085122db": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bf19-5759-7fb2-b956-f89a781e4721",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
