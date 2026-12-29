@@ -1,0 +1,18 @@
+README.md
+  h_30871878f7a6c5 89
+scripts/skill_usage.py
+  h_30871878f7a6c5 4-6,25-27,29,130-160,210-234,236-251,256,262,281,299-300,312-313,315,326
+scripts/test_skill_usage.py
+  h_30871878f7a6c5 43-61,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d690517f7ece03bee5d0acdf5065894c26d2ea86",
+  "prompts": {},
+  "humans": {
+    "h_30871878f7a6c5": {
+      "author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
