@@ -17,3 +17,7 @@ A reader must see the previous writer’s saved data or get a timeout within fiv
 ## D
 
 A job may update a record only for the current startup attempt. The patch checks job type and displayed runner name. The scheduler can reassign a job before a runner acquires it. A runner can hold an earlier attempt’s claim while a later attempt starts. Claims record both holder and attempt.
+
+## E
+
+Canceling a build must release its worker and return the build’s quota slot. The scheduler immediately reassigns free workers. The patch makes release conditional on the worker’s current build ID. On success the controller returns quota. On timeout it retries the same request until success. The scheduler returns a mismatch if the worker now belongs to another build. Tests cover a successful cancellation and a stale cancellation that leaves a new build running.

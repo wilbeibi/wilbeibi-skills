@@ -40,7 +40,9 @@ Then run only the trigger rows whose event is present, and name them. Do not wal
 
 ## Zoom out
 
-Start with the user-visible outcome. Trace one failure through the changed step to that outcome. At each handoff, check what the next owner actually accepts, what evidence the failed step leaves, and whether the retry fits the caller’s deadline. Follow the path until someone can finish or you find a gap.
+Start with the user-visible outcome. Trace one failure through the changed step. At each handoff, compare the evidence left behind with the next owner’s actual acceptance check. Does the retry fit the caller’s deadline?
+
+If a guard stops unsafe work, follow **the same attempt** after the fault clears. Check both outcomes in that history: what stayed protected, and who can still finish with the evidence that remains? If the effect can land before acknowledgment, lose the acknowledgment and retry. A scheduled retry proves nothing if it skips that state.
 
 Could the change work exactly as designed and still fail the goal? Imagine removing it. What breaks, and when is the guarantee first needed? With today’s evidence, would you choose the same design? Test the assumption that would change your answer. Keep adjacent problems separate unless they defeat the promised outcome.
 
