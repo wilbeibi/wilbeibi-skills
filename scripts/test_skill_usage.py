@@ -25,6 +25,8 @@ def main():
         ("paper-search", "tool", "Bash", {"command": "python3 scripts/paper_search.py 'wal'"}, True),
         ("write-docs", "tool", "Bash", {"command": "python3 scripts/prose_lint.py --mode strict README.md"}, True),
         ("tla-model", "tool", "Bash", {"command": "python3 scripts/tlc.py check Spec.tla"}, True),
+        ("write-docs", "text", "", "  Reader: stops", True),
+        ("tla-model", "tool", "Bash", {"command": "scripts/statechart Spec.tla --out /tmp/out"}, True),
         ("missing", "text", "", "Playbook: understand", False),
     ]
     failed = 0

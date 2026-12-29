@@ -1,4 +1,4 @@
-# blog-review reference
+# Blog review reference
 
 Three sources, layered. Post, opening, structure, evidence, and voice checks come from
 [writethatblog.substack.com](https://writethatblog.substack.com/) (35 posts read 2026-10-13: the

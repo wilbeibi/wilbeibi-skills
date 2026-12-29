@@ -1,9 +1,4 @@
----
-name: blog-review
-description: Review a technical blog draft and report what loses its reader, ordered by cost. Use when asked to review, critique, give feedback on, or tighten a draft blog post, article, newsletter issue, or engineering essay, or to 审稿 / 看看这篇. Do NOT use for READMEs, guides, comments, or commit text (use write-docs), for design docs, or to write a post from scratch.
----
-
-# blog-review
+# Review a technical blog draft
 
 Read as the one target reader, who can stop at any sentence. Report the three to five findings that cost that reader most, then the rest. Give suggestions, not rewrites: feedback is always contradictory and the author picks what to act on.
 
@@ -44,4 +39,4 @@ A passive or nominalization that keeps the topic string or points back at the pr
 - Close with three lines: the claim you read versus the title, the one-sentence pitch a reader could drop into a team Slack with the link (if you can only write "interesting post about X", flag the missing handle as a finding), and the question this reader still has after the last paragraph.
 - Never rewrite the post. If the point is buried, say so; a from-scratch rewrite is the author's move.
 
-Exact test wording, qualifications, and sources: [references/REFERENCE.md](references/REFERENCE.md).
+Exact test wording, qualifications, and sources: [BLOG-REFERENCE.md](BLOG-REFERENCE.md).

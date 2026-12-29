@@ -1,6 +1,6 @@
 ---
 name: state-prototype
-description: Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. Use when asked to prototype, sanity-check, or feel out a state machine, lifecycle, or status design before implementing it. Do NOT use to check every interleaving (use tla-model), to chart a checked model (use statechart), or for a static SVG illustration (use sketch-concept).
+description: Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. Use when asked to prototype, sanity-check, or feel out a state machine, lifecycle, or status design before implementing it. Do NOT use to check every interleaving or chart a checked model (use tla-model), or for a static SVG illustration (use sketch-concept).
 ---
 
 # state-prototype

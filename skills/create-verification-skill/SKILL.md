@@ -1,11 +1,14 @@
 ---
 name: create-verification-skill
-description: Create a project-local skill for launching, driving, and collecting evidence from a real app, CLI, API, or library. Use when asked to create a reusable verification workflow or control skill for a project. Do NOT use for a one-off smoke check, ordinary unit-test writing, or formal verification of a design or invariant (use create-formal-verification-skill).
+description: Creates project-local skills to exercise a running app, CLI, API or library, or to verify a formal property. Use when asked for a reusable verification workflow or to create or maintain a formal verification skill. Do NOT use for a one-off smoke test, ordinary tests (use test-writing), or standalone TLA+ specs and drift checks (use tla-model).
 ---
 
 # create-verification-skill
 
 Generate a verification workflow another agent can run from a cold start, and execute it before delivery.
+
+- **Formal property:** only on explicit request, follow [FORMAL.md](FORMAL.md) instead of the app workflow. This includes checking whether a proof or model still matches the code.
+- **Real user journey:** follow the app workflow below.
 
 ## Discover the real path
 

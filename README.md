@@ -14,16 +14,14 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [agent-guardrails](skills/agent-guardrails/SKILL.md) | Turn recurring agent mistakes in a project into enforceable constraints. |
 | [align-me](skills/align-me/SKILL.md) | Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs. |
 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | Check whether a measured performance claim supports a comparison or decision. |
-| [blog-review](skills/blog-review/SKILL.md) | Review a technical blog draft and report what loses its reader, ordered by cost. |
 | [code-review](skills/code-review/SKILL.md) | Review an existing diff, package, or API through one of four lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), or newcomer clarity. |
-| [create-formal-verification-skill](skills/create-formal-verification-skill/SKILL.md) | Generates or maintains a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. |
-| [create-verification-skill](skills/create-verification-skill/SKILL.md) | Create a project-local skill for launching, driving, and collecting evidence from a real app, CLI, API, or library. |
+| [create-verification-skill](skills/create-verification-skill/SKILL.md) | Creates project-local skills to exercise a running app, CLI, API or library, or to verify a formal property. |
 | [daily-work-log](skills/daily-work-log/SKILL.md) | Reconstructs a person's workday across agent sessions, commits, and reviews, including what still needs follow-up. |
 | [dataviz](skills/dataviz/SKILL.md) | Design and implement evidence-first charts from real data for technical blogs, reports, READMEs, and product explainers. |
 | [design-principles](skills/design-principles/SKILL.md) | Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, moves work to another owner or splits one path in two, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. |
 | [domain-modeling](skills/domain-modeling/SKILL.md) | Keeps a project's vocabulary and decision records honest by challenging overloaded terms against the code and recording canonical terms and hard-to-reverse decisions where the repo already keeps them. |
 | [experiment-design](skills/experiment-design/SKILL.md) | Designs experiments and checks statistical claims from samples. |
-| [grok-repo](skills/grok-repo/SKILL.md) | Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. |
+| [grok-repo](skills/grok-repo/SKILL.md) | Explains a codebase, traces a dataflow or decision, or summarizes upstream changes. |
 | [hammerspoon](skills/hammerspoon/SKILL.md) | Operate macOS via Hammerspoon, either one-off `hs -c` Lua (launch, quit, or focus apps and browser tabs; volume, wifi, caffeinate, alerts, clipboard) or persistent hotkeys, watchers, and menubar items in ~/.hammerspoon. |
 | [html-lesson](skills/html-lesson/SKILL.md) | Turn a paper, notebook, chapter, design doc, or code (repos, specs, git history) into a narrated, self-paced HTML lesson — one self-contained file with chapters, subtitles, worked numbers, pause-and-predict questions, and optional TTS narration; it can also be filmed into one MP4. |
 | [interrogate](skills/interrogate/SKILL.md) | Sends independent adversaries to break a change or design and reports only the failures a rerun confirms. |
@@ -35,17 +33,13 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [route-skill](skills/route-skill/SKILL.md) | Discovers skills in the wilbeibi-skills catalog and loads explicitly selected skills from local files or cache, fetching missing skills. |
 | [sherlock](skills/sherlock/SKILL.md) | Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. |
 | [sketch-concept](skills/sketch-concept/SKILL.md) | Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. |
-| [skill-curator](skills/skill-curator/SKILL.md) | Audit a skill library for duplicated guidance, contradictions, bloat, dead references, defects, and usage-trace ROI. |
 | [state-prototype](skills/state-prototype/SKILL.md) | Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. |
-| [statechart](skills/statechart/SKILL.md) | Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. |
 | [stretch](skills/stretch/SKILL.md) | Pushes code toward a user's stretch target - a large speedup, much less code, every edge case found, or a rethought design. |
 | [test-writing](skills/test-writing/SKILL.md) | Writes, reviews, and prunes tests so the committed suite protects contracts and invariants rather than implementation. |
-| [tla-model](skills/tla-model/SKILL.md) | Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. |
-| [wait-what](skills/wait-what/SKILL.md) | Re-pitches the agent's last message after it did not land, with context first, every label explained, and plain short sentences. |
-| [what-changed-overnight](skills/what-changed-overnight/SKILL.md) | Summarizes what changed upstream in a repository over a time window or between two revisions. |
+| [tla-model](skills/tla-model/SKILL.md) | Checks TLA+ and PlusCal models with everystate and can draw Mermaid statecharts. |
 | [wilbeibi-mode](skills/wilbeibi-mode/SKILL.md) | Routes one task through a single wilbeibi-skills playbook and loads the skill that playbook names. |
-| [write-docs](skills/write-docs/SKILL.md) | Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. |
-| [write-skill](skills/write-skill/SKILL.md) | Author or update compact agent skills under skills/<name>/SKILL.md. |
+| [write-docs](skills/write-docs/SKILL.md) | Writes and critiques project documentation and reviews technical blog drafts. |
+| [write-skill](skills/write-skill/SKILL.md) | Authors individual skills and audits a skill library. |
 | [x-read](skills/x-read/SKILL.md) | Read X (Twitter) posts, X Articles, threads, replies and account timelines, and search X by topic, with no X API key, cookie or paid plan. (Antigravity/Claude only) |
 <!-- skills-table:end -->
 

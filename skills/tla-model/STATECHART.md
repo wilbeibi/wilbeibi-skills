@@ -1,15 +1,10 @@
----
-name: statechart
-description: Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn SVG illustration (use sketch-concept).
----
-
 # Statechart
 
 The chart shows how a system moves between states, in the words of the person who reads it. That person, the reader, decides whether the behavior is right.
 
 ## Run
 
-Work in a scratch folder outside the repo, unless the spec already lives in the repo. Write a TLA+ spec and its config, then run:
+Use the existing TLA+ spec and config. Write outputs to a fresh scratch folder. If there is no model, return to [the modeling workflow](SKILL.md) before drawing a chart.
 
 ```sh
 <skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
@@ -17,7 +12,9 @@ Work in a scratch folder outside the repo, unless the spec already lives in the 
 
 The wrapper fetches pstack's statechart at a pinned commit into `~/.cache/statechart/` on first use, which needs the network. It runs with `bun`, or `node` 22.18 or later. It checks with everystate (`npm i -g everystate@0.4.6`, or set `EVERYSTATE`), which it reaches through a small `java` shim in `~/.cache/statechart/`. It never installs a toolchain. If everystate is missing, it exits 3.
 
-## Write the spec
+## Spec conventions
+
+For an existing model, report any mismatch rather than editing it to improve the diagram. For new models:
 
 - Write each rule that the reader agrees to as an INVARIANT. A rule can be about a screen, a result, a stored value, or a message. If the model has no variable for a rule, add the variable. Never weaken a rule to make it hold.
 - Write `Next` as a disjunction of the actions, such as `YouPressPlay \/ YouPressStop`. If you do not, TLC names every step `Next`.
@@ -81,7 +78,7 @@ When the model describes code, replay each bug path against the real code, as a 
 ## Routing
 
 - A proposed design that has no model yet: use state-prototype.
-- Writing, debugging, or mutation-checking the spec itself: use tla-model. This skill reads its result.
+- Writing, debugging, or mutation-checking the spec itself: return to [the modeling workflow](SKILL.md).
 - Each bug path becomes a regression test on the real code: see test-writing.
 
 Adapted from [pstack/statechart](https://github.com/cursor/plugins/blob/6b0300214a09fd6029cfb7077043125758cd1fd2/pstack/skills/statechart/SKILL.md), under the [MIT license](LICENSE.pstack). Changes: a pinned-commit wrapper with no mise, mermaid-cli in place of Pele, and routing.

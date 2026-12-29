@@ -1,12 +1,12 @@
 ---
 name: write-skill
-description: Author or update compact agent skills under skills/<name>/SKILL.md. Use when asked to write, add, or change a skill; not to audit a skill library.
+description: Authors individual skills and audits a skill library. Use when asked to write or edit a SKILL.md, consolidate overlapping skills, fix routing conflicts, or review usage traces.
 disable-model-invocation: true
 ---
 
 # write-skill
 
-Create compact skills under `skills/<name>/` that load only the behavior needed at invocation time.
+For an audit, cleanup, or merge, start with [the library audit](references/audit.md). Report findings before editing unless the user already approved the changes. For authoring, follow the workflow below.
 
 Progressive disclosure: description → SKILL.md (terse) → `references/` (deep).
 
@@ -16,7 +16,7 @@ Progressive disclosure: description → SKILL.md (terse) → `references/` (deep
 2. Read every `description` in `catalog.json`. If a skill already owns the capability, extend it instead. Otherwise pick a unique kebab-case name; where another skill's triggers could also fire, add `Do NOT use ... (use <other>)` to both descriptions.
 3. Draft `SKILL.md` as an operator card: what to run, when to run it, what output means, what traps matter. End each step with a checkable completion criterion.
 4. Add helper files only when they remove repeated deterministic work.
-5. Compress once; add one README row; do not commit unless asked.
+5. Compress once. Regenerate the catalog and README table with `uv run scripts/build_catalog.py` from the repo root. Do not commit unless asked.
 
 ## Template
 

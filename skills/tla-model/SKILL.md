@@ -1,10 +1,12 @@
 ---
 name: tla-model
-description: Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a lesson teaching TLA+ (use html-lesson), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.
-compatibility: uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE).
+description: Checks TLA+ and PlusCal models with everystate and can draw Mermaid statecharts. Use when drawing a statechart, writing or debugging a spec, reading .tla/.cfg files or TLC output, model-checking concurrency, locks, retries, races or protocols, or tracing a counterexample on a chart. Do NOT use for tests (use test-writing), clickable designs (use state-prototype), project-local verification skills (use create-verification-skill), or Lean, Coq, Dafny or Verus proofs.
+compatibility: uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE). Charts also need bun or Node 22.18+ and network access on first use.
 ---
 
 # tla-model
+
+For a Mermaid statechart or a visual counterexample from an existing model, follow [STATECHART.md](STATECHART.md) only. The chart wrapper runs its own checks. For modeling and verification, use the workflow below.
 
 The deliverable is a checked argument, not a `.tla` file: every property traces to a requirement, every action to an implementation event, and every green result survives mutation.
 
@@ -47,7 +49,7 @@ A model earns each piece it keeps: grow it only for the question, a bug-history 
    - REQUIRED: change exactly one of model, property, or cfg per round. Replay the trace, then rerun the fast tier.
    - REQUIRED: a guard added in a round cites the code check it models (lock, CAS, version or etag compare) by symbol. Only for a design-class fix (step 7) may it name the mechanism the code will gain instead. A guard with neither assumes the race away.
    - Never weaken, strengthen, or delete a property, or add fairness or a `CONSTRAINT` to turn a run green, without the user's approval.
-7. **Back to code.** A design-class counterexample is confirmed only when a test or fault-injection run against the implementation reproduces it and has actually been run. Otherwise report it as unconfirmed with the missing step. Check a proposed fix in the model before it lands in code: make it the round's one change and rerun both tiers; a rejected fix comes with the trace it misses. Keep the reproducing test as a committed regression, one step per model step (test-writing). Keep the counterexample as a cfg that switches the fix off and must fail, and comment the code guard with the spec and that cfg (`Lock.tla`, `NoFence`), so whoever deletes the guard knows what to rerun. To show a counterexample or the checked model to a reader, use statechart. For high-stakes specs, add refinement, or log real runs and check each one with `scripts/tlc.py trace` ([REFERENCE.md](REFERENCE.md#linking-spec-to-code)).
+7. **Back to code.** A design-class counterexample is confirmed only when a test or fault-injection run against the implementation reproduces it and has actually been run. Otherwise report it as unconfirmed with the missing step. Check a proposed fix in the model before it lands in code: make it the round's one change and rerun both tiers; a rejected fix comes with the trace it misses. Keep the reproducing test as a committed regression, one step per model step (test-writing). Keep the counterexample as a cfg that switches the fix off and must fail, and comment the code guard with the spec and that cfg (`Lock.tla`, `NoFence`), so whoever deletes the guard knows what to rerun.  For high-stakes specs, add refinement, or log real runs and check each one with `scripts/tlc.py trace` ([REFERENCE.md](REFERENCE.md#linking-spec-to-code)).
 8. **Independent review.** Hand only the brief, spec, cfgs, and report to a reviewer with fresh context, such as a new session or another person. Ask them to attack it with the review checklist in [REFERENCE.md](REFERENCE.md#review-checklist) and to write the findings to `spec/review.md`, so a reviewer session that ends before it reports loses nothing. A finding becomes a model round (step 6) only when a run shows a verdict differs, for example a variant the reviewer ran; otherwise it becomes a delta-ledger row or a report sentence.
 
 ## Report (`spec/report.md`)
@@ -66,5 +68,5 @@ Claim only what the report shows, and never call a green run a proof: "No counte
 
 ## Optional next step (offer at handoff; never auto-run)
 
-- Counterexample found, or model ready for human/reviewer sign-off → offer `statechart` (`../statechart/SKILL.md`) to draw a reader-word Mermaid statechart.
+- Counterexample found, or model ready for human/reviewer sign-off → offer a [Mermaid statechart](STATECHART.md) in the reader's words.
 - Confirmed design bug → offer `test-writing` to turn the counterexample into a committed regression test.

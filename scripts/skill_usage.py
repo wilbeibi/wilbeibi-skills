@@ -27,7 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 HOME = Path.home()
 
-# skill -> (where, regex): where is "text" (assistant prose and written files) or "cmd" (Bash).
+# Skill or mode -> (where, regex): where is "text" (assistant prose and written files) or "cmd" (Bash).
 ARTIFACT = {
     "blog-review": ("text", r"(?m)^[ \t>*-]*Reader:"),
     "code-review": ("text", r"Failure:[\s\S]*Instead:"),
@@ -182,7 +182,13 @@ def loaded_by(kind, tool, body):
     return []
 
 
+# A session can use either the default workflow or the optional mode.
+OPTIONAL_MODE = {"write-docs": "blog-review", "tla-model": "statechart"}
+
+
 def has_artifact(name, kind, tool, body):
+    if name in OPTIONAL_MODE and has_artifact(OPTIONAL_MODE[name], kind, tool, body):
+        return True
     where, pattern = ARTIFACT.get(name, ("", ""))
     if where == "cmd":
         sample = body.get("command", "") if tool == "Bash" else ""

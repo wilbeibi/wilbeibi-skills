@@ -79,7 +79,7 @@ For a row with a status column, a job with an attempt, or a writer with a dispos
 2. **One case per refused event:** each (state, event) pair the table does not allow. It must be refused visibly, not ignored or written anyway.
 3. **Both sides of each guard:** the attempt id that matches, and the stale one that must not.
 4. **The failure cases:** the awaited attempt fails, an ambiguous timeout, a crash between two writes, a late or duplicate executor, two writers at once, a delete mid-flight. Each case either has a row or is named as out of scope.
-5. **Counterexamples from a model** (`tla-model`, `statechart`): replay each as a regression on the real code, one test step per model step, named after the property it breaks.
+5. **Counterexamples from a model** (`tla-model`, including its statechart mode): replay each as a regression on the real code, one test step per model step, named after the property it breaks.
 
 A status that two writers set for different reasons fails step 1: one row cannot name its writer. Treat that as a design finding, not a test-writing problem.
 

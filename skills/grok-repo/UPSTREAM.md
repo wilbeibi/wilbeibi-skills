@@ -1,8 +1,3 @@
----
-name: what-changed-overnight
-description: Summarizes what changed upstream in a repository over a time window or between two revisions. Use when asked “what changed overnight?”, “昨晚 upstream 变了啥”, or “what came in since my last pull?”.
----
-
 # What changed overnight?
 
 Name the repository, target branch, and comparison range on the first line.

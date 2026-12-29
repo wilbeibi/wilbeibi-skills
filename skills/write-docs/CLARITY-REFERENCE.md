@@ -41,7 +41,7 @@ Williams & Bizup, *Style: Lessons in Clarity and Grace*, supplies the reader-sid
 - cut redundant modifiers, wordy phrases, announcing metadiscourse, and intensifiers; one hedge is honest and a stack is mealy-mouthed (Lesson 9);
 - get to the main clause fast; a long introductory clause moves or splits (Lesson 10).
 
-These target the four habits of model-written prose: abstraction, long sentences and openings, quality adjectives, and hedging. Its paragraph-framing lesson is not repeated here, because each artifact file already orders its content for its reader. The book's own caveat keeps every derived check at review severity: applied as dogma, the rules produce dry prose. The quoted tests live in `skills/blog-review/references/REFERENCE.md`.
+These target the four habits of model-written prose: abstraction, long sentences and openings, quality adjectives, and hedging. Its paragraph-framing lesson is not repeated here, because each artifact file already orders its content for its reader. The book's own caveat keeps every derived check at review severity: applied as dogma, the rules produce dry prose. The quoted tests live in [BLOG-REFERENCE.md](BLOG-REFERENCE.md).
 
 ## What this skill rejects
 

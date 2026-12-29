@@ -1,6 +1,6 @@
 ---
 name: grok-repo
-description: Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. Use when asked for a repo tour, design tradeoffs, how something works, where a value comes from, why a feature changed, or how a project evolved. Not for repo health (use repo-eval).
+description: Explains a codebase, traces a dataflow or decision, or summarizes upstream changes. Use when asked for a repo tour, how something works, why a feature changed, how a project evolved, what landed overnight (昨晚 upstream 变了啥), or what changed since a pull or between revisions. Not for repo health (use repo-eval).
 ---
 
 # grok-repo
@@ -8,6 +8,7 @@ description: Explain an unfamiliar codebase through a repository briefing, dataf
 Read declared intent, structure, mechanics, then history for the *why*; judge taste only after evidence.
 Pick one mode by the question; keep claims traceable to code and first-party sources:
 
+- **Upstream range** (overnight, since a pull, or between revisions) → follow [UPSTREAM.md](UPSTREAM.md) only.
 - **Scoped question** ("how does X work?", "where does Y come from?") → a **dataflow trace**.
 - **Change question** ("why was X added?", "how did this feature evolve?") → **change archaeology**.
 - **Project-arc question** ("how did this project evolve?", "the authors' journey") → the **evolution pass**.

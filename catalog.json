@@ -54,25 +54,6 @@
       ]
     },
     {
-      "name": "blog-review",
-      "description": "Review a technical blog draft and report what loses its reader, ordered by cost. Use when asked to review, critique, give feedback on, or tighten a draft blog post, article, newsletter issue, or engineering essay, or to 审稿 / 看看这篇. Do NOT use for READMEs, guides, comments, or commit text (use write-docs), for design docs, or to write a post from scratch.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/blog-review",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "a6f4daa7a38fc22830a1a37a7721dc06b57e66e2944735dd68cbaaebd75ca0f3",
-          "executable": false
-        },
-        {
-          "path": "references/REFERENCE.md",
-          "sha256": "d3adf547ea7e7158c360bce95d1528d81a46cb4533221a11141949fabcb778f8",
-          "executable": false
-        }
-      ]
-    },
-    {
       "name": "code-review",
       "description": "Review an existing diff, package, or API through one of four lenses — necessity and layering (Russ Cox), honest invariants and costs (BurntSushi), product-versus-library fit (Mitsuhiko), or newcomer clarity. Use when asked to review, audit, or polish existing code, vet a dependency, or find what a new hire would not understand. Do NOT use for pre-design necessity or systems-design trigger checks (use design-principles) or an adversarial review proven by runs (use interrogate).",
       "compatibility": "",
@@ -132,44 +113,25 @@
       ]
     },
     {
-      "name": "create-formal-verification-skill",
-      "description": "Generates or maintains a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, \"verify this subsystem\", \"is the model still true to the code\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests. Do NOT use for TLA+ specs and their drift checks (use tla-model) or to drive a running app for evidence (use create-verification-skill).",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/create-formal-verification-skill",
-      "files": [
-        {
-          "path": "LICENSE.pstack",
-          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
-          "executable": false
-        },
-        {
-          "path": "SKILL.md",
-          "sha256": "2e09eaed2cd25d6ac836014c5156118364b93c9b90760f23602d6c481f441481",
-          "executable": false
-        },
-        {
-          "path": "agents/openai.yaml",
-          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-          "executable": false
-        }
-      ]
-    },
-    {
       "name": "create-verification-skill",
-      "description": "Create a project-local skill for launching, driving, and collecting evidence from a real app, CLI, API, or library. Use when asked to create a reusable verification workflow or control skill for a project. Do NOT use for a one-off smoke check, ordinary unit-test writing, or formal verification of a design or invariant (use create-formal-verification-skill).",
+      "description": "Creates project-local skills to exercise a running app, CLI, API or library, or to verify a formal property. Use when asked for a reusable verification workflow or to create or maintain a formal verification skill. Do NOT use for a one-off smoke test, ordinary tests (use test-writing), or standalone TLA+ specs and drift checks (use tla-model).",
       "compatibility": "",
       "agents": [],
       "path": "skills/create-verification-skill",
       "files": [
         {
+          "path": "FORMAL.md",
+          "sha256": "e74bc4aae499a7a3f8c061f50d45e3b2a69c3727376de3aef0126a4b3644f4a5",
+          "executable": false
+        },
+        {
           "path": "LICENSE.pstack",
           "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "7f98cefad3451a3ef86099aa8193b06b14ac2a3e57014c71d09e855d3118b2db",
+          "sha256": "524e26df718f8d04d6b439cf59e295184447297c9cd26971100531350994aead",
           "executable": false
         }
       ]
@@ -266,14 +228,19 @@
     },
     {
       "name": "grok-repo",
-      "description": "Explain an unfamiliar codebase through a repository briefing, dataflow trace, or reconstruction of why and how a change was made. Use when asked for a repo tour, design tradeoffs, how something works, where a value comes from, why a feature changed, or how a project evolved. Not for repo health (use repo-eval).",
+      "description": "Explains a codebase, traces a dataflow or decision, or summarizes upstream changes. Use when asked for a repo tour, how something works, why a feature changed, how a project evolved, what landed overnight (昨晚 upstream 变了啥), or what changed since a pull or between revisions. Not for repo health (use repo-eval).",
       "compatibility": "",
       "agents": [],
       "path": "skills/grok-repo",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d4063837128df45b6a0e3e37eec73240ffbf90f3c89f240ca73ae306de137edd",
+          "sha256": "2bd37e9d019b74581f891b806b217915dc840bbff745412ac7581c30fdd3b87a",
+          "executable": false
+        },
+        {
+          "path": "UPSTREAM.md",
+          "sha256": "c049f24471ab9ce84172ded0599df0ebd3ff44860cdc4ac5f892b061a85c43d3",
           "executable": false
         },
         {
@@ -703,59 +670,16 @@
       ]
     },
     {
-      "name": "skill-curator",
-      "description": "Audit a skill library for duplicated guidance, contradictions, bloat, dead references, defects, and usage-trace ROI. Use when cleaning, consolidating, or de-duplicating a skills tree, or reviewing skill usage traces and session history to suggest improvements.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/skill-curator",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "9dfee5f808c0aeb1e49e6caf143780ff0b673f1187102ee365f4425345a7d87d",
-          "executable": false
-        },
-        {
-          "path": "agents/openai.yaml",
-          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-          "executable": false
-        }
-      ]
-    },
-    {
       "name": "state-prototype",
-      "description": "Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. Use when asked to prototype, sanity-check, or feel out a state machine, lifecycle, or status design before implementing it. Do NOT use to check every interleaving (use tla-model), to chart a checked model (use statechart), or for a static SVG illustration (use sketch-concept).",
+      "description": "Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. Use when asked to prototype, sanity-check, or feel out a state machine, lifecycle, or status design before implementing it. Do NOT use to check every interleaving or chart a checked model (use tla-model), or for a static SVG illustration (use sketch-concept).",
       "compatibility": "",
       "agents": [],
       "path": "skills/state-prototype",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "22a9244452a021e12b3a0bc86310f4bc088fe23dc5ecbd5e0268fb66f8fe458d",
+          "sha256": "8f61fe307d64cf98c35f7820bc5c50e64e94cac38c2d9390cc5f69f15114584a",
           "executable": false
-        }
-      ]
-    },
-    {
-      "name": "statechart",
-      "description": "Checks a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service lifecycle, and draws it as a Mermaid statechart in the reader's words, with the shortest path to each state that breaks a rule. Use for /statechart, to show a counterexample as a path through states, or to chart a checked model for a reviewer. Do NOT use for a proposed design with no model (use state-prototype) or a hand-drawn SVG illustration (use sketch-concept).",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/statechart",
-      "files": [
-        {
-          "path": "LICENSE.pstack",
-          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
-          "executable": false
-        },
-        {
-          "path": "SKILL.md",
-          "sha256": "90894b43125b4880825436bf2325edf9d0d24f4daf95e5d7b265fe43ac5ca1b0",
-          "executable": false
-        },
-        {
-          "path": "scripts/statechart",
-          "sha256": "b1c347445136769ae706fc5a4b1f617205a94b43b74eeac4703cf36f6ce018d8",
-          "executable": true
         }
       ]
     },
@@ -787,7 +711,7 @@
       "files": [
         {
           "path": "REFERENCE.md",
-          "sha256": "c40a45e8e320b00cdc154fdac9b831a5c4908bd03cff663d6f15b7455c9f29ed",
+          "sha256": "0bbb1a51caab06740f90fe51ea686c48ad2c4d2c65e4c4efb8484c995d885fc3",
           "executable": false
         },
         {
@@ -799,8 +723,8 @@
     },
     {
       "name": "tla-model",
-      "description": "Models concurrent and distributed designs in TLA+ or PlusCal and checks them with everystate, a TLC-compatible model checker. Use when asked to write, review, or debug a TLA+ spec, .tla/.cfg files, or TLC output, or to model-check or formally verify a protocol, lock, lease, consensus, replication, WAL, retry, or race condition. Do NOT use for unit or property-based tests (use test-writing), a click-through demo of a proposed state model (use state-prototype), a reader's chart of a checked model (use statechart), a lesson teaching TLA+ (use html-lesson), a verify skill kept in a repo (use create-formal-verification-skill), or Lean, Coq, Dafny, or Verus proofs.",
-      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE).",
+      "description": "Checks TLA+ and PlusCal models with everystate and can draw Mermaid statecharts. Use when drawing a statechart, writing or debugging a spec, reading .tla/.cfg files or TLC output, model-checking concurrency, locks, retries, races or protocols, or tracing a counterexample on a chart. Do NOT use for tests (use test-writing), clickable designs (use state-prototype), project-local verification skills (use create-verification-skill), or Lean, Coq, Dafny or Verus proofs.",
+      "compatibility": "uv (scripts/tlc.py runs as a uv script, Python 3.10+, no dependencies; scripts/drift.py as one with tree-sitter, Go and Rust); everystate 0.4.6 (npm i -g everystate@0.4.6; found on PATH or at $EVERYSTATE). Charts also need bun or Node 22.18+ and network access on first use.",
       "agents": [],
       "path": "skills/tla-model",
       "files": [
@@ -815,13 +739,23 @@
           "executable": false
         },
         {
+          "path": "LICENSE.pstack",
+          "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+          "executable": false
+        },
+        {
           "path": "REFERENCE.md",
           "sha256": "66a21161a55a3fa9c40e7c3025cdbb173a5b0e6a259cb9d29b0571880fb5dbc1",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "9f6c19a2d3faf9b30fec9e312618959d5da0fa86109df216fbcfae91c6867240",
+          "sha256": "106f159bf7327abaa7e9d66da993c3c149e65a4bfd3b6f7e19e5e8119e532cf9",
+          "executable": false
+        },
+        {
+          "path": "STATECHART.md",
+          "sha256": "458352cf70bc22a70592671fd66d875faf59ff2c148bc04e58289bb384a879e3",
           "executable": false
         },
         {
@@ -875,6 +809,11 @@
           "executable": true
         },
         {
+          "path": "scripts/statechart",
+          "sha256": "b1c347445136769ae706fc5a4b1f617205a94b43b74eeac4703cf36f6ce018d8",
+          "executable": true
+        },
+        {
           "path": "scripts/test_drift.sh",
           "sha256": "b5dbf9f3f8f67a58090fdca2a6f8e228c4e81086fa272f97ed9ebcba5887d674",
           "executable": true
@@ -892,39 +831,6 @@
       ]
     },
     {
-      "name": "wait-what",
-      "description": "Re-pitches the agent's last message after it did not land, with context first, every label explained, and plain short sentences. Use when the user types /wait-what or says the last message was unclear.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/wait-what",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "e30c0a71b74a9c538bdb38e85606ef75412f6cd6f49783fad0e948e76b5f9ee8",
-          "executable": false
-        },
-        {
-          "path": "agents/openai.yaml",
-          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "what-changed-overnight",
-      "description": "Summarizes what changed upstream in a repository over a time window or between two revisions. Use when asked “what changed overnight?”, “昨晚 upstream 变了啥”, or “what came in since my last pull?”.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/what-changed-overnight",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "8805b6ce8ec415edf7751190760c7dfbd70494366fc02cc6f310d95800792cf0",
-          "executable": false
-        }
-      ]
-    },
-    {
       "name": "wilbeibi-mode",
       "description": "Routes one task through a single wilbeibi-skills playbook and loads the skill that playbook names. Use when the user says wilbeibi-mode, /wilbeibi-mode, or asks to work in this catalog's style. Do NOT use to discover or explain a skill (use route-skill), or when the user already named the skill to run.",
       "compatibility": "",
@@ -933,7 +839,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "50869de04994e7a308fb09b62c84dc8274fb9f2878281d80aa41046b58640d12",
+          "sha256": "72e10be344408405a1f859ede689fd9fcaf429f31b58c50ab9d6d1863dd0f790",
           "executable": false
         },
         {
@@ -943,27 +849,27 @@
         },
         {
           "path": "playbooks/authoring-a-skill.md",
-          "sha256": "f257c4dcbcb0c2fac9f2e09e21430a63c16e514e715a79880dee279df07c4081",
+          "sha256": "f1daa2d72eeafc5661e3ed90ce1f20f0ed08af4afea7531fd1669f60f41b7b25",
           "executable": false
         },
         {
           "path": "playbooks/design.md",
-          "sha256": "fe2617f9362d44b22ef2fd4bd09882e6955170afa99392c9795953c902b57768",
+          "sha256": "301d3da6f3daca36a5bc56a3dc6a38d00b43c2f4a341143b218d901b1bc1858c",
           "executable": false
         },
         {
           "path": "playbooks/docs.md",
-          "sha256": "b6e245b40c2cfd9b3b1a53eeb763121e8e6e459dc7b4930de13c4d6c86ef4dda",
+          "sha256": "dc57ea8001ea332b7a7a384fae9d9768b7c05f807de15da13b9285a3738022d3",
           "executable": false
         },
         {
           "path": "playbooks/explain.md",
-          "sha256": "3b9f9a7af815eee83ba52ccbde05111268133a51acb10624e4aebb68a71349ec",
+          "sha256": "1487d9cd9c005f4cf431e918267fa6d693230d24df780b42a31f95e8b50fa07b",
           "executable": false
         },
         {
           "path": "playbooks/guardrail.md",
-          "sha256": "a75052d11d975cb3bb623e2e5afcbfad746152655a88a309143bc9369964c053",
+          "sha256": "893dcf852f6932b04e7de1c08dcc5a88a3391fb879e90289e29e03a7ede7cddb",
           "executable": false
         },
         {
@@ -978,7 +884,7 @@
         },
         {
           "path": "playbooks/understand.md",
-          "sha256": "a45edc0f395f7ea0965562fc4713b1e9d8f58210aafe8adee0d98d3cb1be113a",
+          "sha256": "5c6173f3730eb470b8b2cb9b3f51172990c36702bc57088388dc38aa7d8bd64e",
           "executable": false
         },
         {
@@ -990,7 +896,7 @@
     },
     {
       "name": "write-docs",
-      "description": "Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. Use when drafting, editing, or replying on any of these, including commits, PRs, and review threads written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (align-me), ADRs or glossaries (domain-modeling), or skills (write-skill).",
+      "description": "Writes and critiques project documentation and reviews technical blog drafts. Use when drafting or editing READMEs, guides, runbooks, CLI help, error text, code comments, AGENTS.md, CLAUDE.md, commits, PRs, review replies, issue comments or changelogs, or when reviewing a blog post, newsletter or engineering essay (审稿). Do NOT use to review code (use code-review), draft a blog from scratch, or author a skill (use write-skill).",
       "compatibility": "",
       "agents": [],
       "path": "skills/write-docs",
@@ -1006,8 +912,18 @@
           "executable": false
         },
         {
+          "path": "BLOG-REFERENCE.md",
+          "sha256": "cfe4b9a2c884816e7ad6f10003c2037feeb995c3b4785f41d69bde92aa4c5230",
+          "executable": false
+        },
+        {
+          "path": "BLOG-REVIEW.md",
+          "sha256": "f312d94cfc1513428fcdc6aa3a54fc580d37861f1d0c966efeab755b00e73cb2",
+          "executable": false
+        },
+        {
           "path": "CLARITY-REFERENCE.md",
-          "sha256": "0630b3434484dc5b9ee279382ce1a793a6b538f32037fb358ce74b9891c742e2",
+          "sha256": "b333827c8a167d3b1ed352bb5ad20515d740a5294e2f1cb516468e0e3e5554a5",
           "executable": false
         },
         {
@@ -1047,7 +963,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "cacd83f7848e590cb8eea3312866cdae285303ed492c44b6bd8bb99ffacaae60",
+          "sha256": "fd8653097b7f1c88abfd46c1d91c00f7df748b4cef451c58255de48f332f63df",
           "executable": false
         },
         {
@@ -1064,19 +980,24 @@
     },
     {
       "name": "write-skill",
-      "description": "Author or update compact agent skills under skills/<name>/SKILL.md. Use when asked to write, add, or change a skill; not to audit a skill library.",
+      "description": "Authors individual skills and audits a skill library. Use when asked to write or edit a SKILL.md, consolidate overlapping skills, fix routing conflicts, or review usage traces.",
       "compatibility": "",
       "agents": [],
       "path": "skills/write-skill",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f3623fed55336f1cbe5c91ce83a685acb83d4a53c661ed9e1e67a10125175315",
+          "sha256": "4c40a41a83bcdaee079e85a1d0cdaa9558d446e015d950f6c26481f98a27460b",
           "executable": false
         },
         {
           "path": "agents/openai.yaml",
           "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+          "executable": false
+        },
+        {
+          "path": "references/audit.md",
+          "sha256": "2c0e90d53b32a31128ea3e1715b3e7ffd262d16ef2126802a10d85ed173efc04",
           "executable": false
         },
         {

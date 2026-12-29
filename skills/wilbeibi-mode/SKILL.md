@@ -18,9 +18,9 @@ Playbooks live in [playbooks/](playbooks/). A leaf skill lives at `../<name>/SKI
 | A diff, a package, or adversarial verification | [review](playbooks/review.md) |
 | New state, a lifecycle, a lock, or a name doing two jobs | [design](playbooks/design.md) |
 | A chart, illustration, statechart, lesson, or page for a person | [explain](playbooks/explain.md) |
-| Write or edit a skill | [authoring-a-skill](playbooks/authoring-a-skill.md) |
+| Write, edit, or audit skills | [authoring-a-skill](playbooks/authoring-a-skill.md) |
 | The same agent mistake a second time | [guardrail](playbooks/guardrail.md) |
-| Prose that ships with a codebase | [docs](playbooks/docs.md) |
+| Project documentation or a technical blog draft | [docs](playbooks/docs.md) |
 | A long or unattended run | [long-run](playbooks/long-run.md) |
 
 No row fits. Say so, then do the task with skills already loaded. Do not invent a skill.

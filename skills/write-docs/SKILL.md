@@ -1,9 +1,11 @@
 ---
 name: write-docs
-description: Write or critique prose that ships with a codebase — READMEs, guides and runbooks, CLI help and error text, code comments, AGENTS.md/CLAUDE.md, commit messages, PR titles and descriptions, PR review replies, issue comments, and changelog entries. Use when drafting, editing, or replying on any of these, including commits, PRs, and review threads written as part of another task. Do NOT use to review the code in a PR (use code-review), or for blog posts (blog-review), design docs (align-me), ADRs or glossaries (domain-modeling), or skills (write-skill).
+description: Writes and critiques project documentation and reviews technical blog drafts. Use when drafting or editing READMEs, guides, runbooks, CLI help, error text, code comments, AGENTS.md, CLAUDE.md, commits, PRs, review replies, issue comments or changelogs, or when reviewing a blog post, newsletter or engineering essay (审稿). Do NOT use to review code (use code-review), draft a blog from scratch, or author a skill (use write-skill).
 ---
 
 # write-docs
+
+For a technical blog, newsletter, or essay draft, follow [BLOG-REVIEW.md](BLOG-REVIEW.md) instead of the workflow below. Give feedback, not a rewrite.
 
 Pick the artifact, read that file, then write. Do not load more than one — the conventions differ and mixing them produces documents that serve nobody.
 
@@ -17,7 +19,7 @@ Pick the artifact, read that file, then write. Do not load more than one — the
 | Commit messages, PR descriptions, issue titles, changelog entries | [PR.md](PR.md) | a maintainer running `git log` in two years; for a PR, also the reviewer who must act today |
 | PR review replies, colleague PR comments, issue comments | [REPLIES.md](REPLIES.md) | a busy colleague deciding what to do next in 30 seconds |
 
-Not this skill: blog posts and essays (use `blog-review`), design docs (use `align-me`), ADRs and glossaries (use `domain-modeling`), internal service wikis, or authoring a skill (use `write-skill`).
+Not this skill: writing posts from scratch, design docs (use `align-me`), ADRs and glossaries (use `domain-modeling`), internal service wikis, or authoring a skill (use `write-skill`).
 
 ## Workflow
 

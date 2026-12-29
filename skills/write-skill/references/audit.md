@@ -1,10 +1,4 @@
----
-name: skill-curator
-description: Audit a skill library for duplicated guidance, contradictions, bloat, dead references, defects, and usage-trace ROI. Use when cleaning, consolidating, or de-duplicating a skills tree, or reviewing skill usage traces and session history to suggest improvements.
-disable-model-invocation: true
----
-
-# skill-curator
+# Audit a skill library
 
 ## Workflow
 
@@ -31,10 +25,10 @@ disable-model-invocation: true
 
 When asked to review skill usage traces or suggest skill-library improvements from recent sessions:
 
-1. **Measure usage with denominators.** Run `scripts/skill_usage.py` (and `scripts/skill_usage.py <name>` for a target skill such as `wilbeibi-mode`, plus `agent-check/scripts/audit` if present). Check link age and reach before judging: never flag a 0-cost `catalog` skill or a skill linked <14 days ago as unused bloat; focus on `auto` skills with zero/near-zero loads over 30d+, low `artifact` rates, and high `missed` counts.
-2. **Read real human prompts, not just load counts.** Sample recent user prompts and mid-session corrections/pivots (excluding tool results, hook injections, and subagent hand-backs) to find: (a) manual multi-skill transitions that merit a 1-line conditional nudge, (b) split skills bypassed in favor of a sibling entry point, and (c) high-leak prose skills (`missed` or low `artifact`) that should move up the Poteto pyramid into deterministic scripts, lints, or hooks.
+1. **Measure usage with denominators.** From the wilbeibi-skills checkout, run `scripts/skill_usage.py` (and `scripts/skill_usage.py <name>` for a target skill such as `wilbeibi-mode`, plus `agent-check/scripts/audit` if present). These counts cover only this host. Check where the user runs each workflow before treating low usage as evidence. Check link age and reach before judging: never flag a 0-cost `catalog` skill or a skill linked <14 days ago as unused bloat; focus on `auto` skills with zero/near-zero loads over 30d+, low `artifact` rates, and high `missed` counts.
+2. **Read real human prompts, not just load counts.** Sample recent user prompts and mid-session corrections/pivots (excluding tool results, hook injections, and subagent hand-backs) to find: (a) manual multi-skill transitions that merit a 1-line conditional nudge, (b) split skills bypassed in favor of a sibling entry point, and (c) high-leak prose skills (`missed` or low `artifact`) whose mechanical checks belong in scripts, lints, or hooks. Keep the judgment calls in the skill.
 3. **Read every suspect before classifying.** Never propose demoting, merging, or deleting a skill from its description or load count alone.
-4. **Rank recommendations by reversibility.** Present findings read-only first: (1) `auto` → `explicit`/`catalog` demotions that cut per-turn description bytes, (2) high-evidence conditional nudges, (3) prose-to-script/hook promotions, (4) genuine overlaps/merges. Wait for confirmation before editing.
+4. **Rank recommendations by reversibility.** Present findings read-only first: (1) `auto` → `explicit`/`catalog` demotions that cut per-turn description bytes, (2) high-evidence conditional nudges, (3) prose-to-script/hook promotions, (4) genuine overlaps/merges. Edit only the changes the user approved.
 
 ## Rules
 
@@ -43,6 +37,4 @@ When asked to review skill usage traces or suggest skill-library improvements fr
 - Progressive disclosure: description → SKILL.md (terse) → `references/REFERENCE.md` (deep). Terseness scales with load frequency.
 - Fix the defect only — no adjacent refactoring, no extra cross-links.
 
-## See also
-
-- `write-skill` — author one new skill.
+For approved edits, follow the [authoring workflow](../SKILL.md#workflow).
