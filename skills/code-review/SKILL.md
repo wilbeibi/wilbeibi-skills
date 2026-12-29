@@ -51,7 +51,7 @@ The script measures local properties only. Whether a boundary holds is a questio
 
 These counts survive renaming, methods moved to another file, and re-exports, which is why they can stand as evidence. Several leaks from one type are one finding: ask why outsiders need those fields and what operation they are assembling from them, then name the operation the type should own.
 
-Not this skill: writing the commit or PR message (use `write-docs`), building your own understanding of an unfamiliar codebase (use `grok-repo`), or turning a confirmed `Failure` line into the regression that pins it (use `test-writing`).
+Not this skill: writing the commit or PR message (use `write-docs`), building your own understanding of an unfamiliar codebase (use `grok-repo`), or turning a confirmed failure into the regression that pins it (use `test-writing`).
 
 ## Output contract — all lenses
 
@@ -59,24 +59,17 @@ The Newcomer lens uses its own contract (see its file); everything else below ap
 
 Analyze freely first. This contract governs the final output only — do not begin emitting findings before you have read enough to know which ones matter.
 
-Each finding is one block, most-consequential first:
+Order findings by consequence. Any layout works if each one gives `file:line`, the claim, the failure (concrete inputs or state, and the wrong output, crash, or cost they cause), and one sketched alternative.
 
-```
-[file:line] <one-line claim — traced | inferred>
-  Failure: <concrete inputs or state> → <wrong output, crash, or cost>
-  Instead: <one alternative, sketched>
-```
-
-- **The failure line is the filter.** A finding that cannot name concrete inputs producing concrete wrong behavior is not a finding — drop it rather than softening it into a suggestion.
+- **The failure is the filter.** A finding that cannot name concrete inputs producing concrete wrong behavior is not a finding — drop it rather than softening it into a suggestion.
 - Say `traced` when you followed the path, `inferred` when you reasoned from shape. Never blur the two.
-- Sketch the alternative; do not merely point at the problem.
 - Close with one line naming coverage and verification limits. Do not repeat the findings in a separate summary.
 - Do not nitpick style, naming, or formatting unless it obscures correctness or cost.
 - Report only what you found. Never pad toward a count, per axis, per dimension, or per section — a short review of a clean change is the correct output.
 - Never emit a numeric quality score or grade, under any lens. Scores are where a model judge is least reliable, and once fed back to the author they become the target.
 - A finding must survive renaming every identifier in the diff. If it would vanish, it was about vocabulary, not structure — drop it. (Newcomer is the exception; its subject is names and context.)
-- The `Instead:` line must survive the cheapest move that would silence the finding. A getter over the leaked field, a forwarding method, a function split at the threshold, or two files merged into one clears the report and leaves every caller knowing what it knew before. State what callers stop needing to know after the change; if the answer is nothing, it is a mechanical move, not a fix.
-- A measurement (complexity, clone size, line count) may appear only in the `Failure` line as evidence. The claim names the tangle or divergence the number points at. "Complexity 18" is not a finding; "three branches each re-derive `refresh`, so changing one silently leaves two behind" is. This is what keeps a threshold from being gamed by splitting a function into fragments that share the same knot.
+- The alternative must survive the cheapest move that would silence the finding. A getter over the leaked field, a forwarding method, a function split at the threshold, or two files merged into one clears the report and leaves every caller knowing what it knew before. State what callers stop needing to know after the change; if the answer is nothing, it is a mechanical move, not a fix.
+- A measurement (complexity, clone size, line count) may appear only as evidence for the failure. The claim names the tangle or divergence the number points at. "Complexity 18" is not a finding; "three branches each re-derive `refresh`, so changing one silently leaves two behind" is. This is what keeps a threshold from being gamed by splitting a function into fragments that share the same knot.
 
 ## Accepting a compromise — all lenses
 

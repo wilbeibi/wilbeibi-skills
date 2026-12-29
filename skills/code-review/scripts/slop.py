@@ -458,10 +458,12 @@ def check_budget(budget, buckets, prod_files):
         return 0
     pa, pd = buckets["prod"]
     net = pa - pd
+    ta, td = buckets["tests"]
+    excluded = f"tests/docs/locks excluded; tests net {ta - td:+d}"
     if net <= budget:
-        print(f"budget ok: prod net {net:+d} <= {budget} (tests/docs/locks excluded)")
+        print(f"budget ok: prod net {net:+d} <= {budget} ({excluded})")
         return 0
-    print(f"budget exceeded: prod net {net:+d} > {budget} (over by +{net - budget}; tests/docs/locks excluded)")
+    print(f"budget exceeded: prod net {net:+d} > {budget} (over by +{net - budget}; {excluded})")
     growers = sorted(
         ((a - d, a, d, p) for p, (a, d) in prod_files.items() if a - d > 0),
         reverse=True,

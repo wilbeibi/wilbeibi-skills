@@ -10,10 +10,7 @@ import skill_usage as usage
 
 def main():
     checks = [
-        ("code-review", "text", "", "Failure: empty input → crash\n  Instead: reject it", True),
-        ("code-review", "text", "", "Failure: empty input → crash", False),
         ("wilbeibi-mode", "text", "", "Playbook: understand\nLoaded: grok-repo", True),
-        ("test-writing", "text", "", "- **Kept:** the parser rejects a blank name", True),
         ("blog-review", "text", "", "  Reader: stops", True),
         ("statechart", "tool", "Bash", {"command": "scripts/statechart Spec.tla --out /tmp/out"}, True),
         ("statechart", "tool", "Bash", {"command": "echo statechart is a skill"}, False),

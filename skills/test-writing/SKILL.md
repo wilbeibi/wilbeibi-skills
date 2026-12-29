@@ -48,12 +48,8 @@ Widen the boundary until setup gets expensive or the test stops being hermetic, 
 - **Hiding failures.** No retries or exception handling that turn broken behavior green; bounded waits on a public completion signal are fine. Inject the clock.
 - **Mocking by default.** Real local dependencies when cheap and deterministic; fakes at unmanaged boundaries; communication mocks only for outbound calls you cannot observe otherwise.
 
-## Report (REQUIRED)
+## Report
 
-End every test-writing task with:
-
-- **Kept:** each committed test — the behavior it protects, its oracle source, and the break that turned it red.
-- **Explored:** what ran and was discarded, and what it found.
-- **Proposed:** changes to existing tests awaiting confirmation.
+Say which contract each committed test protects and which break turned it red. List the changes to existing tests that await confirmation. No fixed format.
 
 See [REFERENCE.md](REFERENCE.md) for case formats, exploration, state-machine and compatibility tests, pruning evidence, test sizing, and deployed environments.

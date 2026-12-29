@@ -202,6 +202,7 @@ VAGUE_REVIEW_RE = re.compile(
     re.IGNORECASE,
 )
 MAX_REPLY_WORDS = 120
+MAX_MESSAGE_WORDS = 60
 DETAILS_OPEN_RE = re.compile(r"<details\b", re.IGNORECASE)
 DETAILS_CLOSE_RE = re.compile(r"</details>", re.IGNORECASE)
 AUDIT_ASK_HEADER_RE = re.compile(r"^\s*(?:\*\*|__)?Ask:(?:\*\*|__)?\s*", re.IGNORECASE)
@@ -498,8 +499,9 @@ def artifact_findings(text: str, artifact: str) -> list[Finding]:
                     )
                 )
 
-        if artifact == "reply":
+        if artifact in ("reply", "message"):
             reply_words += len(WORD_RE.findall(masked))
+        if artifact == "reply":
             for match in REVIEW_PROCESS_RE.finditer(masked):
                 findings.append(
                     Finding(
@@ -561,6 +563,16 @@ def artifact_findings(text: str, artifact: str) -> list[Finding]:
                 "review",
                 f"{reply_words} words outside code/<details>; trim to core conclusion and key "
                 f"details (aim for <= {MAX_REPLY_WORDS} words) or fold long repros in <details>",
+            )
+        )
+
+    if artifact == "message" and reply_words > MAX_MESSAGE_WORDS:
+        findings.append(
+            Finding(
+                1,
+                "message-length",
+                "error",
+                f"{reply_words} words; cut to {MAX_MESSAGE_WORDS} or fewer, starting with what the reader already knows",
             )
         )
 
@@ -743,9 +755,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--mode", choices=("strict", "natural"), required=True)
     parser.add_argument(
         "--artifact",
-        choices=("generic", "pr", "reply"),
+        choices=("generic", "pr", "reply", "message"),
         default="generic",
-        help="apply extra PR body or GitHub reply checks",
+        help="apply extra PR body, GitHub reply or chat message checks",
     )
     parser.add_argument("--json", action="store_true", help="emit structured output")
     parser.add_argument("paths", nargs="+", metavar="PATH", help="Markdown file or - for stdin")

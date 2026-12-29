@@ -355,6 +355,11 @@ Don't perform an analysis; this seamless line is intentionally long enough to fa
         self.assertIn(("iteration-history", "review"), by_rule)
         self.assertIn(("vague-review", "review"), by_rule)
 
+    def test_message_over_60_words_is_an_error(self):
+        for words, code in ((60, 0), (61, 1)):
+            text = "\n".join(["Tried detach on two nodes."] * (words // 5) + ["Fine."] * (words % 5)) + "\n"
+            self.assertEqual(run_lint(text, mode="natural", artifact="message").returncode, code, words)
+
     def test_reply_length_counts_prose_outside_details_but_still_blocks_local_paths(self):
         long_prose = " ".join(["Concrete words here."] * 45) + "\n"
         r_long = run_lint(long_prose, mode="natural", artifact="reply")

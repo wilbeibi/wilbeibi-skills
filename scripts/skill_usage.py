@@ -35,7 +35,6 @@ HOME = Path.home()
 # Skill or mode -> (where, regex): where is "text" (assistant prose and written files) or "cmd" (Bash).
 ARTIFACT = {
     "blog-review": ("text", r"(?m)^[ \t>*-]*Reader:"),
-    "code-review": ("text", r"Failure:[\s\S]*Instead:"),
     "design-principles": ("text", r"(?m)^[\s>*_-]*Principle:"),
     "html-lesson": ("cmd", r"lesson\.py\s+(?:init|thread|check|shots|numbers|say|synth|mix|video)\b"),
     "obsidian-capture": ("cmd", r"capture\.py\s+(?:todo|log|learned|diary|fun|reflect|done|annotate|agenda)\b"),
@@ -44,7 +43,6 @@ ARTIFACT = {
     "repo-eval": ("cmd", r"repo_eval\.py\b"),
     "sketch-concept": ("cmd", r"sketch\.py\b"),
     "statechart": ("cmd", r"(?:^|[^\w.-])statechart\s+\S+\.tla\b"),
-    "test-writing": ("text", r"\*\*Kept:\*\*"),
     "tla-model": ("cmd", r"\btlc\.py\s+[a-z]"),
     "wilbeibi-mode": ("text", r"(?m)^Playbook:"),
     "write-docs": ("cmd", r"(python3?|uv run)\s[^|;&\n]*prose_lint\.py"),

@@ -57,9 +57,10 @@ python3 scripts/prose_lint.py --mode strict <path>
 python3 scripts/prose_lint.py --mode natural <path>
 python3 scripts/prose_lint.py --mode natural --artifact pr <path>
 python3 scripts/prose_lint.py --mode natural --artifact reply <path>
+python3 scripts/prose_lint.py --mode natural --artifact message <path>
 ```
 
-Use `-` for stdin and `--json` for structured findings. Exit 1 means hard errors (strict-mode errors, or `--artifact pr|reply` defects such as leaked local paths, 80-column hard wraps, or duplicate head-pin lines); review-only findings return 0. Add `<!-- prose-lint-ignore -->` to ignore one line. The checker cannot detect synonym rotation without project context, so check terminology manually. This is not an STE certification or a substitute for factual review. See [CLARITY-REFERENCE.md](CLARITY-REFERENCE.md) for rationale and sources.
+Use `-` for stdin and `--json` for structured findings. Exit 1 means hard errors (strict-mode errors, or `--artifact` defects such as leaked local paths, 80-column hard wraps, duplicate head-pin lines, or a chat message over 60 words); review-only findings return 0. Add `<!-- prose-lint-ignore -->` to ignore one line. The checker cannot detect synonym rotation without project context, so check terminology manually. This is not an STE certification or a substitute for factual review. See [CLARITY-REFERENCE.md](CLARITY-REFERENCE.md) for rationale and sources.
 
 ## Rewriting an existing document
 

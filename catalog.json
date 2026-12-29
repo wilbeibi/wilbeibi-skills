@@ -97,12 +97,12 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "05e54b6df94027c0be2922cd5c78e10773a9ff56fb9590e7d49ba7aec3036cdd",
+          "sha256": "715b61b5d79d4e574ad3d9427c6acf7a4a311a54c9b7d74da005a2ea6bbb8080",
           "executable": false
         },
         {
           "path": "scripts/slop.py",
-          "sha256": "3fe64c9a119d552da8a20f25cbfd90a64876a08be1ac8e6eae5b0d51d485d1aa",
+          "sha256": "3a8ec1b9e6b4749fa5c9bec9d824c1327d7537d20a0a179d4d7c7fbe5adba80c",
           "executable": true
         },
         {
@@ -668,7 +668,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "5deac3ad824cdf4bec603bc4562bf7f4884f6e39e34f6d64ea2b897b33c1ebe0",
+          "sha256": "0b9af5d1b6c976d85f82e0b84203acb25a8666c3a9d2ee1cdbe0ce1c22278af3",
           "executable": false
         }
       ]
@@ -831,7 +831,7 @@
         },
         {
           "path": "playbooks/review.md",
-          "sha256": "ade18e608a0b953b7862e5d6ebceff09602909caf8a7a8b9fe71eb8596ab645d",
+          "sha256": "5aeae68358b24827f9efafc94297a4095bd0ecc8c536a45feed13f0ab11ede24",
           "executable": false
         },
         {
@@ -915,17 +915,17 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "fd8653097b7f1c88abfd46c1d91c00f7df748b4cef451c58255de48f332f63df",
+          "sha256": "b4e6b1d3c8ad662101f322a2f199b321ea0436346f61fd4d5a49ae1ff1f39294",
           "executable": false
         },
         {
           "path": "scripts/prose_lint.py",
-          "sha256": "e8637797d755bebb9acb1f00441e641d1f4cb31ffeb11e38580c8197b9433023",
+          "sha256": "3db5e461fec790bde532edaecc7783aff51d8fc5f93424abe729eede466a9114",
           "executable": false
         },
         {
           "path": "scripts/test_prose_lint.py",
-          "sha256": "0839e6d1a06600e286260860b15a822689bf7287af7af97631b5232c1c1cbc59",
+          "sha256": "73c42a9304b84979a950595bfdd2dedcc2231febb809ec7d179e95a999c4412a",
           "executable": false
         }
       ]
