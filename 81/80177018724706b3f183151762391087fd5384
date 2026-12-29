@@ -1,0 +1,21 @@
+scripts/skill_usage.py
+  s_d18c0d1c0029af::t_e7b8c07fa7b1f9 219-224
+scripts/test_skill_usage.py
+  s_d18c0d1c0029af::t_a045652ca1d80a 5-6,8,62-70,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8180177018724706b3f183151762391087fd5384",
+  "prompts": {},
+  "sessions": {
+    "s_d18c0d1c0029af": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c312-f999-7af2-8df9-a5d34dfd9c0b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
