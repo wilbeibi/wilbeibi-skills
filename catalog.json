@@ -173,12 +173,12 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "436f4d27f91472d14c2bd128f6cd50a3c42842f530e6ef062615e3049c42262f",
+          "sha256": "54c55652311d61310f737b5036ab42bddb1f7dafedf1ef5f4dcf9d83363aac31",
           "executable": false
         },
         {
           "path": "references/principles.md",
-          "sha256": "144a2efaa3c45d33afd642c6ada8308b963341703118ebdd867da349530fbf8b",
+          "sha256": "7a68724ebfa561f1e979fbe795223bb79b72343859c136173e28da4e8b92bdf7",
           "executable": false
         }
       ]
@@ -831,7 +831,7 @@
         },
         {
           "path": "playbooks/review.md",
-          "sha256": "5aeae68358b24827f9efafc94297a4095bd0ecc8c536a45feed13f0ab11ede24",
+          "sha256": "cf9aee5ba54289e88a53837d03e5cce19206da87fb5ab6a65a2c566f13d4a11e",
           "executable": false
         },
         {
