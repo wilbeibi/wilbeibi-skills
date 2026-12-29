@@ -86,4 +86,4 @@ uv run scripts/build_catalog.py
 python3 skills/route-skill/scripts/test_route_skill.py
 ```
 
-`scripts/skill_usage.py` reports, from this host's Claude Code, Pi, and Codex transcripts, which skills are linked, loaded, and followed by the output they require.
+`scripts/skill_usage.py` reports, from this host's Claude Code, Pi, Codex, and Antigravity transcripts, which skills are linked, loaded, and followed by the output they require. It reads Codex and Antigravity through [catchup](https://github.com/wilbeibi/catchup).

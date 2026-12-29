@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Report, per skill: is it reachable, was it loaded, did its required artifact appear?
 
-Reads local Claude Code (~/.claude/projects), Pi (~/.pi/agent/sessions), and Codex
-(~/.codex/sessions) transcripts on this host; remote hosts (e.g. dev VM) are not counted.
+Reads this host's Claude Code and Pi transcripts directly, and Codex and Antigravity ones
+through `catchup`, which must be on PATH. Other agents and remote hosts are not counted.
+Claude Code sessions that Codex imported are skipped. A retired skill keeps its own row.
 Authoring reads a skill without using it, so these are excluded: every session run in this
 repo; a skill the session also edited; and, in a session that commits to this repo, a plain
 file read. "reach" is today's link state, which may differ from the state when a session ran.
@@ -21,7 +22,11 @@ An instruction outside the skill (a subagent brief) can produce the same form.
 import argparse
 import json
 import re
+import shutil
+import subprocess
+import sys
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -122,34 +127,37 @@ def events_pi(path):
                         yield stamp, "tool", "Write", {"file_path": args.get("path", ""), "content": args.get("content", "")}
 
 
-def events_codex(path):
-    for stamp, record in _iter_jsonl(path):
-        rtype, payload = record.get("type"), record.get("payload")
-        if not isinstance(payload, dict):
-            continue
-        if rtype == "event_msg" and payload.get("type") == "user_message":
-            yield stamp, "user", "", str(payload.get("message") or "")
-        elif rtype == "response_item":
-            pt = payload.get("type")
-            if pt == "message" and payload.get("role") == "assistant":
-                for blk in payload.get("content") or []:
-                    if isinstance(blk, dict) and blk.get("type") in ("output_text", "text"):
-                        yield stamp, "text", "", blk.get("text", "")
-            elif pt == "function_call":
-                fname = (payload.get("name") or "").lower()
-                try:
-                    args = json.loads(payload.get("arguments") or "{}")
-                except ValueError:
-                    args = {}
-                if not isinstance(args, dict):
-                    continue
-                if fname in ("exec_command", "shell_command", "shell"):
-                    cmd = args.get("cmd") or args.get("command") or ""
-                    if isinstance(cmd, list):
-                        cmd = " ".join(str(x) for x in cmd)
-                    yield stamp, "tool", "Bash", {"command": str(cmd)}
-                elif fname == "read_file":
-                    yield stamp, "tool", "Read", {"file_path": str(args.get("path") or args.get("file_path") or "")}
+def _catchup(agent, *args):
+    run = subprocess.run(["catchup", agent, "--all-dirs", *args, "--json"], cwd=HOME, capture_output=True, text=True)
+    return json.loads(run.stdout) if run.returncode == 0 else None
+
+
+def catchup_tool(tool, body):
+    """One Codex or Antigravity tool call as the Claude Code calls it amounts to."""
+    if isinstance(body, str):  # Codex exec: a script that can run commands and apply patches
+        patched = re.findall(r"\*\*\* (?:Add|Update) File: ([^\n\\]+)", body)
+        return [("Bash", {"command": body})] + [("Write", {"file_path": f, "content": body}) for f in patched]
+    if not isinstance(body, dict):
+        return []
+    if tool == "run_command":
+        return [("Bash", {"command": str(body.get("CommandLine") or "")})]
+    if tool == "read_file":
+        return [("Read", {"file_path": str(body.get("Path") or body.get("path") or "")})]
+    if tool in ("write_file", "edit_file"):
+        content = body.get("Content") or body.get("Replacement") or ""
+        return [("Write", {"file_path": str(body.get("Path") or ""), "content": str(content)})]
+    command = body.get("cmd") or body.get("command") or ""
+    return [("Bash", {"command": " ".join(map(str, command)) if isinstance(command, list) else str(command)})]
+
+
+def events_catchup(entries):
+    for entry in entries:
+        stamp, text = (entry.get("time") or "")[:10], entry.get("text") or ""
+        if entry["kind"] == "message":
+            yield stamp, "user" if entry.get("role") == "user" else "text", "", text
+        elif entry["kind"] == "tool_call":
+            for tool, body in catchup_tool(entry.get("tool"), entry.get("input")):
+                yield stamp, "tool", tool, body
 
 
 def _skill_matches(rx, text):
@@ -199,33 +207,59 @@ def has_artifact(name, kind, tool, body):
     return bool(re.search(pattern, sample))
 
 
+def _imported_threads():
+    path = HOME / ".codex/external_agent_session_imports.json"
+    return {r["imported_thread_id"] for r in json.loads(path.read_text())["records"]} if path.exists() else set()
+
+
+def _catchup_sources():
+    if not shutil.which("catchup"):
+        print("catchup is not on PATH: Codex and Antigravity are not counted", file=sys.stderr)
+        return
+    skip = _imported_threads()
+    for agent in ("codex", "agy"):
+        listed = [s for s in _catchup(agent, "--list", "-n", "100000") or [] if s["session_id"] not in skip]
+        with ThreadPoolExecutor(8) as pool:
+            read = pool.map(lambda s: _catchup(agent, "--id", s["session_id"], "--show", "tools"), listed)
+            failed = 0
+            for session, found in zip(listed, read):
+                if found is None:
+                    failed += 1
+                    continue
+                project = (session.get("cwd") or "").replace("/", "-")
+                yield agent, project, False, session["session_id"], events_catchup(found["entries"])
+        if failed:
+            print(f"{agent}: catchup could not read {failed} of {len(listed)} sessions", file=sys.stderr)
+
+
 def _transcript_sources():
-    sources = []
-    cl_root = HOME / ".claude/projects"
-    if cl_root.exists():
-        for path in sorted(cl_root.glob("**/*.jsonl")):
-            project = path.relative_to(cl_root).parts[0]
-            sources.append(("claude", project, "subagents" in path.parts, path, events))
-    for agent, root, glob_pat in (
-        ("pi", HOME / ".pi/agent/sessions", "*/*.jsonl"),
-        ("codex", HOME / ".codex/sessions", "**/*.jsonl"),
-    ):
-        if root.exists():
-            reader = events_pi if agent == "pi" else events_codex
-            for path in sorted(root.glob(glob_pat)):
-                sources.append((agent, path.parent.name, False, path, reader))
-    return sources
+    """(agent, project, is_sub, session id, events) for each session on this host."""
+    cl_root, pi_root = HOME / ".claude/projects", HOME / ".pi/agent/sessions"
+    for path in sorted(cl_root.glob("**/*.jsonl")):
+        yield "claude", path.relative_to(cl_root).parts[0], "subagents" in path.parts, path.stem, events(path)
+    for path in sorted(pi_root.glob("**/*.jsonl")):
+        parts = path.relative_to(pi_root).parts
+        yield "pi", parts[0], len(parts) > 2, path.stem, events_pi(path)
+    yield from _catchup_sources()
+
+
+def retired_skills():
+    """Names that had a SKILL.md in this repo's history and no longer do."""
+    log = subprocess.run(["git", "-C", str(REPO), "log", "--no-renames", "--diff-filter=D", "--name-only", "--format=",
+                          "--", "skills/*/SKILL.md"], capture_output=True, text=True).stdout
+    names = set(re.findall(r"^skills/([a-z0-9-]+)/SKILL\.md$", log, re.M))
+    return {n for n in names if not (REPO / "skills" / n / "SKILL.md").exists()}
 
 
 def scan(skills):
     loads, misses, dropped = defaultdict(list), defaultdict(list), 0
-    for agent, project, is_sub, path, reader in _transcript_sources():
+    for agent, project, is_sub, sid, stream in _transcript_sources():
         if REPO.name in project:
             continue
         first, called, done, touched, edited = {}, set(), set(), set(), set()
         playbooks: list[str] = []
         commits_here, date = False, ""
-        for stamp, kind, tool, body in reader(path):
+        for stamp, kind, tool, body in stream:
             date = stamp or date
             for name, how in loaded_by(kind, tool, body):
                 if name in skills:
@@ -244,7 +278,7 @@ def scan(skills):
                 edited |= set(re.findall(r"skills/([a-z0-9-]+)", body["command"]))
             done |= {name for name in first if has_artifact(name, kind, tool, body)}
         prefix = "" if agent == "claude" else f"[{agent}] "
-        session = f"{prefix}{project} {path.stem[:14]}"
+        session = f"{prefix}{project} {sid[:36 if agent == 'codex' else 14]}"
         kept = {n for n in first if n not in edited and not (commits_here and n not in called)}
         for name, day in first.items():
             if name not in kept:
@@ -262,6 +296,8 @@ def scan(skills):
 
 
 def reach(name):
+    if not (REPO / "skills" / name).exists():
+        return "retired"
     text = (REPO / "skills" / name / "SKILL.md").read_text().split("---\n", 2)[1]
     if not (HOME / ".claude/skills" / name).exists():
         return "catalog"
@@ -273,9 +309,10 @@ def main():
     parser.add_argument("name", nargs="?")
     args = parser.parse_args()
     skills = sorted(p.parent.name for p in (REPO / "skills").glob("*/SKILL.md"))
-    if args.name and args.name not in skills:
+    retired = retired_skills()
+    if args.name and args.name not in {*skills, *retired}:
         parser.error(f"no skill named {args.name}")
-    loads, misses, dropped = scan(set(skills))
+    loads, misses, dropped = scan({*skills, *retired})
 
     if args.name:
         for day, session, sub, done, extra in sorted(loads[args.name]):
@@ -286,7 +323,7 @@ def main():
         return
 
     print(f"{'skill':36}{'reach':10}{'loads':>6}{'(sub)':>7}{'artifact':>10}{'missed':>8}")
-    for name in sorted(skills, key=lambda s: (-len(loads[s]), s)):
+    for name in sorted({*skills, *(retired & loads.keys())}, key=lambda s: (-len(loads[s]), s)):
         rows = loads[name]
         artifact = f"{sum(r[3] for r in rows)}/{len(rows)}" if name in ARTIFACT and rows else "-"
         missed = len(misses[name]) if name in TRIGGER_PATH else "-"

@@ -40,6 +40,25 @@ def main():
         ("user", "", "/skill:wilbeibi-mode review PR 1", [("wilbeibi-mode", "call")]),
         ("user", "", "$wilbeibi-mode design this", [("wilbeibi-mode", "call")]),
     ]
+    # Calls as `catchup --show tools --json` prints them for Codex and Antigravity.
+    for tool, body, want in [
+        ("exec", 'await tools.exec_command({cmd:"cat /x/skills/grok-repo/SKILL.md"})', [("grok-repo", "read")]),
+        ("exec_command", {"cmd": "sed -n 1,80p /x/skills/grok-repo/SKILL.md"}, [("grok-repo", "read")]),
+        ("read_file", {"Path": "/x/skills/readback/SKILL.md"}, [("readback", "read")]),
+        ("run_command", {"CommandLine": "python3 route_skill.py get dataviz"}, [("dataviz", "call")]),
+        ("wait_agent", {"timeout_ms": 1000}, []),
+    ]:
+        entry = {"kind": "tool_call", "tool": tool, "input": body}
+        got = [hit for _, kind, name, args in usage.events_catchup([entry]) for hit in usage.loaded_by(kind, name, args)]
+        if got != want:
+            failed += 1
+            print(f"fail catchup {tool!r} got={got} want={want}")
+    patch = {"kind": "tool_call", "tool": "exec", "input": "*** Update File: /x/tests/a_test.go\n@@"}
+    edited = [args.get("file_path") for _, _, name, args in usage.events_catchup([patch]) if name == "Write"]
+    if edited != ["/x/tests/a_test.go"]:
+        failed += 1
+        print(f"fail catchup patch got={edited}")
+
     for kind, tool, body, want in load_checks:
         got = usage.loaded_by(kind, tool, body)
         if got != want:
@@ -49,7 +68,7 @@ def main():
     if failed:
         print(f"{failed} checks failed")
         return 1
-    print(f"{len(checks) + len(load_checks)} checks passed")
+    print(f"{len(checks) + len(load_checks) + 6} checks passed")
     return 0
 
 
