@@ -20,6 +20,8 @@ Default to **Russ Cox** for an unqualified "review this diff." Reach for the oth
 
 In an established codebase, search for existing primitives before judging anything new — under any lens, the most common real finding is that a helper, interface, or package already does this. Conversely, when a diff establishes or tightens a security, durability, or state invariant on one path, search sibling entrypoints (other handlers, verbs, backends, or platforms) for parallel paths that still bypass it.
 
+For a big-picture review, related findings, or new evidence about the system, [zoom out](../design-principles/SKILL.md#zoom-out) under the chosen lens. Do this before the final verdict on any lifecycle, ownership or recovery change. If the skill is unavailable, trace a failed handoff through the next owner's actual guard to the user-visible outcome.
+
 For contested designs, reconstruct the author's strongest rationale from the design docs, issues, and review discussion before drafting objections.
 Test the user's preferred alternative against the same constraints, including costs it reintroduces.
 Report objections that survive this comparison; state what evidence would reverse an unresolved judgment.

@@ -116,7 +116,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "6a0522a2a6fa4b6da80aa12cf01a41ef712432e78e4eb8414f65511a7047cd0d",
+          "sha256": "05e54b6df94027c0be2922cd5c78e10773a9ff56fb9590e7d49ba7aec3036cdd",
           "executable": false
         },
         {
@@ -204,14 +204,14 @@
     },
     {
       "name": "design-principles",
-      "description": "Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, moves work to another owner or splits one path in two, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use Ask 3 Why for recurring bugs, related findings across review rounds, workarounds that add special cases, or design discussions that keep circling. Use when the user says \"Ask 3 Why\", \"triggers\", \"check single writer\", or another principle name, asks whether something fits \"our principles\" (按我们原则), or when comparing designs or reviewing designs and lifecycles. Do NOT use for a general diff review of existing code (use code-review), an adversarial proof-by-run review (use interrogate), or naming and glossary work (use domain-modeling).",
+      "description": "Runs named systems-design checks (single writer, fewest states, never reuse a name, converge on rerun, survive the rollout, implicit state machines, liveness, deadlock freedom, linearizability) when a change adds state, a new legal value of existing state, or a mechanism, moves work to another owner or splits one path in two, touches lifecycle, delete, GC, lock, or migration code, changes a shape another process reads, or patches the same function twice. Use when comparing designs, revisiting a decision after new evidence, investigating a recurring bug or a workaround, or when asked for the big picture (退一步看), \"Ask 3 Why\", \"triggers\", \"our principles\" (按我们原则), or a named principle. Do NOT use for a general diff review of existing code (use code-review), an adversarial proof-by-run review (use interrogate), or naming and glossary work (use domain-modeling).",
       "compatibility": "",
       "agents": [],
       "path": "skills/design-principles",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b80f97764fd5d57dd1b30d0828fd613262043a05884442dd8346a9878cbd3b1b",
+          "sha256": "2253c619b42b42e8762cbee9e3ef7988e505e53511f71b12712193123d038ac8",
           "executable": false
         },
         {
@@ -973,7 +973,7 @@
         },
         {
           "path": "playbooks/review.md",
-          "sha256": "619fb94ca285944f5283a11912234bc9d6d5968a901478819a4e1b2d6e1e3fb9",
+          "sha256": "ade18e608a0b953b7862e5d6ebceff09602909caf8a7a8b9fe71eb8596ab645d",
           "executable": false
         },
         {
