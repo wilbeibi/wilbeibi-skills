@@ -29,7 +29,7 @@ Then, for a question about direction, run only the trigger rows whose event is p
 | Second fix to a function or predicate, regression, related findings across review rounds, workaround adding a special case, change spreading past the named files, or design debate revisiting the same options | Pause implementation and run **[Ask 3 Why](#ask-3-why)** before choosing a fix. Ask first if the alternative changes design or scope. |
 | An existing name gains a meaning: a field, error value, timeout, or config value gains a legal value or combination (non-null but empty, two modes now mixed), work moves to another owner, or one path splits in two (by size, order, caller, sync vs background) | List every reader of the name, with `path:line`, and what it means to each; for a move or split, every error, bound, threshold, result, and comment the moved work reads or returns, asked on each side. Two meanings → **one name, one job**: split the name or classify it where it is produced, not in each reader. For each affected reader, exercise its predicate with the new value and assert the expected behavior. Show the case failing before the fix and passing after. |
 | Reviewing lifecycle, storage, or status code, or a plan or design doc that describes one | **implicit state machines**: for each mutable field, file, map, in-memory value, or schedule with no written transition table, list states and transitions with writer (`path:line`, or the plan section) and guard. Walk happy path, attempt failure, ambiguous timeout, crash at each step, late or duplicate executor, concurrent writer, delete mid-flight. Report states with no exit, transitions with two writers, fields whose readers disagree, and mutable fields that could be write-once. Merge states only if every reader can act the same way. Can two reachable histories look identical to the actor at decision time while the action is safe in only one? If so, name the missing evidence and who can supply it. If both can wait, what ends the wait? |
-| A request for the big picture, related findings before any fix, final review of lifecycle, ownership or recovery changes, or new evidence about the surrounding system | [Zoom out](#zoom-out). Group findings by cause. Reproduce at the real boundary or label the remaining inference. |
+| Designing or reviewing lifecycle, ownership, storage, or recovery changes, related findings before any fix, new evidence about the surrounding system, or a request for the big picture | [Zoom out](#zoom-out). Group findings by cause. Reproduce at the real boundary or label the remaining inference. |
 | Delete, cleanup, unlink, GC, ack, or nak code | List every reader and writer of the name (late executors, crash restart, sweepers) and what proves each is done. If the name can later denote another object, fix naming first. |
 | Periodic publisher, queue message, lock, or timed call | Write rate x hold time against the hard limit (queue cap, IOPS, library timeout) and the lock order. **Deadlock freedom**: cite the lock order at `path:line` and a concrete scenario that waits forever. If that order lets the scenario happen, it is a finding. |
 | Concurrent storage or CAS API | **linearizability**: check a linearizable client-visible history of this system, not only of its dependencies. |
@@ -38,19 +38,18 @@ Then, for a question about direction, run only the trigger rows whose event is p
 
 ## Zoom out
 
-First look past this change. List the component's whole lifecycle, one stage per line (create, run, stop, restart, move, delete), with each stage's owner as `path:line` and the open PRs or recent merges that touch it. Then ask:
+Guard against a local optimum for this PR or issue. Before settling a design or verdict, check surrounding code, recent merges (`git log`), open PRs, and linked or sibling issues on the same component, and map the whole lifecycle (create, run, pause/resume, stop, restart, move, delete/GC) with each stage's owner (`path:line` or component):
 
-- Which stage has no owner, no exit, or a failure nobody picks up?
-- Do sibling paths treat the same fact the same way? Name the reason for each difference, or make them match.
-- Does this still hold if that other work lands first, lands late, or is reverted?
+- **Whole lifecycle, not one step**: does fixing this step push complexity or failure onto another stage, or patch a symptom an earlier stage owns? Which stage has no owner, no exit, or a failure nobody picks up? Do sibling paths (replay, recovery, sweepers, admin paths) apply the same rule to the same fact?
+- **Related work**: what recent merge, open PR, or sibling/planned issue touches this state or boundary? Check whether one should subsume or reshape the other instead of building two mechanisms, whether this relies on unlanded work, and whether it holds if the other work lands first, lands late, or is reverted.
+- **Production impact**:
+  - *Existing data, rollout & rollback*: what happens to records or orphans already in prod today, during mixed old/new execution, and if this change is rolled back after writing?
+  - *Blast radius & degraded dependencies*: when a store, queue, or remote call is slow or down, does this widen failure to unrelated hot paths or multiply load and retries?
+  - *Detection & recovery*: when it fails in prod, what makes it visible, and what converges stuck state without manual DB surgery?
 
-Then start with the user-visible outcome. Trace one failure through the changed step. At each handoff, compare the evidence left behind with the next owner’s actual acceptance check. Does the retry fit the caller’s deadline?
+Trace one failure through the changed step to the user-visible outcome. At each handoff, compare the evidence left behind with the next owner’s actual acceptance check. Does the retry fit the caller’s deadline? If a guard stops unsafe work, follow **the same attempt** after the fault clears: check what stayed protected and who can still finish with the evidence that remains. If the effect can land before acknowledgment, lose the acknowledgment and retry (non-ownership now is not proof this attempt finished). A scheduled retry proves nothing if it skips that state.
 
-If a guard stops unsafe work, follow **the same attempt** after the fault clears. Check both outcomes in that history: what stayed protected, and who can still finish with the evidence that remains? If the effect can land before acknowledgment, lose the acknowledgment and retry. A scheduled retry proves nothing if it skips that state.
-
-Could the change work exactly as designed and still fail the goal? Imagine removing it. What breaks, and when is the guarantee first needed? With today’s evidence, would you choose the same design? Test the assumption that would change your answer. Keep adjacent problems separate unless they defeat the promised outcome.
-
-Report the decision this changed and its evidence. If nothing changed, keep the existing verdict. A review keeps its own output format.
+Could the change work as designed and still fail the goal, or would fixing the invariant once at the owning stage let us delete more? Keep adjacent problems separate unless they defeat the promised outcome — a one-time rollout or backfill step is not a reason to complicate steady-state code. Report the decision this changed and its evidence; in a plan or design, include a brief lifecycle-and-prod note, while a review keeps its own output format.
 
 ## Ask 3 Why
 
