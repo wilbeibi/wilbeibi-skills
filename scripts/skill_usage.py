@@ -216,7 +216,12 @@ def _catchup_sources():
         return
     skip = _imported_threads()
     for agent in ("codex", "agy"):
-        listed = [s for s in _catchup(agent, "--list", "-n", "100000") or [] if s["session_id"] not in skip]
+        found = _catchup(agent, "--list", "-n", "100000")
+        if not found:
+            why = "could not list" if found is None else "listed no"
+            print(f"{agent}: catchup {why} sessions, so this agent is not counted", file=sys.stderr)
+            continue
+        listed = [s for s in found if s["session_id"] not in skip]
         with ThreadPoolExecutor(8) as pool:
             read = pool.map(lambda s: _catchup(agent, "--id", s["session_id"], "--show", "tools"), listed)
             failed = 0

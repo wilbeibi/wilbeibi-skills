@@ -2,7 +2,10 @@
 """Unit checks for skill_usage.ARTIFACT and loaded_by. Does not read host transcripts."""
 
 import sys
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skill_usage as usage
@@ -56,6 +59,15 @@ def main():
         failed += 1
         print(f"fail catchup patch got={edited}")
 
+    # An agent catchup cannot list must be reported, not counted as zero loads.
+    for listing, want in [(None, "could not list"), ([], "listed no")]:
+        with mock.patch.object(usage, "_catchup", return_value=listing), mock.patch.object(usage.shutil, "which"), \
+                mock.patch.object(usage, "_imported_threads", return_value=set()), redirect_stderr(StringIO()) as err:
+            sessions = list(usage._catchup_sources())
+        if sessions or err.getvalue().count(want) != 2:
+            failed += 1
+            print(f"fail unlisted {listing!r} got={err.getvalue()!r}")
+
     for kind, tool, body, want in load_checks:
         got = usage.loaded_by(kind, tool, body)
         if got != want:
@@ -65,7 +77,7 @@ def main():
     if failed:
         print(f"{failed} checks failed")
         return 1
-    print(f"{len(checks) + len(load_checks) + 6} checks passed")
+    print(f"{len(checks) + len(load_checks) + 8} checks passed")
     return 0
 
 
