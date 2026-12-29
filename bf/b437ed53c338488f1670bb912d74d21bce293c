@@ -1,0 +1,28 @@
+catalog.json
+  h_30871878f7a6c5 100,105,671,834,918,923,928
+skills/code-review/SKILL.md
+  h_30871878f7a6c5 54,62,64,71-72
+skills/code-review/scripts/slop.py
+  h_30871878f7a6c5 461-462,464,466
+skills/test-writing/SKILL.md
+  h_30871878f7a6c5 51,53
+skills/wilbeibi-mode/playbooks/review.md
+  h_30871878f7a6c5 3-6
+skills/write-docs/SKILL.md
+  h_30871878f7a6c5 60,63
+skills/write-docs/scripts/prose_lint.py
+  h_30871878f7a6c5 205,502,504,569-578,758,760
+skills/write-docs/scripts/test_prose_lint.py
+  h_30871878f7a6c5 358-362
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bfb437ed53c338488f1670bb912d74d21bce293c",
+  "prompts": {},
+  "humans": {
+    "h_30871878f7a6c5": {
+      "author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
