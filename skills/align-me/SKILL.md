@@ -1,6 +1,6 @@
 ---
 name: align-me
-description: Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs, and by logging the unstated choices made while implementing. Use when asked to "align me", "align with me", "grill me", "are we on the same page", "ask me what I want", "keep a list of the decisions you make", when a plan or design rests on two or more unconfirmed guesses about what the user wants, or when state-prototype, stretch, or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, to test the user's understanding, or to collect comments on a long document (use readback).
+description: Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs, and by logging the unstated choices made while implementing. Use when asked to "align me", "align with me", "grill me", "are we on the same page", "ask me what I want", "keep a list of the decisions you make", when a plan or design rests on two or more unconfirmed guesses about what the user wants, or when state-prototype or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, to test the user's understanding, or to collect comments on a long document (use readback).
 ---
 
 # align-me

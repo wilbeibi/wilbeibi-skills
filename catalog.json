@@ -22,14 +22,14 @@
     },
     {
       "name": "align-me",
-      "description": "Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs, and by logging the unstated choices made while implementing. Use when asked to \"align me\", \"align with me\", \"grill me\", \"are we on the same page\", \"ask me what I want\", \"keep a list of the decisions you make\", when a plan or design rests on two or more unconfirmed guesses about what the user wants, or when state-prototype, stretch, or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, to test the user's understanding, or to collect comments on a long document (use readback).",
+      "description": "Aligns the agent's reading of a plan or design with what the user intends, by confirming what the agent inferred and asking the user's preference where the choice is theirs, and by logging the unstated choices made while implementing. Use when asked to \"align me\", \"align with me\", \"grill me\", \"are we on the same page\", \"ask me what I want\", \"keep a list of the decisions you make\", when a plan or design rests on two or more unconfirmed guesses about what the user wants, or when state-prototype or domain-modeling hands over open decisions. Do NOT use for one quick clarifying question, to test the user's understanding, or to collect comments on a long document (use readback).",
       "compatibility": "",
       "agents": [],
       "path": "skills/align-me",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f9b6356506ba29ebc19172f74e9ba693b52974e7b6fbdaf468d99906127057e1",
+          "sha256": "45d279b29b6c2830659daa355337c171757700e76c1eabcbce748bcf47f75414",
           "executable": false
         }
       ]
@@ -617,35 +617,6 @@
       ]
     },
     {
-      "name": "sherlock",
-      "description": "Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. Use for puzzling bugs, reverse-engineering how a product works from public signals, or \"what actually happened here\". Do NOT use for planning, repo tours (use grok-repo), or diff review.",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/sherlock",
-      "files": [
-        {
-          "path": "CASEBOOK-FORMAT.md",
-          "sha256": "356ba5ce0d0685d486e52dafc8e5c0a589dd3ddeb9d364404147e03ff4b6191e",
-          "executable": false
-        },
-        {
-          "path": "REFERENCE.md",
-          "sha256": "42830ce951ea95b598c999be12134f5f3fba4db39246189e19b0ae8b6132a09a",
-          "executable": false
-        },
-        {
-          "path": "SKILL.md",
-          "sha256": "5cee07aa4a1e4e9ed6d543b97f1429293fdd5f66cbf778eb259abd4adf094ef7",
-          "executable": false
-        },
-        {
-          "path": "scripts/fingerprint.sh",
-          "sha256": "f41ca2ecb4408385ea0469ce500acd09df68e678f3ec91bce1aa24a4ee1484fb",
-          "executable": true
-        }
-      ]
-    },
-    {
       "name": "sketch-concept",
       "description": "Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. Use when asked for an illustration, a hand-drawn or Excalidraw-style visual, or a picture that makes one engineering idea click. Do NOT use for charts of real data (use dataviz) or for a narrated multi-chapter lesson (use html-lesson).",
       "compatibility": "Python 3.10+, stdlib only; Chromium or Chrome for `sketch.py check`.",
@@ -679,25 +650,6 @@
         {
           "path": "SKILL.md",
           "sha256": "8f61fe307d64cf98c35f7820bc5c50e64e94cac38c2d9390cc5f69f15114584a",
-          "executable": false
-        }
-      ]
-    },
-    {
-      "name": "stretch",
-      "description": "Pushes code toward a user's stretch target - a large speedup, much less code, every edge case found, or a rethought design. Use when the user invokes stretch with a target such as \"make it 100x faster\" or \"删掉一半代码，功能不变\". Do NOT use to check an already-measured speedup (use benchmark-checklist) or for an ordinary code review (use code-review).",
-      "compatibility": "",
-      "agents": [],
-      "path": "skills/stretch",
-      "files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "5381033de9ca7034ba4b1427cdf75126cd57b82d11ddfe4547ee3d3253d186be",
-          "executable": false
-        },
-        {
-          "path": "agents/openai.yaml",
-          "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
           "executable": false
         }
       ]

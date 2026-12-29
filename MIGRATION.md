@@ -17,6 +17,8 @@ If you call these skills by name, update your prompts and shortcuts. The old nam
 > When I say “I don't follow” or “啥意思”, start again with the context, then the conclusion.
 > Explain unfamiliar terms. Keep the answer short and add no new findings.
 
+`sherlock` and `stretch` were removed without a replacement. Their last version is in commit `e315cbf`.
+
 Run `bin/skills-sync` to drop obsolete checkout-owned global links. It does not activate replacements.
 To keep a replacement available, follow [Keep a skill around](README.md#keep-a-skill-around).
 

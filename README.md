@@ -31,10 +31,8 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [readback](skills/readback/SKILL.md) | Put a long reply of your own - or a plan, document, or session transcript - on an HTML page the user reads, highlights, and comments on, returning their notes as a follow-up prompt through a waiting local command. |
 | [repo-eval](skills/repo-eval/SKILL.md) | Evaluate a public GitHub repository's momentum and maintenance health. |
 | [route-skill](skills/route-skill/SKILL.md) | Discovers skills in the wilbeibi-skills catalog and loads explicitly selected skills from local files or cache, fetching missing skills. |
-| [sherlock](skills/sherlock/SKILL.md) | Work an open question like a case — graded clues, competing theories in a consistency matrix, eliminate by evidence, backtrack, converge, with a casebook on disk for long cases. |
 | [sketch-concept](skills/sketch-concept/SKILL.md) | Draw a hand-drawn SVG illustration that explains one technical mechanism or data insight — architecture, concurrency, storage, caching, queues, retries — for a blog post, doc, or slide. |
 | [state-prototype](skills/state-prototype/SKILL.md) | Builds a throwaway single-file HTML demo of a proposed state model, driven by an explicit transition table, with free-play buttons and scenario tabs a person can click through. |
-| [stretch](skills/stretch/SKILL.md) | Pushes code toward a user's stretch target - a large speedup, much less code, every edge case found, or a rethought design. |
 | [test-writing](skills/test-writing/SKILL.md) | Writes, reviews, and prunes tests so the committed suite protects contracts and invariants rather than implementation. |
 | [tla-model](skills/tla-model/SKILL.md) | Checks TLA+ and PlusCal models with everystate and can draw Mermaid statecharts. |
 | [wilbeibi-mode](skills/wilbeibi-mode/SKILL.md) | Routes one task through a single wilbeibi-skills playbook and loads the skill that playbook names. |
