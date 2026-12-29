@@ -5,7 +5,7 @@ description: Check whether a measured performance claim supports a comparison or
 
 # benchmark-checklist
 
-Test the sentence the measurement is supposed to support.
+Name the decision and the smallest effect worth acting on. Check whether existing data or a bound already settles it. Keep a benchmark in the repo when a recurring decision or regression risk justifies maintaining it.
 
 ## Before measuring
 
@@ -25,7 +25,7 @@ Inspect machine load and resource limits. If competing work cannot be avoided, i
 | **Does it affect the user?** | Measure the relevant end-to-end path with realistic data and concurrency. State a microbenchmark's share of the whole; without that check, keep the claim at microbenchmark scope. |
 | **Did the work happen inside the timer?** | Observe completion counts or effects: consumed iterators, awaited work, returned bytes, written rows, or used results. Setup, asynchronous tail work, caching, and no-ops can invalidate the timed region. |
 
-For an explicitly requested ballpark, one run is enough. Still verify successful output and work inside the timer, label it a single run, and do not turn it into a winner recommendation. A choice between alternatives is a comparison.
+For exploration or a requested ballpark, one run can guide where to investigate next. Verify successful output and work inside the timer, and label it a single run. Start a formal comparison when choosing between alternatives or claiming a performance difference. Beyond the planned runs, add measurements only if better precision could change the decision and the stopping rule allows it.
 
 ## Decision
 

@@ -5,7 +5,7 @@ description: Writes, reviews, and prunes tests so the committed suite protects c
 
 # test-writing
 
-Verify aggressively; commit sparingly. A generated test costs nothing to write and still costs every future refactor and reader. A test that locks in the wrong shape is worse than none: it will be believed, and in an agentic loop the suite is the acceptance criteria being optimized against.
+Start with a plausible break the existing suite could miss. Choose the cheapest check that would expose it. Repeat a run when it samples meaningful variation, such as a different schedule or seed. Keep a permanent test when its added protection justifies the cost to future runs, refactors, and readers.
 
 ## Workflow
 

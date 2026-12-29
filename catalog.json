@@ -48,7 +48,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "c12352b4794561039482f55d7133eb94e44aad37add935ced2cb45d364baa441",
+          "sha256": "1cbdfdf5501ccff562b19eaa323ed12e22b0cadc8ba19f9ba746c1f67e1f9c40",
           "executable": false
         }
       ]
@@ -668,7 +668,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "0b9af5d1b6c976d85f82e0b84203acb25a8666c3a9d2ee1cdbe0ce1c22278af3",
+          "sha256": "f8ee35ab350f6beadb7ff2c8619585e5536d28c567552fcebcb1b4536b50b122",
           "executable": false
         }
       ]
