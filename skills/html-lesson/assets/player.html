@@ -19,8 +19,10 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hi
 /* a scene is the 1280x600 box above the subtitle bar */
 .scene{position:absolute;left:0;top:0;width:1280px;height:600px;padding:46px 64px 0;opacity:0;visibility:hidden;transition:opacity .45s}
 .scene.active{opacity:1;visibility:visible}
-[data-at],[data-to]{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s;pointer-events:none}
-[data-at].on,[data-to].on{opacity:1;transform:none;pointer-events:auto}
+/* visibility too: opacity alone leaves an unrevealed answer to screen readers and its buttons to Tab.
+   inherit, not visible: a revealed block inside a hidden scene or block stays hidden */
+[data-at],[data-to]{opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .5s,transform .5s,visibility .5s;pointer-events:none}
+[data-at].on,[data-to].on{opacity:1;visibility:inherit;transform:none;pointer-events:auto}
 .layer{position:absolute;left:64px;right:64px}
 /* text */
 h1{font-size:64px;line-height:1.08;margin:6px 0 14px;font-weight:700;letter-spacing:-.5px}
@@ -119,7 +121,7 @@ svg .node.m{stroke:var(--m)} svg .node.g{stroke:var(--g)}
 #bar button.cur{background:var(--ink);color:#111;border-color:var(--ink)}
 #bar button.onx{border-color:var(--g)}
 #play{width:46px}
-#track{flex:1;height:36px;position:relative;cursor:pointer;min-width:160px}
+#track{flex:1;height:36px;position:relative;cursor:pointer;min-width:160px;touch-action:none}
 #track .bg{position:absolute;left:0;right:0;top:15px;height:6px;background:var(--line);border-radius:3px}
 #fill{position:absolute;left:0;top:15px;height:6px;background:var(--ink);border-radius:3px;width:0}
 #track i{position:absolute;top:11px;width:2px;height:14px;background:var(--surface)}
@@ -350,7 +352,7 @@ function seek(e) {
 }
 $('track').addEventListener('pointerdown', e => { drag = true; $('track').setPointerCapture(e.pointerId); seek(e); });
 $('track').addEventListener('pointermove', e => { if (drag) seek(e); });
-$('track').addEventListener('pointerup', () => { drag = false; });
+['pointerup', 'pointercancel'].forEach(t => $('track').addEventListener(t, () => { drag = false; }));
 
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -371,8 +373,10 @@ function quiz(inputId, outId, target, tol, opt) {
 }
 
 function fit() {
-  if (!innerWidth || !innerHeight) return;
-  scale = CHECK || RENDER ? 1 : Math.min(innerWidth / 1296, innerHeight / 800);
+  // clientWidth: on a phone innerWidth grows to hold the 1280px stage, so the scale came out too large and the stage was cropped
+  const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+  if (!w || !h) return;
+  scale = CHECK || RENDER ? 1 : Math.min(w / 1296, h / 800);
   $('fit').style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
 }
 
