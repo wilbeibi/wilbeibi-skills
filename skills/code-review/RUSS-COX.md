@@ -14,7 +14,7 @@ Judge code by long-term maintenance cost: whether it should exist, whether it si
 
 When a diff introduces or renames a resource, lock, path, or persisted state, trace all four lifecycle corners — **create, use, cleanup/GC, and crash-recovery** — for siblings that still expect the old shape.
 
-For an agent-written diff, ask three more before pass 1, with `scripts/slop.py` output beside the diff (see SKILL.md "Measure before judging"):
+For an agent-written diff, ask three more before pass 1, using the report from [Measure before judging](SKILL.md#measure-before-judging):
 
 - **Does it duplicate existing behavior?** Check callers, clone hits, and base-to-head counts for competing owners of the same behavior. An additive diff alone is not evidence of duplication.
 - **Folded in or separate?** Compare extending the existing owner with a separate component. Prefer folding in when it removes duplicated policy; preserve separation when it protects an ownership or trust boundary.

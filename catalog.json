@@ -92,12 +92,12 @@
         },
         {
           "path": "RUSS-COX.md",
-          "sha256": "319f20f00b6776aebebd3ee85a1947d57459a97784b9ebdceda9480de0ca55bf",
+          "sha256": "cd406f98251e76d954897f3263fce887e7b39f129ae91b506660a2732ed0c1fc",
           "executable": false
         },
         {
           "path": "SKILL.md",
-          "sha256": "715b61b5d79d4e574ad3d9427c6acf7a4a311a54c9b7d74da005a2ea6bbb8080",
+          "sha256": "d6c7ebe191c2ba1def37035a824dc80694ff9a3a19d4ce58ffcfbc184610a058",
           "executable": false
         },
         {
@@ -791,7 +791,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "72e10be344408405a1f859ede689fd9fcaf429f31b58c50ab9d6d1863dd0f790",
+          "sha256": "17971a7b23ca6eee2f6c33cb4f79746fc63cb9b305da8e67fa7057f99ab4b089",
           "executable": false
         },
         {
@@ -822,6 +822,11 @@
         {
           "path": "playbooks/guardrail.md",
           "sha256": "893dcf852f6932b04e7de1c08dcc5a88a3391fb879e90289e29e03a7ede7cddb",
+          "executable": false
+        },
+        {
+          "path": "playbooks/implement.md",
+          "sha256": "3acf215e09cce57eece0aff5c304602fb2f9c411690d5d6b08d58747e9ec2a6c",
           "executable": false
         },
         {

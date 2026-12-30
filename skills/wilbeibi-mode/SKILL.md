@@ -15,6 +15,7 @@ Playbooks live in [playbooks/](playbooks/). A leaf skill lives at `../<name>/SKI
 | Task | Playbook |
 |---|---|
 | How a repo, flow, or change works | [understand](playbooks/understand.md) |
+| Implement a change or simplify your own patch | [implement](playbooks/implement.md) |
 | A diff, a package, or adversarial verification | [review](playbooks/review.md) |
 | New state, a lifecycle, a lock, or a name doing two jobs | [design](playbooks/design.md) |
 | A chart, illustration, statechart, lesson, or page for a person | [explain](playbooks/explain.md) |

@@ -28,7 +28,9 @@ Report objections that survive this comparison; state what evidence would revers
 
 ## Measure before judging
 
-A model's opinion of how verbose or tangled code is is close to noise (the same judge flips on renamed inputs), so do not form one. Measure instead, then spend judgment only where the measurement points. Run this when the diff was written by an agent, exceeds ~100 lines, or you are in audit mode:
+For an agent-written diff, a change over ~100 lines, an agreed budget or an audit, measure before judging. Use the project's own diff counter against the actual target branch when available. Reuse its report for the same diff and base. It owns the budget verdict. If you also need clone or complexity evidence, run the tool below without a budget and ignore its line totals.
+
+Without a project counter, use this tool against the target branch. Pass `--budget` only for an agreed net production limit. Exit 3 means simplify or ask before raising the limit.
 
 ```
 python3 scripts/slop.py [BASE] [--scope DIR] [--all] [--budget N]   # working tree vs where HEAD left BASE; --budget N exits 3 if prod net lines > N
