@@ -1,0 +1,30 @@
+catalog.json
+  s_d24956ab218a8d::t_66161cbdde8552 51,671
+  s_6894a861d037c1::t_b0cdaf4c3007b9 95,100,794,827-831
+skills/code-review/RUSS-COX.md
+  s_6894a861d037c1::t_ad7ed99014e1cf 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e7f321ea20f3209fe855a4a70353cbc8b25d9cdf",
+  "prompts": {},
+  "sessions": {
+    "s_6894a861d037c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c464-b405-70c0-99b5-f6f83486a8b3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    },
+    "s_d24956ab218a8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c3b5-94ae-7093-8906-5c48ae164b13",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
