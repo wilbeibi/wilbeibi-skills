@@ -32,6 +32,14 @@ verified sources for design conclusions; keep generated explanations distinct fr
 If unavailable or unindexed, continue with primary sources. Start indexing only when the
 user explicitly requests it.
 
+## Re-studying a repo seen before
+
+Recover the earlier conclusions (session history, saved notes, the existing local clone) before reading, fetch and fast-forward, then make the task a delta: what changed since the old SHA, and whether each earlier conclusion still holds. Put the old SHA and conclusions in the delegate's prompt, because a fresh pass repeats old work and leaves stale claims uncorrected. Say which earlier claims were wrong.
+
+## Code-quality follow-up ("代码质量如何")
+
+Answer from measurements, not the briefing's impression: test vs production lines, largest files, `unsafe` vs `SAFETY` comments, lint gates, what CI actually runs, fuzz/Miri/loom presence. Give a score, strengths, weaknesses, and state whether anything was built or tested.
+
 ## Dataflow trace (scoped mode)
 
 Follow one datum — request, message, config value, file — from entry to effect. The trace is the answer.
@@ -192,6 +200,8 @@ gh pr list --state merged --search 'fix in:title' --limit 200 --json number,titl
   or retrospective statements as context unless repository evidence corroborates them.
 
 ## Briefing contract
+
+For a reader new to the project, the briefing's first group must be a zero-background 'what is this' (what it is, who uses it, the problem, the core idea with one concrete example); put version/PR-level comparisons after it or in the notes. When a paper accompanies the repo and the user has not read it, explain the paper's idea first and the code's divergence second. A paper-vs-code diff report alone is not a briefing.
 
 A full briefing is two deliverables. The **briefing** is for a human's attention: about 1,000
 words, read in one sitting. Open with a short provenance paragraph (revision, history depth,
