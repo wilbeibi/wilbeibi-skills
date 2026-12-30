@@ -78,7 +78,7 @@ Order findings by consequence. Any layout works if each one gives `file:line`, t
 When the author answers a finding with "I know, but we ship Friday," the reviewer still has to rule.
 
 - **Legitimate**: hard deadlines paired with a documented debt plan; regulatory or compliance requirements; vendor lock-in chosen with eyes open; team-skill constraints paired with training.
-- **How to accept one**: document the decision in the code, write a dated paydown plan, minimize the scope of the shortcut, and set a review date. An accepted compromise with no paydown trigger is just a defect with better manners.
+- **How to accept one** — Minimize its scope and test the remaining guarantees. Record the decision and a dated paydown plan in the review or issue. A code comment cannot settle a finding.
 - **Never**: security vulnerabilities, data-integrity risks, silent failures, or untested critical paths. These do not have a legitimate deadline exception — say so plainly and leave them ranked at the top.
 
 ## Phrasing
