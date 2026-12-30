@@ -1,0 +1,21 @@
+catalog.json
+  s_8e448550d9aeb8::t_e10b304cdf959a 176
+skills/design-principles/SKILL.md
+  s_8e448550d9aeb8::t_1bfb431b722ab5 32,41,43-48,50,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "675c86072821346e672f71e37d1d0cd4218481c7",
+  "prompts": {},
+  "sessions": {
+    "s_8e448550d9aeb8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "84af6535-87bf-4bc8-8a48-786d864baab6",
+        "model": "unknown"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
