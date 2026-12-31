@@ -57,13 +57,17 @@ Paste real output. A pasted `before:`/`after:` block is worth more than any sent
 
 ## PR descriptions
 
-A commit message serves the maintainer in two years. A PR description also serves the reviewer today, who has to act on it.
+Draft the explanation before filling in the PR template. Write for a teammate who just joined the discussion. Reuse the example that helped them understand the problem. For a fix, trace one failure. Explain why it can happen, what users should be able to rely on, and why the fix is worth its cost.
 
-Write it as an inverted pyramid: most important first, depth last. A reader who stops after any layer should still have what matters most.
+| Implementation summary | Explanation |
+|---|---|
+| Skip the cache on the last retry. | A corrupt cache entry can hide a readable file. A retry can reach another server with its own bad copy. We keep fast cache hits on earlier attempts. On the last attempt, we accept a slower read to fetch the original directly. |
+
+Put the most important information first and save the details for later. A reader who stops after any layer should still have what matters most.
 
 1. **Title** — the outcome, in the subject-line format above.
 2. **Lead** — what the reviewer needs to act, without scrolling.
-3. **View** — one picture of the outcome, when the change alters a structure.
+3. **View** — a visual aid when it answers a question faster than prose.
 4. **Details** — evidence and review aids, in the order the reviewer needs them.
 5. **Links** — everything else.
 
@@ -82,13 +86,13 @@ If the lead does not fit in about five lines, stop and tell the user. The change
 
 ### View
 
-Some changes alter a structure the reviewer would otherwise rebuild from the diff: a state machine, call order across processes, ownership, a data path, or a module layout. Show that outcome as one small view:
+Choose the form by the question a reviewer still has. Skip visuals when a sentence is enough.
 
-- a **state machine graph** for changed states or transitions;
-- a **table** for before/after behavior, or for options compared;
-- an **illustration** (sequence, flow, or tree) for order and structure.
+- **How does this happen?** Trace one case through a sequence or state diagram. Mark where the outcome changes.
+- **Why choose this approach?** State what the design protects. If several options are plausible, compare them in a table using the same scenarios for each.
+- **How do we know it works?** Show the observed results before and after the change for the same input.
 
-GitHub renders Mermaid in PR descriptions; commit messages are plain text, so keep them to ASCII trees or `before:`/`after:` blocks. Remove any view the reviewer would not miss.
+A diagram and a table can coexist when they answer different questions. GitHub renders Mermaid in PR descriptions. Use ASCII for plain-text commit messages.
 
 ### Details
 
@@ -116,6 +120,6 @@ If the PR is one commit, do not paraphrase the commit message. Put the lead on t
 
 ## Self-check
 
-Read the message with the diff hidden. Can you tell what problem it solves and what the tradeoff was? If not, the message is describing the change instead of arguing it.
+Hide the diff. Can a reviewer explain why the old behavior fell short, why the change works, and what it costs? If there's a plausible alternative, can they say when they'd prefer it? If they can only repeat what changed, rewrite the explanation.
 
 For a PR, then read only the lead. Does the reviewer know why this matters now, what is true after merge, and what you need from them?
