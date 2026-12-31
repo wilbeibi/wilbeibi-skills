@@ -1,0 +1,22 @@
+skills/write-docs/PR.md
+  s_25a2562d52c6e5::t_b1ad025064d30b 60,64,66
+  s_25a2562d52c6e5::t_1fcc7dbd4fcb00 62-63,65,70,89,91-93,95,123
+catalog.json
+  s_25a2562d52c6e5::t_d011b660f2b284 917
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f25e82b3d82e36a613f53d5f2429e35bb6ee7f39",
+  "prompts": {},
+  "sessions": {
+    "s_25a2562d52c6e5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2cd36-9aec-77b3-8920-df6a4b19be12",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
