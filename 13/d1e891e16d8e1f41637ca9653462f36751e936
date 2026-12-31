@@ -1,0 +1,32 @@
+README.md
+  s_f39b09e0b44cf7::t_b340e23e2bba02 31
+catalog.json
+  s_f39b09e0b44cf7::t_b340e23e2bba02 39,51,212,219,492-501
+  s_f39b09e0b44cf7::t_199e1fd0d5432f 502-505
+evals/perf-diagnosis/cases.md
+  s_f39b09e0b44cf7::t_105286d6b82240 1-27
+evals/perf-diagnosis/rubric.md
+  s_f39b09e0b44cf7::t_25bda5f34ae88b 1-14
+skills/benchmark-checklist/SKILL.md
+  s_f39b09e0b44cf7::t_a43b32d6a6acc6 3,21
+skills/experiment-design/SKILL.md
+  s_f39b09e0b44cf7::t_3b2d6b29dff036 3
+skills/perf-diagnosis/SKILL.md
+  s_f39b09e0b44cf7::t_c4aa8207ed3383 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "13d1e891e16d8e1f41637ca9653462f36751e936",
+  "prompts": {},
+  "sessions": {
+    "s_f39b09e0b44cf7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2cd6c-1f3c-76e0-a786-2585d886a84f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
