@@ -36,7 +36,7 @@
     },
     {
       "name": "benchmark-checklist",
-      "description": "Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them, for general debugging, or for population inference from samples (use experiment-design).",
+      "description": "Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them, general debugging, bottleneck diagnosis (use perf-diagnosis), or population inference from samples (use experiment-design).",
       "compatibility": "",
       "agents": [],
       "path": "skills/benchmark-checklist",
@@ -48,7 +48,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "1cbdfdf5501ccff562b19eaa323ed12e22b0cadc8ba19f9ba746c1f67e1f9c40",
+          "sha256": "ab7d029744e9bb8713be1c894bde4c2e3ef009512384d1f6f26a30588263c586",
           "executable": false
         }
       ]
@@ -209,14 +209,14 @@
     },
     {
       "name": "experiment-design",
-      "description": "Designs experiments and checks statistical claims from samples. Use when planning A/B tests or agent evals, sizing a sample, extrapolating production logs, or deciding whether a rollout caused a change. Do NOT use for timing harness checks (use benchmark-checklist), chart rendering (use dataviz), or simple counts and rates.",
+      "description": "Designs experiments and checks statistical claims from samples. Use when planning A/B tests or agent evals, sizing a sample, extrapolating production logs, or deciding whether a rollout caused a change. Do NOT use for bottleneck diagnosis (use perf-diagnosis), timing harness checks (use benchmark-checklist), chart rendering (use dataviz), or simple counts and rates.",
       "compatibility": "",
       "agents": [],
       "path": "skills/experiment-design",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d65d6b547227f40e0f70f87f15fdc67a0e79c65e3c803581d69d6e70d812a653",
+          "sha256": "aeafdf45b5d5bf24599fa16683541d095b9a90ccff681215f86e3d104dda94d5",
           "executable": false
         },
         {
@@ -486,6 +486,20 @@
           "path": "scripts/paper_search.py",
           "sha256": "4a464a8cfcb512f6bd810240b49393cf96416c2c2893c1c573f07f2cd125d98a",
           "executable": true
+        }
+      ]
+    },
+    {
+      "name": "perf-diagnosis",
+      "description": "Locates performance bottlenecks and explains regressions. Use when investigating slow requests, rising p99, stalled throughput, resource saturation, or optimization opportunities in traces, profiles and flame graphs. Do NOT use for validating benchmark comparisons (use benchmark-checklist) or estimating a rollout's causal effect (use experiment-design).",
+      "compatibility": "",
+      "agents": [],
+      "path": "skills/perf-diagnosis",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "99622be54143735e6153af79f7dd37c8d38432e843813edab837b2e47a0f074d",
+          "executable": false
         }
       ]
     },

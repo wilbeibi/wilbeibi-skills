@@ -28,6 +28,7 @@ Browse [`skills/`](skills/) and take what fits. Each skill is one folder with a 
 | [obsidian-capture](skills/obsidian-capture/SKILL.md) | Append todos, logs, learnings, and reflections to Obsidian daily or weekly notes and run the agent-todo queue via scripts/capture.py. |
 | [obsidian-search](skills/obsidian-search/SKILL.md) | Search an Obsidian vault for topics, exact text, tags, recent notes, and tasks. |
 | [paper-search](skills/paper-search/SKILL.md) | Find and rank research papers by relevance, recency, field-adjusted impact, venue, and author affiliation. |
+| [perf-diagnosis](skills/perf-diagnosis/SKILL.md) | Locates performance bottlenecks and explains regressions. |
 | [readback](skills/readback/SKILL.md) | Put a long reply of your own - or a plan, document, or session transcript - on an HTML page the user reads, highlights, and comments on, returning their notes as a follow-up prompt through a waiting local command. |
 | [repo-eval](skills/repo-eval/SKILL.md) | Evaluate a public GitHub repository's momentum and maintenance health. |
 | [route-skill](skills/route-skill/SKILL.md) | Discovers skills in the wilbeibi-skills catalog and loads explicitly selected skills from local files or cache, fetching missing skills. |

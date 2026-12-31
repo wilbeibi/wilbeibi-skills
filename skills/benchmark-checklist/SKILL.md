@@ -1,6 +1,6 @@
 ---
 name: benchmark-checklist
-description: Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them, for general debugging, or for population inference from samples (use experiment-design).
+description: Check whether a measured performance claim supports a comparison or decision. Use when running benchmarks, reporting a measured speedup or regression, or choosing between implementations from timing results. Do NOT use for interpreting published benchmarks without running them, general debugging, bottleneck diagnosis (use perf-diagnosis), or population inference from samples (use experiment-design).
 ---
 
 # benchmark-checklist
@@ -18,6 +18,7 @@ Inspect machine load and resource limits. If competing work cannot be avoided, i
 | Question | Required evidence |
 |---|---|
 | **What limits it?** | Profile separately from reported timing runs. Map the bottleneck to code or a resource; check that the load generator is not the bottleneck. |
+| **How much work used the optimization?** | Verify the mechanism at runtime. Count affected requests, bytes or time against the relevant total and check fallbacks. A flat result at low coverage tells you little about the gain on the optimized path. |
 | **Is the comparison fair?** | Comparable versions, data, builds, cache state, concurrency, and production settings. Tune avoidable configuration bottlenecks before recommending an implementation. If tuning is out of scope, bound the claim to the configurations tested and leave the adoption decision open. |
 | **Is the magnitude possible?** | Check bandwidth, core capacity, and the affected share of total time. Removing 10% of a run saves at most 10% of its time, about a 1.11x speedup. A result beyond a physical or arithmetic bound needs investigation. |
 | **Did it succeed?** | Count failures, retries, timeouts, and non-success responses. Validate actual outputs; fast rejection is not fast completion. |

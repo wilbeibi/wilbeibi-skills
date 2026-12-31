@@ -1,6 +1,6 @@
 ---
 name: experiment-design
-description: Designs experiments and checks statistical claims from samples. Use when planning A/B tests or agent evals, sizing a sample, extrapolating production logs, or deciding whether a rollout caused a change. Do NOT use for timing harness checks (use benchmark-checklist), chart rendering (use dataviz), or simple counts and rates.
+description: Designs experiments and checks statistical claims from samples. Use when planning A/B tests or agent evals, sizing a sample, extrapolating production logs, or deciding whether a rollout caused a change. Do NOT use for bottleneck diagnosis (use perf-diagnosis), timing harness checks (use benchmark-checklist), chart rendering (use dataviz), or simple counts and rates.
 ---
 
 # Experiment design
