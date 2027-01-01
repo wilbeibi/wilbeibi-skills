@@ -1,0 +1,19 @@
+skills/benchmark-checklist/SKILL.md
+  s_17733917687bc0::t_74ff9072807f9c 23,25-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "95c876036c264791056f691eb5f8c43fba252e3d",
+  "prompts": {},
+  "sessions": {
+    "s_17733917687bc0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c9cafe67-2a08-449b-a31f-3b70ea0e4d56",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
