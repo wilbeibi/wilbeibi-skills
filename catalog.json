@@ -48,7 +48,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "ab7d029744e9bb8713be1c894bde4c2e3ef009512384d1f6f26a30588263c586",
+          "sha256": "e29dc7bb2e8d4deb66d83bd732c446ada832c21e893f3dd897f2272903861dd9",
           "executable": false
         }
       ]
@@ -92,7 +92,7 @@
         },
         {
           "path": "RUSS-COX.md",
-          "sha256": "48ede9ce772403136d2d4f2b84d2bd770584bf0882e5ed30f533f4df624f236e",
+          "sha256": "498cc65d9ada1390d584ca9cd11a8054a7b7b2d1a5dede671f24fca3dc15c8eb",
           "executable": false
         },
         {
@@ -498,7 +498,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "99622be54143735e6153af79f7dd37c8d38432e843813edab837b2e47a0f074d",
+          "sha256": "a743b3d723051d1a8a9c63cff41287f419903ff992433f4355a2a30be96afbfc",
           "executable": false
         }
       ]

@@ -25,13 +25,17 @@ Choose the evidence that matches the target.
 
 For a profile, identify the sampled event, process, interval and missing frames. Match it to the affected workload. A CPU flame graph can rank CPU consumers but cannot measure blocked time. Check callers before assigning a shared frame's cost. Avoid adding inclusive costs along one stack.
 
-For each implicated resource, check utilization against effective capacity, saturation (queues, throttling or stalls) and errors. Inspect the scope that enforces the limit. Spare host CPU can coexist with a busy core, exhausted pool or shared quota.
+For each implicated resource, check utilization against effective capacity, saturation (queues, throttling or stalls) and errors. Inspect the scope that enforces the limit. Spare host CPU can coexist with a busy core, exhausted pool or shared quota. On hot paths and scale bottlenecks, compute the hardware ceiling in bandwidth, cycles, cores, or frame time. Compare observed work against that ceiling, not only against a prior baseline. A path that never regressed can still sit far below machine limits.
 
 ## Test the explanation
 
 1. State what the leading explanation and its strongest alternative predict differently. Check the cheapest observation that separates them. A busy resource matters if its pressure tracks the affected work and can account for the change.
 2. Prefer existing telemetry. If new profiling is needed, scope it to the relevant workload and interval. Check collection overhead, interference with active tracing and sensitive data exposure. When access or coverage is missing, identify the blind spot and the smallest useful measurement.
 3. Bound the gain in the target's units. Estimate how much work actually takes the proposed path and how much of its cost can disappear. Keep CPU savings separate from elapsed time. Rank opportunities by plausible impact and trade-offs. Stop when another measurement would leave the decision unchanged.
+
+## When optimizing a hot path
+
+Apply only when asked to change the system. Fix the limiting work at its root cause before adding a cache, higher timeout, or cap to hide slow code. Keep safety bounds on unbounded external input distinct from slow-path workarounds. Never stop at the first working speedup. Iterate against the hardware ceiling until measured work approaches it or a clear target or trade-off stops you.
 
 ## Report
 

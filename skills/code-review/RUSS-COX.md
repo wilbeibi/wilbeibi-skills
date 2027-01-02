@@ -8,7 +8,7 @@ Judge code by long-term maintenance cost: whether it should exist, whether it si
 ## Change review — four passes
 
 1. **Feature creep** — Does this solve a real problem that existing pieces cannot compose? Is the 5-year maintenance cost worth the user value?
-2. **Wrong layer** — Is this treating a symptom instead of fixing the layer that owns the behavior?
+2. **Wrong layer** — Is this treating a symptom instead of fixing the layer that owns the behavior? Flag a cache, raised timeout, or cap that hides slow code instead of fixing it. Keep safety bounds on untrusted or unbounded input.
 3. **Dependency explosion** — What does the dependency actually do, what transitive cost arrives with it, and could 20-50 lines replace it? Heuristic: import what is hard, own what is core, copy what is small.
 4. **Quality debt** — Will a new maintainer understand it in six months, and is any debt paired with a concrete paydown trigger?
 
