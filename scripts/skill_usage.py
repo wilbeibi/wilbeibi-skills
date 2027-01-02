@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Report, per skill: is it reachable, was it loaded, did its required artifact appear?
 
-Reads this host's Claude Code and Pi transcripts directly, and Codex and Antigravity ones
-through `catchup`, which must be on PATH. Other agents and remote hosts are not counted.
+Reads this host's Claude Code and Pi transcripts directly, and Codex, Antigravity and Grok Build
+ones through `catchup`, which must be on PATH. Other agents and remote hosts are not counted.
 Claude Code sessions that Codex imported are skipped. A retired skill keeps its own row.
 Authoring reads a skill without using it, so these are excluded: every session run in this
 repo; a skill the session also edited; and, in a session that commits to this repo, a plain
@@ -31,6 +31,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 HOME = Path.home()
+# Agents whose sessions are read through `catchup`.
+CATCHUP_AGENTS = ("codex", "agy", "grok")
 
 # Skill or mode -> (where, regex): where is "text" (assistant prose and written files) or "cmd" (Bash).
 ARTIFACT = {
@@ -131,7 +133,7 @@ def _catchup(agent, *args):
 
 
 def catchup_tool(tool, body):
-    """One Codex or Antigravity tool call as the Claude Code calls it amounts to."""
+    """One Codex, Antigravity or Grok Build tool call as the Claude Code calls it amounts to."""
     if isinstance(body, str):  # Codex exec: a script that can run commands and apply patches
         patched = re.findall(r"\*\*\* (?:Add|Update) File: ([^\n\\]+)", body)
         return [("Bash", {"command": body})] + [("Write", {"file_path": f, "content": body}) for f in patched]
@@ -139,18 +141,21 @@ def catchup_tool(tool, body):
         return []
     if tool == "run_command":
         return [("Bash", {"command": str(body.get("CommandLine") or "")})]
-    if tool == "read_file":
-        return [("Read", {"file_path": str(body.get("Path") or body.get("path") or "")})]
-    if tool in ("write_file", "edit_file"):
-        content = body.get("Content") or body.get("Replacement") or ""
-        return [("Write", {"file_path": str(body.get("Path") or ""), "content": str(content)})]
+    # Antigravity names the file "Path". Grok Build uses "path" (Read, Write, StrReplace) or "target_file" (read_file).
+    path = str(body.get("Path") or body.get("path") or body.get("target_file") or "")
+    if tool in ("read_file", "Read"):
+        return [("Read", {"file_path": path})]
+    if tool in ("write_file", "edit_file", "Write", "StrReplace"):
+        content = body.get("Content") or body.get("Replacement") or body.get("contents") or body.get("new_string") or ""
+        return [("Write", {"file_path": path, "content": str(content)})]
     command = body.get("cmd") or body.get("command") or ""
     return [("Bash", {"command": " ".join(map(str, command)) if isinstance(command, list) else str(command)})]
 
 
-def events_catchup(entries):
+def events_catchup(entries, day=""):
+    """`day` dates an entry that carries no time; some Grok Build sessions have none."""
     for entry in entries:
-        stamp, text = (entry.get("time") or "")[:10], entry.get("text") or ""
+        stamp, text = (entry.get("time") or day)[:10], entry.get("text") or ""
         if entry["kind"] == "message":
             yield stamp, "user" if entry.get("role") == "user" else "text", "", text
         elif entry["kind"] == "tool_call":
@@ -212,10 +217,10 @@ def _imported_threads():
 
 def _catchup_sources():
     if not shutil.which("catchup"):
-        print("catchup is not on PATH: Codex and Antigravity are not counted", file=sys.stderr)
+        print("catchup is not on PATH: Codex, Antigravity and Grok Build are not counted", file=sys.stderr)
         return
     skip = _imported_threads()
-    for agent in ("codex", "agy"):
+    for agent in CATCHUP_AGENTS:
         found = _catchup(agent, "--list", "-n", "100000")
         if not found:
             why = "could not list" if found is None else "listed no"
@@ -230,7 +235,8 @@ def _catchup_sources():
                     failed += 1
                     continue
                 project = (session.get("cwd") or "").replace("/", "-")
-                yield agent, project, False, session["session_id"], events_catchup(found["entries"])
+                day = str(session.get("updated_at") or "")
+                yield agent, project, False, session["session_id"], events_catchup(found["entries"], day)
         if failed:
             print(f"{agent}: catchup could not read {failed} of {len(listed)} sessions", file=sys.stderr)
 

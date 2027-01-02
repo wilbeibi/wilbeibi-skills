@@ -41,13 +41,17 @@ def main():
         ("user", "", "$wilbeibi-mode design this", [("wilbeibi-mode", "call")]),
     ]
     # Calls as `catchup --show tools --json` prints them for Codex and Antigravity.
-    for tool, body, want in [
+    catchup_checks = [
         ("exec", 'await tools.exec_command({cmd:"cat /x/skills/grok-repo/SKILL.md"})', [("grok-repo", "read")]),
         ("exec_command", {"cmd": "sed -n 1,80p /x/skills/grok-repo/SKILL.md"}, [("grok-repo", "read")]),
         ("read_file", {"Path": "/x/skills/readback/SKILL.md"}, [("readback", "read")]),
         ("run_command", {"CommandLine": "python3 route_skill.py get dataviz"}, [("dataviz", "call")]),
         ("wait_agent", {"timeout_ms": 1000}, []),
-    ]:
+        # Grok Build, as catchup printed its calls on 2027-01-01. Its Shell calls need no row: "command" already maps.
+        ("Read", {"path": "/x/skills/grok-repo/SKILL.md", "limit": 80}, [("grok-repo", "read")]),
+        ("read_file", {"target_file": "/x/skills/readback/SKILL.md"}, [("readback", "read")]),
+    ]
+    for tool, body, want in catchup_checks:
         entry = {"kind": "tool_call", "tool": tool, "input": body}
         got = [hit for _, kind, name, args in usage.events_catchup([entry]) for hit in usage.loaded_by(kind, name, args)]
         if got != want:
@@ -58,13 +62,44 @@ def main():
     if edited != ["/x/tests/a_test.go"]:
         failed += 1
         print(f"fail catchup patch got={edited}")
+    # A Grok Build edit must surface as a Write of that file: `missed` and the authoring exclusion read it.
+    grok_edits = [
+        ("StrReplace", {"path": "/x/tests/a_test.go", "old_string": "a", "new_string": "b"}),
+        ("Write", {"path": "/x/tests/a_test.go", "contents": "package a"}),
+    ]
+    for tool, body in grok_edits:
+        entry = {"kind": "tool_call", "tool": tool, "input": body}
+        edited = [args.get("file_path") for _, _, name, args in usage.events_catchup([entry]) if name == "Write"]
+        if edited != ["/x/tests/a_test.go"]:
+            failed += 1
+            print(f"fail catchup edit {tool!r} got={edited}")
+
+    # Every agent read through catchup must reach the scan. Grok Build was left out until 2027-01.
+    # A session whose entries carry no time (some Grok Build ones) takes the day catchup lists for it:
+    # a load with no day falls out of every date window.
+    def listed(agent, *args):
+        if "--list" in args:
+            return [{"session_id": "s1", "cwd": "/x", "updated_at": "2026-12-04T05:06:07Z"}]
+        return {"entries": [{"kind": "tool_call", "tool": "Read", "input": {"path": "/x/skills/grok-repo/SKILL.md"}}]}
+
+    with mock.patch.object(usage, "_catchup", side_effect=listed), mock.patch.object(usage.shutil, "which"), \
+            mock.patch.object(usage, "_imported_threads", return_value=set()):
+        sources = [(agent, [stamp for stamp, *_ in events]) for agent, _, _, _, events in usage._catchup_sources()]
+    read = sorted(agent for agent, _ in sources)
+    if read != ["agy", "codex", "grok"]:
+        failed += 1
+        print(f"fail catchup agents got={read}")
+    days = sorted({stamp for _, stamps in sources for stamp in stamps})
+    if days != ["2026-12-04"]:
+        failed += 1
+        print(f"fail catchup undated session got={days} want=['2026-12-04']")
 
     # An agent catchup cannot list must be reported, not counted as zero loads.
     for listing, want in [(None, "could not list"), ([], "listed no")]:
         with mock.patch.object(usage, "_catchup", return_value=listing), mock.patch.object(usage.shutil, "which"), \
                 mock.patch.object(usage, "_imported_threads", return_value=set()), redirect_stderr(StringIO()) as err:
             sessions = list(usage._catchup_sources())
-        if sessions or err.getvalue().count(want) != 2:
+        if sessions or err.getvalue().count(want) != len(usage.CATCHUP_AGENTS):
             failed += 1
             print(f"fail unlisted {listing!r} got={err.getvalue()!r}")
 
@@ -77,7 +112,7 @@ def main():
     if failed:
         print(f"{failed} checks failed")
         return 1
-    print(f"{len(checks) + len(load_checks) + 8} checks passed")
+    print(f"{len(checks) + len(load_checks) + len(catchup_checks) + len(grok_edits) + 5} checks passed")
     return 0
 
 
